@@ -34,9 +34,9 @@ export default function PageTransition({children}:{children:ReactNode}){
    if(previous.current===pathname)return
    previous.current=pathname
    window.clearTimeout(timeout.current)
-   window.scrollTo(0,0);window.dispatchEvent(new Event('pts:scroll-reset'))
+   if(!window.location.hash){window.scrollTo(0,0);window.dispatchEvent(new Event('pts:scroll-reset'))}
    let live=true
-   const frame=requestAnimationFrame(()=>{if(!live)return;ScrollTrigger.refresh();if(busy.current) release()})
+   const frame=requestAnimationFrame(()=>{if(!live)return;ScrollTrigger.refresh();if(window.location.hash){const anchor=document.getElementById(decodeURIComponent(window.location.hash.slice(1)));anchor?.scrollIntoView()}if(busy.current) release()})
    document.fonts.ready.then(()=>{if(live)ScrollTrigger.refresh()})
    return()=>{live=false;cancelAnimationFrame(frame)}
  },{scope,dependencies:[pathname]})

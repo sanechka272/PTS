@@ -3,12 +3,13 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "npm run prepare:art && next dev",
+    "build": "npm run prepare:art && next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "prepare:art": "node scripts/prepare-art.mjs"
   },
   "dependencies": {
     "next": "^15.5.0",
@@ -24,6 +25,7 @@
     "@types/react-dom": "^19.0.0",
     "typescript": "^5.8.0",
     "@opennextjs/cloudflare": "^1.6.0",
-    "wrangler": "^4.0.0"
+    "wrangler": "^4.0.0",
+    "sharp": "^0.34.5"
   }
 }

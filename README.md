@@ -23,3 +23,6 @@ Requires ffmpeg and ffprobe. Commit generated WebP assets and manifests. Replace
 
 ## Verification
 Run typecheck/build, test navigation/back/forward, reduced motion, resize, no-JS, ScrollTrigger counts after route changes, and Lighthouse mobile. No score is claimed without measurements. Confirm case metrics, project URLs and contact information before launch. The page transition is mounted in the persistent layout so it survives app/template remounts.
+
+## Generated editorial artwork
+`npm run prepare:art` generates 480 WebP frames and project imagery, using freely licensed photographic sources where accessible and local illustrations otherwise. The art is an approximation of the reference, not the original photographic artwork or captured video. The build generates assets locally; the deployed Worker does not request Wikimedia at runtime. Source credits are on /credits. Original footage can replace these procedural compositions using the existing ffmpeg script. The Cloudflare build command must run OpenNext and invoke the package build script.

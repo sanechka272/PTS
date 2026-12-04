@@ -6,3 +6,7 @@ node_modules
 .env*
 !.env.example
 next-env.d.ts
+
+.art-cache/
+public/frames/
+public/art/*.webp

@@ -10,7 +10,7 @@ export default function FrameSequence({frames,path,ext='webp',pad=4,mobileFrames
    if(ctx.conditions?.reduce)return
    const el=wrap.current!,cv=canvas.current!,c=cv.getContext('2d');if(!c)return
    const mobile=!!ctx.conditions?.mobile,count=mobile?mobileFrames:frames,folder=mobile?path+'mobile/':path
-   let alive=true,active=true,last=-1,loaded=0
+   let alive=true,active=true,last=-1,drawn=-1,loaded=0
    const scheduleIdle=(callback:()=>void, timeout:number, fallbackDelay:number):()=>void=>{
     if(typeof window.requestIdleCallback==='function' && typeof window.cancelIdleCallback==='function'){
      const id=window.requestIdleCallback(callback,{timeout});return()=>window.cancelIdleCallback(id)
@@ -23,7 +23,7 @@ export default function FrameSequence({frames,path,ext='webp',pad=4,mobileFrames
     if(!alive||!active||!images.size)return
     const n=Math.round(state.frame);if(n===last&&!force)return;last=n
     let best=-1,dist=Infinity;for(const k of images.keys()){if(Math.abs(k-n)<dist){best=k;dist=Math.abs(k-n)}}
-    const im=images.get(best);if(!im)return
+    const im=images.get(best);if(!im||(!force&&drawn===best))return;drawn=best
     const scale=Math.max(cv.width/im.naturalWidth,cv.height/im.naturalHeight),w=im.naturalWidth*scale,h=im.naturalHeight*scale
     c.clearRect(0,0,cv.width,cv.height);c.drawImage(im,(cv.width-w)/2,(cv.height-h)/2,w,h);cv.style.opacity='1'
    }
@@ -41,13 +41,14 @@ export default function FrameSequence({frames,path,ext='webp',pad=4,mobileFrames
     cancelRest=scheduleIdle(rest,1500,100)
    }).catch(()=>{})}
    const cancelStart=scheduleIdle(start,1800,150)
-   gsap.to(state,{frame:count-1,snap:'frame',ease:'none',scrollTrigger:{trigger:el,start:'top top',end:mobile?'+=180%':end,scrub,pin,anticipatePin:1,invalidateOnRefresh:true,onToggle:self=>{active=self.isActive||self.progress===0||self.progress===1;if(active)render(true)}},onUpdate:()=>render()})
-   gsap.to('.hero-art',{scale:1.09,rotation:1.5,ease:'none',scrollTrigger:{trigger:el,start:'top top',end:mobile?'+=180%':end,scrub:true}})
-   gsap.to('.hero-copy',{yPercent:-40,opacity:0,ease:'none',scrollTrigger:{trigger:el,start:'30% top',end:'bottom top',scrub:true}})
-   const posterImage=el.querySelector('img');const refresh=()=>ScrollTrigger.refresh();posterImage?.addEventListener('load',refresh);if(posterImage?.complete)refresh()
-   return()=>{alive=false;abort.abort();observer.disconnect();posterImage?.removeEventListener('load',refresh);pending.forEach(im=>{im.onload=null;im.onerror=null;im.src=''});cancelStart();cancelRest();cv.style.opacity='0';if(progress.current)progress.current.style.transform='scaleX(0)'}
+   const timeline=gsap.timeline({scrollTrigger:{trigger:el,start:'top top',end:mobile?(className.includes('home-hero')?'+=180%':'+=100%'):end,scrub,pin,anticipatePin:1,invalidateOnRefresh:true,onToggle:self=>{active=self.isActive;if(active)render(true)}}})
+   timeline.to(state,{frame:count-1,snap:'frame',duration:1,ease:'none',onUpdate:()=>render()},0)
+   timeline.to('.hero-art',{scale:1.035,duration:1,ease:'none'},0)
+   timeline.to('.hero-copy',{yPercent:-24,opacity:0,duration:.5,ease:'none'},.45)
+   const posterImage=el.querySelector('img');const refresh=()=>{if(alive)ScrollTrigger.refresh()};posterImage?.addEventListener('load',refresh);const refreshFrame=requestAnimationFrame(refresh);document.fonts.ready.then(refresh)
+   return()=>{alive=false;abort.abort();observer.disconnect();cancelAnimationFrame(refreshFrame);posterImage?.removeEventListener('load',refresh);pending.forEach(im=>{im.onload=null;im.onerror=null;im.src=''});cancelStart();cancelRest();cv.style.opacity='0';if(progress.current)progress.current.style.transform='scaleX(0)'}
   })
   return()=>mm.revert()
  },{scope:wrap})
- return <section ref={wrap} className={'hero '+className}><div className="hero-art"><img src={poster} alt="" fetchPriority="high" decoding="async"/><canvas ref={canvas} aria-hidden="true"/></div><div className="hero-copy">{children}</div><div ref={progress} className="frame-progress" aria-hidden="true"/></section>
+ return <section ref={wrap} className={'hero '+className}><div className="hero-art"><picture><source media="(max-width: 768px)" srcSet={path+"mobile/0001.webp"}/><img src={poster} alt="" fetchPriority="high" decoding="async"/></picture><canvas ref={canvas} aria-hidden="true"/></div><div className="hero-copy">{children}</div><div ref={progress} className="frame-progress" aria-hidden="true"/></section>
 }
