@@ -1,0 +1,46 @@
+'use client'
+import {useRef,type ReactNode} from 'react'
+import {gsap,ScrollTrigger,useGSAP} from '@/lib/gsap'
+type Props={frames:number;path:string;ext?:string;pad?:number;mobileFrames?:number;poster:string;pin?:boolean;scrub?:number;end?:string;children?:ReactNode;className?:string}
+export default function FrameSequence({frames,path,ext='webp',pad=4,mobileFrames=60,poster,pin=true,scrub=.5,end='+=250%',children,className=''}:Props){
+ const wrap=useRef<HTMLElement>(null),canvas=useRef<HTMLCanvasElement>(null),progress=useRef<HTMLDivElement>(null)
+ useGSAP(()=>{
+  const mm=gsap.matchMedia()
+  mm.add({desktop:'(min-width: 769px)',mobile:'(max-width: 768px)',reduce:'(prefers-reduced-motion: reduce)'},ctx=>{
+   if(ctx.conditions?.reduce)return
+   const el=wrap.current!,cv=canvas.current!,c=cv.getContext('2d');if(!c)return
+   const mobile=!!ctx.conditions?.mobile,count=mobile?mobileFrames:frames,folder=mobile?path+'mobile/':path
+   let alive=true,active=true,last=-1,loaded=0,ready=false,idle=0,raf=0
+   const images=new Map<number,HTMLImageElement>(),pending=new Set<HTMLImageElement>(),state={frame:0},abort=new AbortController()
+   const render=(force=false)=>{
+    if(!alive||!active||!images.size)return
+    const n=Math.round(state.frame);if(n===last&&!force)return;last=n
+    let best=-1,dist=Infinity;for(const k of images.keys()){if(Math.abs(k-n)<dist){best=k;dist=Math.abs(k-n)}}
+    const im=images.get(best);if(!im)return
+    const scale=Math.max(cv.width/im.naturalWidth,cv.height/im.naturalHeight),w=im.naturalWidth*scale,h=im.naturalHeight*scale
+    c.clearRect(0,0,cv.width,cv.height);c.drawImage(im,(cv.width-w)/2,(cv.height-h)/2,w,h);cv.style.opacity='1'
+   }
+   const resize=()=>{const dpr=Math.min(devicePixelRatio||1,2);cv.width=Math.max(1,Math.round(cv.clientWidth*dpr));cv.height=Math.max(1,Math.round(cv.clientHeight*dpr));render(true)}
+   const observer=new ResizeObserver(resize);observer.observe(el);resize()
+   let indices:number[]=[]
+   const load=(n:number)=>{const im=new Image();pending.add(im);im.decoding='async';const finish=()=>{pending.delete(im);if(!alive)return;loaded++;if(progress.current)progress.current.style.transform='scaleX('+loaded/count+')';if(loaded===count){ready=true;ScrollTrigger.refresh()};pump()}
+    im.onload=()=>{if(alive){images.set(n,im);render(true)}finish()};im.onerror=finish;im.src=folder+String(n+1).padStart(pad,'0')+'.'+ext
+   }
+   const pump=()=>{if(!alive)return;while(pending.size<4&&indices.length)load(indices.shift()!)}
+   const start=()=>{fetch(folder+'manifest.json',{signal:abort.signal}).then(r=>r.ok?r.json():null).then(data=>{
+    if(!alive||!data||data.frames!==count)return
+    indices=Array.from({length:count},(_,i)=>i).filter(i=>i%4===0);pump()
+    const rest=()=>{if(!alive)return;indices.push(...Array.from({length:count},(_,i)=>i).filter(i=>i%4!==0));pump()}
+    if('requestIdleCallback' in window) idle=window.requestIdleCallback(rest,{timeout:1500});else raf=window.setTimeout(rest,100)
+   }).catch(()=>{})}
+   let starter=0;if('requestIdleCallback' in window) starter=window.requestIdleCallback(start,{timeout:1800});else starter=window.setTimeout(start,150)
+   gsap.to(state,{frame:count-1,snap:'frame',ease:'none',scrollTrigger:{trigger:el,start:'top top',end:mobile?'+=180%':end,scrub,pin,anticipatePin:1,invalidateOnRefresh:true,onToggle:self=>{active=self.isActive||self.progress===0||self.progress===1;if(active)render(true)}},onUpdate:()=>render()})
+   gsap.to('.hero-art',{scale:1.09,rotation:1.5,ease:'none',scrollTrigger:{trigger:el,start:'top top',end:mobile?'+=180%':end,scrub:true}})
+   gsap.to('.hero-copy',{yPercent:-40,opacity:0,ease:'none',scrollTrigger:{trigger:el,start:'30% top',end:'bottom top',scrub:true}})
+   const posterImage=el.querySelector('img');const refresh=()=>ScrollTrigger.refresh();posterImage?.addEventListener('load',refresh);if(posterImage?.complete)refresh()
+   return()=>{alive=false;abort.abort();observer.disconnect();posterImage?.removeEventListener('load',refresh);pending.forEach(im=>{im.onload=null;im.onerror=null;im.src=''});if('cancelIdleCallback'in window){window.cancelIdleCallback(starter);window.cancelIdleCallback(idle)}else window.clearTimeout(starter);window.clearTimeout(raf);cv.style.opacity='0';if(progress.current)progress.current.style.transform='scaleX(0)';void ready}
+  })
+  return()=>mm.revert()
+ },{scope:wrap})
+ return <section ref={wrap} className={'hero '+className}><div className="hero-art"><img src={poster} alt="" fetchPriority="high" decoding="async"/><canvas ref={canvas} aria-hidden="true"/></div><div className="hero-copy">{children}</div><div ref={progress} className="frame-progress" aria-hidden="true"/></section>
+}
