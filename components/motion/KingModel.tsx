@@ -1,0 +1,86 @@
+'use client'
+import {Canvas,useFrame,useLoader,useThree} from '@react-three/fiber'
+import {Component,Suspense,useEffect,useRef,useState,type ReactNode,type RefObject} from 'react'
+import * as THREE from 'three'
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+
+export type KingMotion={yaw:number;roll:number;pitch:number;requestRender?:()=>void}
+type Props={motion:RefObject<KingMotion>;onReady:()=>void;onFailure:()=>void}
+
+class ModelBoundary extends Component<{children:ReactNode;onFailure:()=>void},{failed:boolean}>{
+ state={failed:false}
+ static getDerivedStateFromError(){return {failed:true}}
+ componentDidCatch(){this.props.onFailure()}
+ render(){return this.state.failed?null:this.props.children}
+}
+
+// Linear HDR radiance: a dark studio with broad softboxes and a warm rim.
+// Values exceed 1.0, retaining bright specular highlights after tone mapping.
+function createStudioHDR(){
+ const width=256,height=128,data=new Uint16Array(width*height*4)
+ const panels=[{v:new THREE.Vector3(-.8,.35,.7).normalize(),power:6,sharp:20,color:[1,.97,.93]},{v:new THREE.Vector3(.9,.15,.4).normalize(),power:4.3,sharp:32,color:[.87,.94,1]},{v:new THREE.Vector3(.1,.95,-.3).normalize(),power:7,sharp:16,color:[1,1,1]},{v:new THREE.Vector3(.35,.15,-.95).normalize(),power:3.5,sharp:22,color:[1,.86,.74]}]
+ const d=new THREE.Vector3()
+ for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+  const theta=Math.PI*(y+.5)/height,phi=2*Math.PI*(x+.5)/width
+  d.set(-Math.sin(theta)*Math.cos(phi),Math.cos(theta),Math.sin(theta)*Math.sin(phi))
+  const floor=.11+Math.max(0,d.y)*.23
+  const rgb=[floor,floor,floor]
+  for(const p of panels){const intensity=p.power*Math.pow(Math.max(0,d.dot(p.v)),p.sharp);for(let c=0;c<3;c++)rgb[c]+=intensity*p.color[c]}
+  const i=(y*width+x)*4
+  for(let c=0;c<3;c++)data[i+c]=THREE.DataUtils.toHalfFloat(rgb[c])
+  data[i+3]=THREE.DataUtils.toHalfFloat(1)
+ }
+ const tex=new THREE.DataTexture(data,width,height,THREE.RGBAFormat,THREE.HalfFloatType)
+ tex.mapping=THREE.EquirectangularReflectionMapping;tex.colorSpace=THREE.LinearSRGBColorSpace
+ tex.minFilter=THREE.LinearFilter;tex.magFilter=THREE.LinearFilter;tex.needsUpdate=true
+ return tex
+}
+function Studio(){
+ const {gl,scene,invalidate}=useThree()
+ useEffect(()=>{
+  const source=createStudioHDR()
+  const pmrem=new THREE.PMREMGenerator(gl)
+  const target=pmrem.fromEquirectangular(source)
+  const old=scene.environment
+  scene.environment=target.texture;scene.environmentIntensity=1.1
+  source.dispose();pmrem.dispose();invalidate()
+  return()=>{scene.environment=old;target.dispose()}
+ },[gl,scene,invalidate])
+ return <><ambientLight intensity={.32}/><directionalLight position={[-4,5,4]} intensity={2.1} color="#fff3e8"/><directionalLight position={[4,2,-3]} intensity={1.6} color="#e8efff"/></>
+}
+function King({motion,onReady,onFailure}:Props){
+ const {scene}=useLoader(GLTFLoader,'/models/pts-king.glb')
+ const group=useRef<THREE.Group>(null)
+ const ready=useRef(false)
+ const slow=useRef(0),last=useRef(0),reduced=useRef(false)
+ const {invalidate,gl,setDpr}=useThree()
+ useEffect(()=>{
+  motion.current.requestRender=invalidate
+  const lost=(e:Event)=>{e.preventDefault();onFailure()}
+  gl.domElement.addEventListener('webglcontextlost',lost)
+  invalidate()
+  return()=>{if(motion.current.requestRender===invalidate)delete motion.current.requestRender;gl.domElement.removeEventListener('webglcontextlost',lost)}
+ },[gl,invalidate,motion,onFailure])
+ useFrame(()=>{
+  if(group.current){const m=motion.current;group.current.rotation.set(m.pitch,m.yaw,m.roll,'YXZ')}
+  if(!ready.current){ready.current=true;onReady()}
+  const now=performance.now(),dt=now-last.current;last.current=now
+  if(dt>28&&dt<140)slow.current++;else slow.current=Math.max(0,slow.current-1)
+  if(slow.current>22&&!reduced.current){reduced.current=true;setDpr(Math.min(1,gl.getPixelRatio()))}
+ })
+ return <group ref={group} dispose={null}><primitive object={scene}/></group>
+}
+export default function KingModel(props:Props){
+ const [dpr]=useState(()=>{
+  if(typeof window==='undefined')return 1
+  const nav=navigator as Navigator&{deviceMemory?:number}
+  const mobile=window.matchMedia('(max-width:768px)').matches
+  const low=(nav.hardwareConcurrency||4)<=4||(nav.deviceMemory||8)<=4
+  return Math.min(window.devicePixelRatio||1,low?1:mobile?1.35:1.8)
+ })
+ return <ModelBoundary onFailure={props.onFailure}>
+  <Canvas frameloop="demand" dpr={dpr} gl={{alpha:true,antialias:true,powerPreference:'high-performance'}} camera={{position:[0,.15,10],fov:28,near:.1,far:50}} onCreated={({gl})=>{gl.setClearColor(0x000000,0);gl.toneMappingExposure=1.16}} fallback={null}>
+   <Suspense fallback={null}><Studio/><King {...props}/></Suspense>
+  </Canvas>
+ </ModelBoundary>
+}

@@ -1,5 +1,8 @@
 'use client'
-import {useRef,useState,useEffect} from 'react'
+import {useRef,useState,useEffect,useCallback} from 'react'
+import dynamic from 'next/dynamic'
+import type {KingMotion} from './KingModel'
+const KingModel=dynamic(()=>import('./KingModel'),{ssr:false})
 import {gsap,useGSAP} from '@/lib/gsap'
 import {websitePortfolio as sites} from '@/lib/website-portfolio'
 
@@ -35,6 +38,10 @@ function ChessFigure(){return <svg className="ref-figure-svg" viewBox="0 0 400 7
 
 export default function SiteOrbit(){
  const root=useRef<HTMLElement>(null),stage=useRef<HTMLDivElement>(null),figure=useRef<HTMLDivElement>(null),dialog=useRef<HTMLDialogElement>(null),gallery=useRef<HTMLDivElement>(null)
+ const kingMotion=useRef<KingMotion>({yaw:.34,roll:.13,pitch:.055})
+ const [modelEnabled,setModelEnabled]=useState(false),[modelReady,setModelReady]=useState(false),[modelFailed,setModelFailed]=useState(false)
+ const onModelReady=useCallback(()=>setModelReady(true),[])
+ const onModelFailure=useCallback(()=>{setModelFailed(true);setModelReady(false)},[])
  const [selected,setSelected]=useState<number|null>(null),[focused,setFocused]=useState(0),[floating,setFloating]=useState(true)
  const actions=useRef({choose:(_i:number)=>{},gravity:(_v:boolean)=>{}})
  const blocked=useRef(false),modal=useRef(false),previousFocus=useRef<HTMLElement|null>(null)
@@ -57,9 +64,10 @@ export default function SiteOrbit(){
   const mm=gsap.matchMedia()
   mm.add('(prefers-reduced-motion: no-preference)',()=>{
    el.classList.add('ref-orbit-live')
+   setModelEnabled(true)
    const cards=Array.from(area.querySelectorAll<HTMLElement>('.ref-orbit-card'))
    const setters=cards.map(c=>({x:gsap.quickSetter(c,'x','px'),y:gsap.quickSetter(c,'y','px'),scale:gsap.quickSetter(c,'scale'),ry:gsap.quickSetter(c,'rotationY','deg'),r:gsap.quickSetter(c,'rotation','deg'),opacity:gsap.quickSetter(c,'opacity'),z:gsap.quickSetter(c,'zIndex')}))
-   const fx=figure.current?gsap.quickSetter(figure.current,'x','px'):null,fy=figure.current?gsap.quickSetter(figure.current,'y','px'):null,fr=figure.current?gsap.quickSetter(figure.current,'rotation','deg'):null
+   const fx=figure.current?gsap.quickSetter(figure.current,'x','px'):null,fy=figure.current?gsap.quickSetter(figure.current,'y','px'):null
    let w=0,h=0,position=.045,target=.045,twist=.95,twistTarget=.95,phase=0,free=true,visible=true,disposed=false,drag=false,active=-1
    let velocity=0,angularVelocity=0,lastWheel=0,lastInteraction=0
    let pointer:{id:number;x:number;y:number;lastX:number;lastY:number;time:number}|null=null
@@ -89,7 +97,14 @@ export default function SiteOrbit(){
     if(best>=0&&best!==active){active=best;setFocused(best)}
     fx?.(Math.sin(twist*.45)*12)
     fy?.(free?Math.sin(phase*.8)*12:0)
-    fr?.(Math.sin(position*2+twist*.28)*9+(free?Math.sin(phase*.47)*4:0)-8)
+    const roll=(Math.sin(position*2+twist*.28)*9+(free?Math.sin(phase*.47)*4:0)-8)*Math.PI/180
+    const yaw=.42-position*1.2+twist*.65+(free?Math.sin(phase*.55)*.13:0)
+    const pitch=.08+Math.sin(position*1.7+twist*.5)*.12
+    const motion=kingMotion.current
+    const changed=Math.abs(motion.yaw-yaw)+Math.abs(motion.roll-roll)+Math.abs(motion.pitch-pitch)>.0001
+    motion.yaw=yaw;motion.roll=roll;motion.pitch=pitch
+    figure.current?.style.setProperty('--king-roll',roll+'rad')
+    if(changed)motion.requestRender?.()
    }
    cards.forEach(c=>gsap.set(c,{xPercent:-50,yPercent:-50,force3D:true,transformOrigin:'center'}))
    const resize=()=>{w=area.clientWidth;h=area.clientHeight;draw()}
@@ -152,7 +167,7 @@ export default function SiteOrbit(){
    el.addEventListener('wheel',wheel,{capture:true,passive:false})
    area.addEventListener('pointerdown',down);area.addEventListener('pointermove',move,{passive:false});area.addEventListener('pointerup',end);area.addEventListener('pointercancel',end);area.addEventListener('lostpointercapture',end);el.addEventListener('keydown',key)
    gsap.ticker.add(tick);draw()
-   return()=>{disposed=true;ro.disconnect();io.disconnect();gsap.ticker.remove(tick);el.removeEventListener('wheel',wheel,true);area.removeEventListener('pointerdown',down);area.removeEventListener('pointermove',move);area.removeEventListener('pointerup',end);area.removeEventListener('pointercancel',end);area.removeEventListener('lostpointercapture',end);el.removeEventListener('keydown',key);el.classList.remove('ref-orbit-live');delete area.dataset.dragging;cards.forEach(c=>{c.removeAttribute('tabindex');c.style.pointerEvents='';c.style.visibility='';c.style.transform='';c.style.opacity='';c.style.zIndex=''});actions.current={choose:i=>setSelected(i),gravity:v=>setFloating(v)}}
+   return()=>{disposed=true;ro.disconnect();io.disconnect();gsap.ticker.remove(tick);el.removeEventListener('wheel',wheel,true);area.removeEventListener('pointerdown',down);area.removeEventListener('pointermove',move);area.removeEventListener('pointerup',end);area.removeEventListener('pointercancel',end);area.removeEventListener('lostpointercapture',end);el.removeEventListener('keydown',key);el.classList.remove('ref-orbit-live');setModelEnabled(false);setModelReady(false);delete area.dataset.dragging;cards.forEach(c=>{c.removeAttribute('tabindex');c.style.pointerEvents='';c.style.visibility='';c.style.transform='';c.style.opacity='';c.style.zIndex=''});actions.current={choose:i=>setSelected(i),gravity:v=>setFloating(v)}}
   })
   return()=>mm.revert()
  },{scope:root})
@@ -160,7 +175,10 @@ export default function SiteOrbit(){
  return <section ref={root} className="ref-orbit" aria-label="Портфоліо сайтів" data-lenis-prevent>
   <h1 className="ref-sr-only">Наші сайти — PTS Cooperation</h1>
   <div className="ref-orbit-stage" ref={stage}>
-   <div className="ref-figure" ref={figure}><ChessFigure/></div>
+   <div className="ref-figure" ref={figure} aria-hidden="true">
+    <div className={'ref-king-fallback'+(modelReady?' is-hidden':'')}><ChessFigure/></div>
+    {modelEnabled&&!modelFailed&&<div className="ref-king-canvas"><KingModel motion={kingMotion} onReady={onModelReady} onFailure={onModelFailure}/></div>}
+   </div>
    {slides.map((slide,i)=>{const p=sites[slide.project];return <a key={slide.id} className="ref-orbit-card" href={p.url} target="_blank" rel="noreferrer" aria-label={'Переглянути '+p.name} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();if(blocked.current){blocked.current=false;return}setSelected(slide.project)}}>{slide.image?<img src={slide.image} alt={'Сайт '+p.name} width={640} height={400} draggable={false} decoding="async"/>:<div className="ref-portfolio-no-preview"><strong>{p.name}</strong><span>ВЕБСАЙТ ↗</span></div>}<span className="ref-card-label">{p.name} ↗</span></a>})}
   </div>
   <aside className="ref-left-note"><span>PTS / SELECTED CLIENTS</span><div>{sites.length} <b>ПРОЄКТІВ</b></div></aside>
