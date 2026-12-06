@@ -1,142 +1,181 @@
 'use client'
-import {useRef,useState} from 'react'
-import {gsap,ScrollTrigger,useGSAP} from '@/lib/gsap'
+import {useRef,useState,useEffect} from 'react'
+import {gsap,useGSAP} from '@/lib/gsap'
 import {projects} from '@/lib/projects'
 
-const sites=projects.map(p=>({...p,preview:'/portfolio/sites/'+p.slug+'.jpg'}))
-const N=sites.length,TAU=Math.PI*2,STEP=TAU/N
-const mod=(x:number,m:number)=>((x%m)+m)%m
-const stars=Array.from({length:75},(_,i)=>({x:mod(i*137.51,100),y:mod(i*61.73+11,100),r:i%11===0?1.2:.55,opacity:.12+(i%7)*.075}))
+const sites=projects.map(p=>({...p,preview:'/portfolio/sites/'+p.slug+'.jpg',detail:'/portfolio/sites/'+p.slug+'-detail.jpg'}))
+const slides=Array.from({length:12},(_,i)=>({id:i,project:i%sites.length,image: i<4?sites[i%4].preview:i<8?sites[i%4].detail:sites[i%4].preview}))
+const wrap=(n:number,m:number)=>((n%m)+m)%m
+const clamp=(n:number,a:number,b:number)=>Math.max(a,Math.min(b,n))
 
-function Planet(){return <div className="orbit-planet" aria-hidden="true"><div className="orbit-planet-surface"/><div className="orbit-planet-shading"/><div className="orbit-planet-mark">PTS<span>.</span></div></div>}
+function ChessFigure(){return <svg className="ref-figure-svg" viewBox="0 0 400 760" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <defs>
+  <linearGradient id="ref-stone" x1="0" y1="0" x2="1" y2=".18"><stop stopColor="#080808"/><stop offset=".15" stopColor="#3a3936"/><stop offset=".28" stopColor="#6d6962"/><stop offset=".42" stopColor="#1e1e1d"/><stop offset=".74" stopColor="#090909"/><stop offset=".91" stopColor="#302c29"/><stop offset="1" stopColor="#0a0a0a"/></linearGradient>
+  <linearGradient id="ref-edge" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#64615b"/><stop offset=".22" stopColor="#282726"/><stop offset=".64" stopColor="#090909"/><stop offset="1" stopColor="#30302e"/></linearGradient>
+  <linearGradient id="ref-red" x1="0" x2="1" y1="0" y2=".5"><stop stopColor="#470704"/><stop offset=".24" stopColor="#f02a21"/><stop offset=".42" stopColor="#a91109"/><stop offset=".75" stopColor="#590804"/><stop offset="1" stopColor="#e82a1e"/></linearGradient>
+  <radialGradient id="ref-top"><stop stopColor="#6c6862"/><stop offset=".55" stopColor="#2e2c29"/><stop offset="1" stopColor="#101010"/></radialGradient>
+ </defs>
+ <g stroke="#161514" strokeWidth="1.3" strokeLinejoin="round">
+  <path d="M165 30L197 16 230 30 230 82 286 82 302 100 286 131 230 131 230 190 165 190 165 131 110 131 94 109 110 82 165 82Z" fill="url(#ref-stone)"/>
+  <path d="M165 30L197 16 230 30 210 42 181 42Z" fill="#77736e"/>
+  <path d="M110 82L165 82 165 94 101 100Z M230 82L286 82 302 100 240 94Z" fill="#6e6b63"/>
+  <path d="M105 184Q197 151 295 184L276 230Q257 265 224 274L176 274Q138 262 122 229Z" fill="url(#ref-stone)"/>
+  <ellipse cx="200" cy="184" rx="95" ry="24" fill="url(#ref-top)"/>
+  <path d="M124 241Q200 260 276 241L287 260Q288 279 267 288Q200 308 133 288Q111 278 113 260Z" fill="url(#ref-edge)"/>
+  <path d="M163 294Q200 302 237 294L232 356Q225 437 262 493L291 543Q205 573 109 543L138 493Q175 437 168 356Z" fill="url(#ref-stone)"/>
+  <path d="M178 310Q183 410 153 479" stroke="#8b857c" strokeOpacity=".38" strokeWidth="3" fill="none"/>
+  <ellipse cx="200" cy="540" rx="94" ry="26" fill="url(#ref-top)"/>
+  <path d="M101 543Q200 570 299 543L313 572Q320 587 300 600Q200 626 100 600Q80 587 87 572Z" fill="url(#ref-stone)"/>
+  <ellipse cx="200" cy="601" rx="112" ry="27" fill="url(#ref-edge)"/>
+  <path d="M83 597Q200 625 317 597L334 635Q340 655 317 663Q200 695 83 663Q60 655 66 635Z" fill="url(#ref-stone)"/>
+  <path d="M67 654Q200 690 333 654L350 684Q355 706 332 717Q200 751 68 717Q45 706 50 684Z" fill="url(#ref-red)" stroke="#6b120d"/>
+  <ellipse cx="200" cy="718" rx="131" ry="24" fill="#590905"/>
+  <path d="M64 680Q200 714 336 680" fill="none" stroke="#ff5143" strokeOpacity=".52" strokeWidth="3"/>
+ </g>
+ </svg>}
 
 export default function SiteOrbit(){
- const root=useRef<HTMLElement>(null),stage=useRef<HTMLDivElement>(null),scene=useRef<HTMLDivElement>(null),planet=useRef<HTMLDivElement>(null)
- const controls=useRef<{step:(n:number)=>void;select:(n:number)=>void;float:(v:boolean)=>void}>({step:()=>{},select:()=>{},float:()=>{}})
- const [active,setActive]=useState(0),[floating,setFloating]=useState(true)
+ const root=useRef<HTMLElement>(null),stage=useRef<HTMLDivElement>(null),figure=useRef<HTMLDivElement>(null),dialog=useRef<HTMLDialogElement>(null),gallery=useRef<HTMLDivElement>(null)
+ const [selected,setSelected]=useState<number|null>(null),[focused,setFocused]=useState(0),[floating,setFloating]=useState(true)
+ const actions=useRef({choose:(_i:number)=>{},gravity:(_v:boolean)=>{}})
+ const blocked=useRef(false),modal=useRef(false),previousFocus=useRef<HTMLElement|null>(null)
+ useEffect(()=>{
+  const d=dialog.current;if(!d)return
+  if(selected!==null){
+   modal.current=true
+   previousFocus.current=document.activeElement instanceof HTMLElement?document.activeElement:null
+   if(!d.open)d.showModal()
+   if(gallery.current)gallery.current.scrollTop=0
+  }else{
+   modal.current=false
+   if(d.open)d.close()
+   previousFocus.current?.focus({preventScroll:true})
+  }
+ },[selected])
  useGSAP(()=>{
-  const el=root.current,area=stage.current,space=scene.current
-  if(!el||!area||!space)return
+  const el=root.current,area=stage.current
+  if(!el||!area)return
   const mm=gsap.matchMedia()
   mm.add('(prefers-reduced-motion: no-preference)',()=>{
-   el.classList.add('orbit-ready')
-   const cards=Array.from(space.querySelectorAll<HTMLElement>('.orbit-project'))
-   const setters=cards.map(card=>({x:gsap.quickSetter(card,'x','px'),y:gsap.quickSetter(card,'y','px'),scale:gsap.quickSetter(card,'scale'),ry:gsap.quickSetter(card,'rotationY','deg'),r:gsap.quickSetter(card,'rotation','deg'),opacity:gsap.quickSetter(card,'opacity'),z:gsap.quickSetter(card,'zIndex')}))
-   let w=0,h=0,rx=0,ry=0,scrollAngle=0,manual=0,angle=0,phase=0,lastActive=-1,visible=true,disposed=false,free=true
-   let velocity=0,lastWheel=0,dragging=false,skipClick=false,wheelEnd:ReturnType<typeof gsap.delayedCall>|null=null,tween:gsap.core.Tween|null=null
-   let pointer:{id:number;x:number;y:number;lastX:number;time:number;mode:0|1|2}|null=null
-   const state={value:0}
-   const render=()=>{
-    const total=angle
-    const index=mod(Math.round(-total/STEP),N)
-    if(index!==lastActive){lastActive=index;setActive(index)}
+   el.classList.add('ref-orbit-live')
+   const cards=Array.from(area.querySelectorAll<HTMLElement>('.ref-orbit-card'))
+   const setters=cards.map(c=>({x:gsap.quickSetter(c,'x','px'),y:gsap.quickSetter(c,'y','px'),scale:gsap.quickSetter(c,'scale'),ry:gsap.quickSetter(c,'rotationY','deg'),r:gsap.quickSetter(c,'rotation','deg'),opacity:gsap.quickSetter(c,'opacity'),z:gsap.quickSetter(c,'zIndex')}))
+   const fx=figure.current?gsap.quickSetter(figure.current,'x','px'):null,fy=figure.current?gsap.quickSetter(figure.current,'y','px'):null,fr=figure.current?gsap.quickSetter(figure.current,'rotation','deg'):null
+   let w=0,h=0,position=0,target=0,twist=0,twistTarget=0,phase=0,free=true,visible=true,disposed=false,drag=false,active=-1
+   let velocity=0,angularVelocity=0,lastWheel=0,lastInteraction=0
+   let pointer:{id:number;x:number;y:number;lastX:number;lastY:number;time:number}|null=null
+   const step=.155
+   const span=slides.length*step
+   const draw=()=>{
+    let best=-1,bestScore=-Infinity
     cards.forEach((card,i)=>{
-     const a=total+i*STEP,depth=Math.cos(a),sine=Math.sin(a),front=(depth+1)/2
-     const x=sine*rx,y=depth*ry+sine*ry*.26+Math.sin(phase+i*1.7)*h*.009*(free?1:0)
+     const vertical=wrap(i*step-position+span/2,span)-span/2
+     const a=i*1.76-position*8.1+twist
+     const depth=Math.cos(a),side=Math.sin(a)
+     const front=(depth+1)/2
+     const radius=w*(w<650?.39:.305)
+     const x=side*radius*(.85+front*.2)
+     const y=vertical*h*1.13+Math.sin(a*.9)*h*.038+(free?Math.sin(phase+i*1.9)*5:0)
+     const opacity=clamp((.76-Math.abs(vertical))/.16,0,1)
      const s=setters[i]
-     s.x(x);s.y(y);s.scale(.57+front*.45);s.ry(-sine*36);s.r(sine*-9);s.opacity(.44+front*.56);s.z(Math.round(100+depth*60))
-     card.style.pointerEvents=depth<-.3?'none':'auto'
-     card.tabIndex=index===i?0:-1
-     card.setAttribute('aria-hidden',depth<-.3?'true':'false')
+     s.x(x);s.y(y);s.scale(.62+front*.52);s.ry(-side*76);s.r(-side*5+vertical*8);s.opacity(opacity*(.65+front*.35));s.z(Math.round(100+depth*75))
+     const hit=opacity>.4&&depth>-.25
+     card.style.pointerEvents=hit?'auto':'none'
+     card.tabIndex=hit?0:-1
+     const score=depth-Math.abs(vertical)*2.2
+     if(hit&&score>bestScore){bestScore=score;best=slides[i].project}
     })
-    if(planet.current)planet.current.style.setProperty('--orbit-spin',String(total*32+phase*2)+'deg')
+    if(best>=0&&best!==active){active=best;setFocused(best)}
+    fx?.(Math.sin(twist*.45)*12)
+    fy?.(free?Math.sin(phase*.8)*12:0)
+    fr?.(Math.sin(position*2+twist*.28)*9+(free?Math.sin(phase*.47)*4:0)-8)
    }
-   const measure=()=>{
-    w=area.clientWidth;h=area.clientHeight
-    rx=w*(w<600?.33:.32);ry=h*(w<600?.225:.24)
-    render()
+   cards.forEach(c=>gsap.set(c,{xPercent:-50,yPercent:-50,force3D:true,transformOrigin:'center'}))
+   const resize=()=>{w=area.clientWidth;h=area.clientHeight;draw()}
+   const ro=new ResizeObserver(resize);ro.observe(area);resize()
+   const io=new IntersectionObserver(e=>{visible=!!e[0]?.isIntersecting});io.observe(area)
+   const normalize=()=>{
+    if(Math.abs(position)>span*8&&Math.abs(target-position)<span){
+     const shift=Math.trunc(position/span)*span;position-=shift;target-=shift
+     // Preserve azimuth when rebasing the repeating helix.
+     twist-=shift*8.1;twistTarget-=shift*8.1
+    }
    }
-   cards.forEach(card=>gsap.set(card,{xPercent:-50,yPercent:-50,transformOrigin:'center center',force3D:true}))
-   const observer=new ResizeObserver(measure);observer.observe(area);measure()
-   const io=new IntersectionObserver(e=>{visible=!!e[0]?.isIntersecting},{threshold:.01});io.observe(area)
-   const trigger=ScrollTrigger.create({trigger:el,start:'top top',end:'bottom bottom',onUpdate:self=>{scrollAngle=-self.progress*TAU*1.5},onRefresh:self=>{scrollAngle=-self.progress*TAU*1.5;measure()}})
-   scrollAngle=-trigger.progress*TAU*1.5;angle=scrollAngle
-   const stopTween=()=>{tween?.kill();tween=null;state.value=manual}
-   const glide=(destination:number,duration=.85)=>{
-    stopTween();state.value=manual
-    tween=gsap.to(state,{value:destination,duration,ease:'power3.out',overwrite:true,onUpdate:()=>{manual=state.value},onComplete:()=>{manual=destination}})
-   }
-   const snap=()=>{
-    wheelEnd?.kill();wheelEnd=null
-    const target=scrollAngle+manual+Math.max(-.6,Math.min(.6,velocity*.085))
-    glide(Math.round(target/STEP)*STEP-scrollAngle,.9);velocity=0
-   }
-   const select=(i:number)=>{
-    stopTween();wheelEnd?.kill();wheelEnd=null
-    const current=scrollAngle+manual,desired=-i*STEP
-    const delta=mod(desired-current+Math.PI,TAU)-Math.PI
-    glide(manual+delta,1.05)
-   }
-   controls.current={step:n=>{stopTween();wheelEnd?.kill();wheelEnd=null;const current=scrollAngle+manual;glide((Math.round(current/STEP)-n)*STEP-scrollAngle,1.05)},select,float:v=>{free=v;setFloating(v)}}
    const wheel=(e:WheelEvent)=>{
-    if(e.ctrlKey||e.metaKey||!e.cancelable)return
-    const factor=e.deltaMode===1?16:e.deltaMode===2?w:1
-    let dx=e.deltaX*factor,dy=e.deltaY*factor
-    if(e.shiftKey&&Math.abs(dx)<Math.abs(dy)){dx=dy;dy=0}
-    if(Math.abs(dx)<.5||Math.abs(dx)<Math.abs(dy)*1.15)return
+    if(modal.current||e.ctrlKey||e.metaKey||!e.cancelable)return
     e.preventDefault();e.stopPropagation()
-    stopTween();wheelEnd?.kill()
-    const now=performance.now(),dt=Math.max(.012,Math.min(.1,(now-lastWheel)/1000||.016)),d=-dx/Math.max(220,w*.32)
-    velocity=now-lastWheel>170?0:velocity*.5+d/dt*.5
-    manual+=d;lastWheel=now;wheelEnd=gsap.delayedCall(.18,snap)
+    const now=performance.now(),factor=e.deltaMode===1?16:e.deltaMode===2?h:1
+    const dy=e.deltaY*factor,dx=e.deltaX*factor
+    const dt=clamp((now-lastWheel)/1000,.012,.08)
+    const v=dy/Math.max(h,480)*.86,a=dx/Math.max(w,480)*3.5
+    target+=v;twistTarget+=a
+    velocity=now-lastWheel>160?0:velocity*.65+v/dt*.35
+    angularVelocity=now-lastWheel>160?0:angularVelocity*.65+a/dt*.35
+    lastWheel=now;lastInteraction=now
    }
    const down=(e:PointerEvent)=>{
-    if(!e.isPrimary||e.button!==0||(e.target instanceof Element&&e.target.closest('button')))return
-    skipClick=false;pointer={id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,time:performance.now(),mode:0}
+    if(modal.current||!e.isPrimary||e.button!==0||(e.target instanceof Element&&e.target.closest('button')))return
+    blocked.current=false;pointer={id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,time:performance.now()}
    }
    const move=(e:PointerEvent)=>{
-    const p=pointer;if(!p||p.id!==e.pointerId)return
-    const dx=e.clientX-p.x,dy=e.clientY-p.y
-    if(p.mode===0){
-     if(Math.max(Math.abs(dx),Math.abs(dy))<7)return
-     if(Math.abs(dy)>Math.abs(dx)*1.15){p.mode=2;return}
-     if(Math.abs(dx)<Math.abs(dy)*1.15)return
-     p.mode=1;dragging=true;skipClick=true;velocity=0;stopTween();wheelEnd?.kill();area.dataset.dragging='true'
-     try{area.setPointerCapture(e.pointerId)}catch{}
-    }
-    if(p.mode!==1)return
+    const p=pointer;if(!p||e.pointerId!==p.id)return
+    if(!drag&&Math.hypot(e.clientX-p.x,e.clientY-p.y)<7)return
+    if(!drag){drag=true;blocked.current=true;velocity=0;angularVelocity=0;area.dataset.dragging='true';try{area.setPointerCapture(e.pointerId)}catch{}}
     if(e.cancelable)e.preventDefault()
-    const now=performance.now(),d=(e.clientX-p.lastX)/Math.max(200,w*.31)
-    velocity=velocity*.5+d/Math.max(.012,Math.min(.1,(now-p.time)/1000))*.5
-    manual+=d;p.lastX=e.clientX;p.time=now
+    const now=performance.now(),dt=clamp((now-p.time)/1000,.012,.08)
+    const v=-(e.clientY-p.lastY)/Math.max(h,480)*1.1,a=-(e.clientX-p.lastX)/Math.max(w,480)*4.5
+    target+=v;twistTarget+=a;velocity=velocity*.5+v/dt*.5;angularVelocity=angularVelocity*.5+a/dt*.5
+    p.lastX=e.clientX;p.lastY=e.clientY;p.time=now;lastInteraction=now
    }
    const end=(e:PointerEvent)=>{
     const p=pointer;if(!p||p.id!==e.pointerId)return
-    pointer=null
-    if(p.mode===1){dragging=false;delete area.dataset.dragging;if(performance.now()-p.time>110)velocity=0;snap()}
+    if(drag){if(performance.now()-p.time>120){velocity=0;angularVelocity=0}else{target+=clamp(velocity*.13,-.25,.25);twistTarget+=clamp(angularVelocity*.13,-.65,.65)}}
+    pointer=null;drag=false;delete area.dataset.dragging
     if(area.hasPointerCapture(e.pointerId))area.releasePointerCapture(e.pointerId)
    }
-   const click=(e:MouseEvent)=>{if(skipClick){e.preventDefault();e.stopPropagation();skipClick=false}}
-   const tick=(_time:number,delta:number)=>{
-    if(disposed||!visible||document.hidden)return
-    const dt=Math.min(delta,50)/1000,target=scrollAngle+manual
-    const old=angle;angle+=(target-angle)*(1-Math.exp(-dt*(dragging?22:10)))
-    if(Math.abs(target-angle)<.0001)angle=target
-    if(free)phase+=dt*1.05
-    if(free||old!==angle)render()
+   const key=(e:KeyboardEvent)=>{
+    if(modal.current||e.target instanceof HTMLButtonElement)return
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();target+=(e.key==='ArrowDown'?1:-1)*step;lastInteraction=performance.now()}
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();twistTarget+=(e.key==='ArrowRight'?1:-1)*.8;lastInteraction=performance.now()}
    }
-   area.addEventListener('wheel',wheel,{passive:false,capture:true})
-   area.addEventListener('pointerdown',down);area.addEventListener('pointermove',move,{passive:false});area.addEventListener('pointerup',end);area.addEventListener('pointercancel',end);area.addEventListener('lostpointercapture',end);area.addEventListener('click',click,true)
-   gsap.ticker.add(tick)
-   let alive=true;document.fonts.ready.then(()=>{if(alive)ScrollTrigger.refresh()})
-   render()
-   return()=>{disposed=true;alive=false;observer.disconnect();io.disconnect();trigger.kill();stopTween();wheelEnd?.kill();gsap.ticker.remove(tick);area.removeEventListener('wheel',wheel,true);area.removeEventListener('pointerdown',down);area.removeEventListener('pointermove',move);area.removeEventListener('pointerup',end);area.removeEventListener('pointercancel',end);area.removeEventListener('lostpointercapture',end);area.removeEventListener('click',click,true);el.classList.remove('orbit-ready');delete area.dataset.dragging;cards.forEach(card=>{card.removeAttribute('aria-hidden');card.removeAttribute('tabindex');card.style.pointerEvents='';card.style.transform='';card.style.opacity='';card.style.zIndex=''});controls.current={step:()=>{},select:()=>{},float:()=>{}}}
+   actions.current={choose:i=>setSelected(i),gravity:v=>{free=v;setFloating(v)}}
+   const tick=(_t:number,delta:number)=>{
+    if(disposed||!visible||document.hidden||modal.current)return
+    const dt=Math.min(delta,50)/1000,now=performance.now()
+    if(free){phase+=dt;if(!drag&&now-lastInteraction>1800){target+=dt*.008;twistTarget+=dt*.017}}
+    if(!drag&&now-lastWheel>90&&now-lastWheel<260){target+=clamp(velocity,-1.5,1.5)*dt*.12;twistTarget+=clamp(angularVelocity,-3,3)*dt*.12;velocity*=.88;angularVelocity*=.88}
+    const a=1-Math.exp(-dt*(drag?20:8))
+    position+=(target-position)*a;twist+=(twistTarget-twist)*a
+    normalize();draw()
+   }
+   el.addEventListener('wheel',wheel,{capture:true,passive:false})
+   area.addEventListener('pointerdown',down);area.addEventListener('pointermove',move,{passive:false});area.addEventListener('pointerup',end);area.addEventListener('pointercancel',end);area.addEventListener('lostpointercapture',end);el.addEventListener('keydown',key)
+   gsap.ticker.add(tick);draw()
+   return()=>{disposed=true;ro.disconnect();io.disconnect();gsap.ticker.remove(tick);el.removeEventListener('wheel',wheel,true);area.removeEventListener('pointerdown',down);area.removeEventListener('pointermove',move);area.removeEventListener('pointerup',end);area.removeEventListener('pointercancel',end);area.removeEventListener('lostpointercapture',end);el.removeEventListener('keydown',key);el.classList.remove('ref-orbit-live');delete area.dataset.dragging;cards.forEach(c=>{c.removeAttribute('tabindex');c.style.pointerEvents='';c.style.transform='';c.style.opacity='';c.style.zIndex=''});actions.current={choose:i=>setSelected(i),gravity:v=>setFloating(v)}}
   })
   return()=>mm.revert()
  },{scope:root})
- const selected=sites[active]
- return <section ref={root} className="site-orbit" aria-label="Інтерактивне портфоліо PTS">
-  <div className="orbit-viewport">
-   <div className="orbit-stars" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none">{stars.map((s,i)=><circle key={i} cx={s.x} cy={s.y} r={s.r*.08} fill="#f4ebdc" opacity={s.opacity}/>)}</svg></div>
-   <div className="orbit-top"><div><span className="orbit-kicker">PTS / DIGITAL UNIVERSE — 01</span><h1>НАШІ САЙТИ<span className="dot">.</span></h1><p>Реальні проєкти. Власні орбіти.</p></div><button className="orbit-float-toggle" type="button" onClick={()=>controls.current.float(!floating)} aria-pressed={floating}><i/> НЕВАГОМІСТЬ <span>{floating?'ON':'OFF'}</span></button></div>
-   <div ref={stage} className="orbit-stage" onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();controls.current.step(e.key==='ArrowLeft'?-1:1)}}}>
-    <div ref={scene} className="orbit-space">
-     <svg className="orbit-lines" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="500" cy="300" rx="320" ry="144" transform="rotate(6 500 300)" fill="none" stroke="#b9ada0" strokeOpacity=".35" strokeDasharray="3 7"/><ellipse cx="500" cy="300" rx="390" ry="198" transform="rotate(-13 500 300)" fill="none" stroke="#b9ada0" strokeOpacity=".15"/><ellipse cx="500" cy="300" rx="235" ry="235" transform="rotate(-30 500 300)" fill="none" stroke="#ec281d" strokeOpacity=".22"/><circle cx="810" cy="300" r="3" fill="#ef281c"/><circle cx="188" cy="276" r="2" fill="#f4ebdc"/></svg>
-     <div ref={planet} className="orbit-planet-wrap"><Planet/></div>
-     {sites.map((p,i)=><a key={p.slug} className="orbit-project" href={p.url} target="_blank" rel="noreferrer" aria-label={p.name+' — відкрити сайт'}><div className="orbit-browser"><div className="orbit-browser-top"><i/> <span>{new URL(p.url).hostname}</span><span>↗</span></div><img src={p.preview} alt={'Головна сторінка '+p.name} width={640} height={400} draggable={false}/></div><div className="orbit-project-caption"><span>0{i+1} / {p.name}</span><span>↗</span></div></a>)}
-    </div>
-   </div>
-   <div className="orbit-hud"><div className="orbit-current"><span className="orbit-kicker">0{active+1} / 0{N} — ОБРАНИЙ ПРОЄКТ</span><h2>{selected.name}</h2><a href={selected.url} target="_blank" rel="noreferrer">ВІДКРИТИ САЙТ ↗</a></div><div className="orbit-navigation"><div className="orbit-project-index">{sites.map((p,i)=><button key={p.slug} type="button" onClick={()=>controls.current.select(i)} aria-label={p.name} aria-current={active===i?'true':undefined}>0{i+1}</button>)}</div><div className="orbit-arrows"><button type="button" aria-label="Попередній проєкт" onClick={()=>controls.current.step(-1)}>←</button><button type="button" aria-label="Наступний проєкт" onClick={()=>controls.current.step(1)}>→</button></div></div><div className="orbit-instructions"><span>↓ СКРОЛ — РУХ ОРБІТИ</span><span>↔ ТАЧПАД / ПЕРЕТЯГУВАННЯ</span></div></div>
+ const project=selected!==null?sites[selected]:null
+ return <section ref={root} className="ref-orbit" aria-label="Портфоліо сайтів" data-lenis-prevent>
+  <h1 className="ref-sr-only">Наші сайти — PTS Cooperation</h1>
+  <div className="ref-orbit-stage" ref={stage}>
+   <div className="ref-figure" ref={figure}><ChessFigure/></div>
+   {slides.map((slide,i)=>{const p=sites[slide.project];return <a key={slide.id} className={'ref-orbit-card '+(i>=sites.length?'ref-orbit-extra':'')} href={p.url} target="_blank" rel="noreferrer" aria-label={'Переглянути '+p.name} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();if(blocked.current){blocked.current=false;return}setSelected(slide.project)}}><img src={slide.image} alt={'Сайт '+p.name} width={640} height={400} draggable={false}/><span className="ref-card-label">{p.name} ↗</span></a>})}
   </div>
+  <aside className="ref-left-note"><span>PTS / SELECTED CLIENTS</span><div>RESET <b>THE CAMP</b><br/>AQUA <b>MK–INVEST</b></div></aside>
+  <aside className="ref-featured"><p><i/> ВИБРАНІ ПРОЄКТИ</p>{sites.map((p,i)=><button type="button" key={p.slug} onClick={()=>setSelected(i)} className={focused===i?'is-current':''}>{p.name}</button>)}</aside>
+  <div className="ref-bottom-left">СКРОЛ / ПЕРЕТЯГУВАННЯ <span>↕ ↔</span></div>
+  <button type="button" className="ref-gravity" aria-pressed={floating} onClick={()=>actions.current.gravity(!floating)}>ZERO GRAVITY <span className={floating?'is-on':''}><i/></span></button>
+  <dialog ref={dialog} className="ref-project-dialog" onClose={()=>setSelected(null)} onClick={e=>{if(e.target===e.currentTarget)setSelected(null)}} data-lenis-prevent aria-label={project?.name||'Проєкт'}>
+   {project&&<article className="ref-project-panel">
+    <div className="ref-project-info">
+     <button type="button" className="ref-close" aria-label="Закрити проєкт" onClick={()=>setSelected(null)} autoFocus>×</button>
+     <h2>{project.name}</h2><p>{project.description}</p>
+     <div className="ref-project-meta"><span>ПРОЄКТ</span><b>{project.name}</b><span>НАПРЯМ</span><b>ВЕБРОЗРОБКА</b><span>САЙТ</span><a href={project.url} target="_blank" rel="noreferrer">{new URL(project.url).hostname} ↗</a></div>
+     <a className="ref-project-logo" href={project.url} target="_blank" rel="noreferrer" aria-label="Відкрити сайт"><img src="/intro/logo-mark.svg" alt="PTS"/></a>
+    </div>
+    <div ref={gallery} className="ref-project-gallery" data-lenis-prevent><img src={project.preview} alt={project.name+' — головна сторінка'} width={640} height={400}/><img src={project.detail} alt={project.name+' — внутрішні блоки сайту'} width={448} height={280}/><a href={project.url} target="_blank" rel="noreferrer">ВІДКРИТИ ВЕБСАЙТ ↗</a></div>
+   </article>}
+  </dialog>
  </section>
 }
