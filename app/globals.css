@@ -139,3 +139,24 @@ html[data-pts-intro=pending] .cursor{visibility:hidden!important}
 .opening-intro-mark{z-index:2;width:clamp(220px,39vw,720px);aspect-ratio:335/132;position:relative;opacity:0;background:linear-gradient(115deg,#171717 0%,#585858 19%,#f7f7f7 35%,#a3a3a3 43%,#fff 60%,#fff 100%);background-size:270% 100%;background-position:100% 0;mask:url('/intro/logo-mark.svg') center/contain no-repeat;-webkit-mask:url('/intro/logo-mark.svg') center/contain no-repeat;will-change:transform,opacity,background-position}
 @media(max-width:768px){.opening-intro-mark{width:min(72vw,430px)}}
 @media(prefers-reduced-motion:reduce){html[data-pts-intro=pending] .opening-intro{display:none!important}html[data-pts-intro=pending],html[data-pts-intro=pending] body{overflow:visible!important}}
+
+/* Live high-resolution hero: independent layers, no low-resolution frame downloads. */
+.home-hero-live{min-height:100svh;overflow:hidden;isolation:isolate}
+.home-hero-live .home-hero-art{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:#0b0b0b}
+.home-hero-scene{display:block;width:100%;height:100%;overflow:hidden}
+.home-hero-live .home-sun,.home-hero-live .home-sun-scroll,.home-hero-live .home-king-float,.home-hero-live .home-king-scroll{transform-box:fill-box;transform-origin:center}
+.home-hero-live .home-king-scroll{transform-origin:center 94%}
+.home-hero-live .hero-copy{z-index:1}
+.home-hero-live .hero-line{display:block;overflow:hidden;padding-bottom:.16em;margin-bottom:-.16em}
+.home-hero-live .hero-line>span{display:block}
+.home-hero-live .hero-copy h1{line-height:.97}
+.home-hero-live .scroll-hint span{display:inline-block;animation:pts-hero-down 1.8s ease-in-out infinite}
+@keyframes pts-hero-down{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+@media(max-width:768px){
+ .home-hero-live{min-height:100svh;align-items:flex-start;padding-top:100px;padding-bottom:40px}
+ .home-hero-live .home-hero-scene{position:absolute;width:164%;height:71%;right:0;bottom:0;max-width:none}
+ .home-hero-live .home-hero-art:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#0b0b0b 0%,#0b0b0b 14%,#0b0b0b65 39%,transparent 72%);pointer-events:none}
+ .home-hero-live .hero-copy h1{font-size:clamp(51px,13vw,100px)}
+ .home-hero-live .hero-copy .eyebrow{margin-bottom:25px}
+}
+@media(prefers-reduced-motion:reduce){.home-hero-live .scroll-hint span{animation:none}.home-hero-live .hero-line>span{transform:none!important}}

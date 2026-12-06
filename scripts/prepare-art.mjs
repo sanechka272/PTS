@@ -66,7 +66,7 @@ async function prepareProject(name){
  await im.webp({quality:82}).toFile(target);
 }
 await Promise.all(['clinic','camp','water','solar'].map(prepareProject));
-for(const [kind,count] of [['hero-king',120],['cases-pawn',90],['flag-wave',90]]){
+for(const [kind,count] of [['cases-pawn',90],['flag-wave',90]]){
  for(const [variant,n,w,h] of [['desktop',count,1280,800],['mobile',60,720,850]]){
   const dir=path.join('public/frames',kind,variant==='mobile'?'mobile':'');
   await mkdir(dir,{recursive:true});

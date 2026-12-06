@@ -1,10 +1,10 @@
-import FrameSequence from '@/components/motion/FrameSequence'
+import HomeHero from '@/components/motion/HomeHero'
 import SplitHeading from '@/components/motion/SplitHeading'
 import {TransitionLink} from '@/components/motion/PageTransition'
 import Storytelling from '@/components/Storytelling'
 import PortfolioDiptych from '@/components/PortfolioDiptych'
 export default function Home(){return <>
-<FrameSequence frames={120} mobileFrames={60} path="/frames/hero-king/" poster="/frames/hero-king/0001.webp" end="+=250%" className="home-hero"><p className="eyebrow">PERFORMANCE<br/>MARKETING<br/>АГЕНЦІЯ</p><h1>МИСЛИМО <span className="dot">/</span><br/>НА ХІД<br/>ВПЕРЕД<span className="dot">.</span></h1><span className="hero-caption">01 / СТРАТЕГІЯ ПЕРЕМОГИ</span><a className="scroll-hint" href="#intro">СКРОЛЬ, ЩОБ ЗРОБИТИ ХІД <span>↓</span></a></FrameSequence>
+<HomeHero><p className="eyebrow">PERFORMANCE<br/>MARKETING<br/>АГЕНЦІЯ</p><h1><span className="hero-line"><span>МИСЛИМО <span className="dot">/</span></span></span><span className="hero-line"><span>НА ХІД</span></span><span className="hero-line"><span>ВПЕРЕД<span className="dot">.</span></span></span></h1><span className="hero-caption">01 / СТРАТЕГІЯ ПЕРЕМОГИ</span><a className="scroll-hint" href="#intro">СКРОЛЬ, ЩОБ ЗРОБИТИ ХІД <span>↓</span></a></HomeHero>
 <section id="intro" className="intro torn"><SplitHeading>ВЕСЬ DIGITAL.<br/>ОДНА КОМАНДА<span className="dot">.</span></SplitHeading><p>Стратегія, креатив, реклама та аналітика, що приносять реальний результат.</p></section>
 <PortfolioDiptych/>
 <Storytelling/>
