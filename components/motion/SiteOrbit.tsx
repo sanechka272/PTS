@@ -80,14 +80,14 @@ export default function SiteOrbit(){
      const a=i*1.76-position*8.1+twist
      const depth=Math.cos(a),side=Math.sin(a)
      const front=(depth+1)/2
-     const radius=w*(w<650?.39:.305)
+     const radius=w*(w<650?.35:.305)
      const x=side*radius*(.85+front*.2)
      const y=vertical*h*1.13+Math.sin(a*.9)*h*.038+(free?Math.sin(phase+i*1.9)*5:0)
      const opacity=clamp((.76-Math.abs(vertical))/.16,0,1)
      const s=setters[i]
      if(opacity===0){if(card.style.visibility!=='hidden'){card.style.visibility='hidden';card.style.pointerEvents='none';card.tabIndex=-1}return}
      if(card.style.visibility==='hidden')card.style.visibility='visible'
-     s.x(x);s.y(y);s.scale(.62+front*.52);s.ry(-side*76);s.r(-side*5+vertical*8);s.opacity(opacity*(.65+front*.35));s.z(Math.round(100+depth*75))
+     s.x(x);s.y(y);s.scale(.72+front*.42);s.ry(-side*56);s.r(-side*5+vertical*8);s.opacity(opacity*(.82+front*.18));s.z(Math.round(100+depth*75))
      const hit=opacity>.4&&depth>-.25
      card.style.pointerEvents=hit?'auto':'none'
      card.tabIndex=hit?0:-1
