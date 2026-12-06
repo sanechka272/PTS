@@ -1,10 +1,9 @@
 'use client'
 import {useRef,useState,useEffect} from 'react'
 import {gsap,useGSAP} from '@/lib/gsap'
-import {projects} from '@/lib/projects'
+import {websitePortfolio as sites} from '@/lib/website-portfolio'
 
-const sites=projects.map(p=>({...p,preview:'/portfolio/sites/'+p.slug+'.jpg',detail:'/portfolio/sites/'+p.slug+'-detail.jpg',galleryHero:'/portfolio/gallery/'+p.slug+'-hero.jpg',galleryDetail:'/portfolio/gallery/'+p.slug+'-detail.jpg'}))
-const slides=Array.from({length:12},(_,i)=>({id:i,project:i%sites.length,image: i<4?sites[i%4].preview:i<8?sites[i%4].detail:sites[i%4].preview}))
+const slides=sites.map((site,i)=>({id:site.slug,project:i,image:site.preview}))
 const wrap=(n:number,m:number)=>((n%m)+m)%m
 const clamp=(n:number,a:number,b:number)=>Math.max(a,Math.min(b,n))
 
@@ -78,6 +77,8 @@ export default function SiteOrbit(){
      const y=vertical*h*1.13+Math.sin(a*.9)*h*.038+(free?Math.sin(phase+i*1.9)*5:0)
      const opacity=clamp((.76-Math.abs(vertical))/.16,0,1)
      const s=setters[i]
+     if(opacity===0){if(card.style.visibility!=='hidden'){card.style.visibility='hidden';card.style.pointerEvents='none';card.tabIndex=-1}return}
+     if(card.style.visibility==='hidden')card.style.visibility='visible'
      s.x(x);s.y(y);s.scale(.62+front*.52);s.ry(-side*76);s.r(-side*5+vertical*8);s.opacity(opacity*(.65+front*.35));s.z(Math.round(100+depth*75))
      const hit=opacity>.4&&depth>-.25
      card.style.pointerEvents=hit?'auto':'none'
@@ -102,7 +103,7 @@ export default function SiteOrbit(){
     }
    }
    const wheel=(e:WheelEvent)=>{
-    if(modal.current||e.ctrlKey||e.metaKey||!e.cancelable)return
+    if(modal.current||e.ctrlKey||e.metaKey||!e.cancelable||(e.target instanceof Element&&e.target.closest('.ref-featured')))return
     e.preventDefault();e.stopPropagation()
     const now=performance.now(),factor=e.deltaMode===1?16:e.deltaMode===2?h:1
     const dy=e.deltaY*factor,dx=e.deltaX*factor
@@ -151,7 +152,7 @@ export default function SiteOrbit(){
    el.addEventListener('wheel',wheel,{capture:true,passive:false})
    area.addEventListener('pointerdown',down);area.addEventListener('pointermove',move,{passive:false});area.addEventListener('pointerup',end);area.addEventListener('pointercancel',end);area.addEventListener('lostpointercapture',end);el.addEventListener('keydown',key)
    gsap.ticker.add(tick);draw()
-   return()=>{disposed=true;ro.disconnect();io.disconnect();gsap.ticker.remove(tick);el.removeEventListener('wheel',wheel,true);area.removeEventListener('pointerdown',down);area.removeEventListener('pointermove',move);area.removeEventListener('pointerup',end);area.removeEventListener('pointercancel',end);area.removeEventListener('lostpointercapture',end);el.removeEventListener('keydown',key);el.classList.remove('ref-orbit-live');delete area.dataset.dragging;cards.forEach(c=>{c.removeAttribute('tabindex');c.style.pointerEvents='';c.style.transform='';c.style.opacity='';c.style.zIndex=''});actions.current={choose:i=>setSelected(i),gravity:v=>setFloating(v)}}
+   return()=>{disposed=true;ro.disconnect();io.disconnect();gsap.ticker.remove(tick);el.removeEventListener('wheel',wheel,true);area.removeEventListener('pointerdown',down);area.removeEventListener('pointermove',move);area.removeEventListener('pointerup',end);area.removeEventListener('pointercancel',end);area.removeEventListener('lostpointercapture',end);el.removeEventListener('keydown',key);el.classList.remove('ref-orbit-live');delete area.dataset.dragging;cards.forEach(c=>{c.removeAttribute('tabindex');c.style.pointerEvents='';c.style.visibility='';c.style.transform='';c.style.opacity='';c.style.zIndex=''});actions.current={choose:i=>setSelected(i),gravity:v=>setFloating(v)}}
   })
   return()=>mm.revert()
  },{scope:root})
@@ -160,10 +161,10 @@ export default function SiteOrbit(){
   <h1 className="ref-sr-only">Наші сайти — PTS Cooperation</h1>
   <div className="ref-orbit-stage" ref={stage}>
    <div className="ref-figure" ref={figure}><ChessFigure/></div>
-   {slides.map((slide,i)=>{const p=sites[slide.project];return <a key={slide.id} className={'ref-orbit-card '+(i>=sites.length?'ref-orbit-extra':'')} href={p.url} target="_blank" rel="noreferrer" aria-label={'Переглянути '+p.name} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();if(blocked.current){blocked.current=false;return}setSelected(slide.project)}}><img src={slide.image} alt={'Сайт '+p.name} width={640} height={400} draggable={false}/><span className="ref-card-label">{p.name} ↗</span></a>})}
+   {slides.map((slide,i)=>{const p=sites[slide.project];return <a key={slide.id} className="ref-orbit-card" href={p.url} target="_blank" rel="noreferrer" aria-label={'Переглянути '+p.name} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();if(blocked.current){blocked.current=false;return}setSelected(slide.project)}}>{slide.image?<img src={slide.image} alt={'Сайт '+p.name} width={640} height={400} draggable={false} decoding="async"/>:<div className="ref-portfolio-no-preview"><strong>{p.name}</strong><span>ВЕБСАЙТ ↗</span></div>}<span className="ref-card-label">{p.name} ↗</span></a>})}
   </div>
-  <aside className="ref-left-note"><span>PTS / SELECTED CLIENTS</span><div>RESET <b>THE CAMP</b><br/>AQUA <b>MK–INVEST</b></div></aside>
-  <aside className="ref-featured"><p><i/> ВИБРАНІ ПРОЄКТИ</p>{sites.map((p,i)=><button type="button" key={p.slug} onClick={()=>setSelected(i)} className={focused===i?'is-current':''}>{p.name}</button>)}</aside>
+  <aside className="ref-left-note"><span>PTS / SELECTED CLIENTS</span><div>{sites.length} <b>ПРОЄКТІВ</b></div></aside>
+  <aside className="ref-featured"><p><i/> ПРОЄКТИ / {sites.length}</p>{sites.map((p,i)=><button type="button" key={p.slug} onClick={()=>setSelected(i)} className={focused===i?'is-current':''}>{p.name}</button>)}</aside>
   <div className="ref-bottom-left">СКРОЛ / ПЕРЕТЯГУВАННЯ <span>↕ ↔</span></div>
   <button type="button" className="ref-gravity" aria-pressed={floating} onClick={()=>actions.current.gravity(!floating)}>ZERO GRAVITY <span className={floating?'is-on':''}><i/></span></button>
   <dialog ref={dialog} className="ref-project-dialog" onClose={()=>setSelected(null)} onClick={e=>{if(e.target===e.currentTarget)setSelected(null)}} data-lenis-prevent aria-label={project?.name||'Проєкт'}>
@@ -174,7 +175,7 @@ export default function SiteOrbit(){
      <div className="ref-project-meta"><span>ПРОЄКТ</span><b>{project.name}</b><span>НАПРЯМ</span><b>ВЕБРОЗРОБКА</b><span>САЙТ</span><a href={project.url} target="_blank" rel="noreferrer">{new URL(project.url).hostname} ↗</a></div>
      <a className="ref-project-logo" href={project.url} target="_blank" rel="noreferrer" aria-label="Відкрити сайт"><img src="/intro/logo-mark.svg" alt="PTS"/></a>
     </div>
-    <div ref={gallery} className="ref-project-gallery" data-lenis-prevent><img src={project.galleryHero} alt={project.name+' — головна сторінка'} width={1600} height={1000} decoding="async" fetchPriority="high"/><img src={project.galleryDetail} alt={project.name+' — внутрішні блоки сайту'} width={1600} height={1000} decoding="async" loading="lazy"/><a href={project.url} target="_blank" rel="noreferrer">ВІДКРИТИ ВЕБСАЙТ ↗</a></div>
+    <div ref={gallery} className="ref-project-gallery" data-lenis-prevent>{project.galleryHero?<img src={project.galleryHero} alt={project.name+' — головна сторінка'} width={1600} height={1000} decoding="async" fetchPriority="high"/>:<div className="ref-portfolio-gallery-note">Прев’ю проєкту тимчасово недоступне. Перейдіть на сайт за посиланням нижче.</div>}{project.galleryDetail&&<img src={project.galleryDetail} alt={project.name+' — внутрішні блоки сайту'} width={1600} height={1000} decoding="async" loading="lazy"/>}<a href={project.url} target="_blank" rel="noreferrer">ВІДКРИТИ ВЕБСАЙТ ↗</a></div>
    </article>}
   </dialog>
  </section>

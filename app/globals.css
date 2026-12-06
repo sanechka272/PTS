@@ -266,3 +266,11 @@ html[data-pts-intro=pending] .opening-intro{animation:pts-opening-deadline 3.8s 
 @keyframes pts-route-deadline{from{opacity:1}to{opacity:0;visibility:hidden}}
 @keyframes pts-opening-deadline{from{opacity:1}to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){html[data-pts-intro=route] .opening-intro{display:none!important}}
+
+/* Larger portfolio: independently scrollable index; unpictured projects stay honest. */
+.ref-featured{max-height:62svh;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;padding:5px 8px 8px 0}
+.ref-featured button{font-size:10px;line-height:1.85}
+.ref-portfolio-no-preview{aspect-ratio:1.6;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:7px;padding:9%;background:#151514;color:#f1e8d9;box-shadow:0 4px 15px #0002}
+.ref-portfolio-no-preview strong{font-size:clamp(12px,1.7vw,30px);line-height:1}
+.ref-portfolio-no-preview span{font-size:9px;letter-spacing:.1em;color:#e82b1d}
+.ref-portfolio-gallery-note{padding:clamp(28px,6vw,90px) 24px;background:#f3f1ee;line-height:1.6;flex-shrink:0}
