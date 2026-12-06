@@ -254,3 +254,6 @@ body:has(.ref-orbit-live) .footer{display:none}
  .ref-project-gallery{padding:12px 20px 22px;gap:15px;flex:1;min-height:0}
 }
 @media(prefers-reduced-motion:reduce){.ref-project-dialog[open]{animation:none}.ref-gravity i,.ref-card-label{transition:none}}
+
+.ref-project-gallery>img,.ref-project-gallery>a{flex-shrink:0}
+.ref-orbit-live .ref-orbit-card:focus-visible{outline:2px solid #ef281c}

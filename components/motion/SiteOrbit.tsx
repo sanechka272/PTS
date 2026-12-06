@@ -61,7 +61,7 @@ export default function SiteOrbit(){
    const cards=Array.from(area.querySelectorAll<HTMLElement>('.ref-orbit-card'))
    const setters=cards.map(c=>({x:gsap.quickSetter(c,'x','px'),y:gsap.quickSetter(c,'y','px'),scale:gsap.quickSetter(c,'scale'),ry:gsap.quickSetter(c,'rotationY','deg'),r:gsap.quickSetter(c,'rotation','deg'),opacity:gsap.quickSetter(c,'opacity'),z:gsap.quickSetter(c,'zIndex')}))
    const fx=figure.current?gsap.quickSetter(figure.current,'x','px'):null,fy=figure.current?gsap.quickSetter(figure.current,'y','px'):null,fr=figure.current?gsap.quickSetter(figure.current,'rotation','deg'):null
-   let w=0,h=0,position=0,target=0,twist=0,twistTarget=0,phase=0,free=true,visible=true,disposed=false,drag=false,active=-1
+   let w=0,h=0,position=.045,target=.045,twist=.95,twistTarget=.95,phase=0,free=true,visible=true,disposed=false,drag=false,active=-1
    let velocity=0,angularVelocity=0,lastWheel=0,lastInteraction=0
    let pointer:{id:number;x:number;y:number;lastX:number;lastY:number;time:number}|null=null
    const step=.155
