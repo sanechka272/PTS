@@ -127,3 +127,16 @@
  .diptych-cta-sites{margin-top:-52px;margin-bottom:0}
 }
 @media(prefers-reduced-motion:reduce){.diptych-copy,.diptych-preview{opacity:1!important;transform:none!important}}
+
+/* Fullscreen opening sequence, independent of the persistent route curtain. */
+.opening-intro{display:none;position:fixed;inset:0;z-index:10000;background:#000;overflow:hidden;clip-path:inset(0% 0% 0% 0%);overscroll-behavior:contain;touch-action:none}
+html[data-pts-intro=pending] .opening-intro{display:grid;place-items:center}
+html[data-pts-intro=pending],html[data-pts-intro=pending] body{overflow:hidden!important;overscroll-behavior:none}
+html[data-pts-intro=pending] .cursor{visibility:hidden!important}
+.opening-intro-stage{position:relative;width:min(100vw,100svh);height:min(100vw,100svh);display:grid;place-items:center;background:#000;isolation:isolate}
+.opening-intro-logo{position:absolute;width:68%;height:auto;object-fit:contain;opacity:1}
+.opening-intro-sprite{position:absolute;inset:0;background-color:#000;background-repeat:no-repeat;background-size:400% 400%;background-position:0 0;opacity:1}
+.opening-intro[data-fallback=true] .opening-intro-logo{animation:pts-opening-fallback 1.8s cubic-bezier(.2,.7,.2,1) both}
+@keyframes pts-opening-fallback{0%{opacity:0;filter:brightness(.1)}100%{opacity:1;filter:brightness(1)}}
+@media(min-aspect-ratio:5/4){.opening-intro-sprite{mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}}
+@media(prefers-reduced-motion:reduce){html[data-pts-intro=pending] .opening-intro{display:none!important}html[data-pts-intro=pending],html[data-pts-intro=pending] body{overflow:visible!important}}
