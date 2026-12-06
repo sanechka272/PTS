@@ -156,7 +156,7 @@ function Battle({motion,onReady,onFailure}:Props){
   if(p===last.current&&first.current&&camera.userData.ptsAspect===size.width/size.height)return
   camera.userData.ptsAspect=size.width/size.height
   last.current=p
-  const advance=smooth(.10,.63,p),impact=smooth(.35,.61,p),settle=smooth(.61,.77,p),final=smooth(.76,.96,p)
+  const advance=smooth(.12,.73,p),impact=smooth(.36,.70,p),settle=smooth(.66,.84,p),final=smooth(.77,.98,p)
   // King always travels across the board, rather than jumping or dropping from above.
   if(king.current){
    king.current.position.set(mix(-.12,.10,advance),3.10, mix(-5.3,3.35,advance))
@@ -168,25 +168,26 @@ function Battle({motion,onReady,onFailure}:Props){
   formation.forEach((f,i)=>{
    const obj=pieces.current[i]
    if(!obj)return
-   const t=smooth(f.hit-.025,f.hit+.035,p),fall=clamp((p-f.hit)/.19)
-   obj.visible=t<.84
-   obj.position.set(f.x+Math.sign(f.x||1)*t*.34,.02+Math.sin(fall*Math.PI)*.12,f.z+t*.45)
-   obj.rotation.set(fall*.5, i%2?.2:-.2,-Math.sign(f.x||1)*fall*.95)
-   obj.scale.setScalar(f.size*(1-t*.22))
+   const hit=f.hit+.045
+   const fall=clamp((p-hit+.018)/.14),broken=smooth(hit+.035,hit+.10,p)
+   obj.visible=broken<.98
+   obj.position.set(f.x+Math.sign(f.x||1)*fall*.78,.02+Math.sin(fall*Math.PI)*.25,f.z+fall*.70)
+   obj.rotation.set(fall*.85,i%2?.2:-.2,-Math.sign(f.x||1)*fall*1.35)
+   obj.scale.setScalar(f.size*(1-broken))
   })
   shards.current.forEach((mesh,k)=>{
    if(!mesh)return
    for(let i=0;i<formation.length;i++){
     const f=formation[i]
     for(let j=0;j<6;j++){
-     const id=i*6+j,seed=i*101+j*17+k*43,elapsed=clamp((p-f.hit)/.30)
-     const show=p>=f.hit
+     const id=i*6+j,seed=i*101+j*17+k*43,elapsed=clamp((p-f.hit-.08)/.29)
+     const show=p>=f.hit+.08
      const distance=(.65+rnd(seed)*3.6)*elapsed
      const side=Math.sign(f.x||((j%2)?1:-1))
      const height=(.45+rnd(seed+2)*2.4)*Math.sin(Math.PI*elapsed)+mix(.52+rnd(seed+6)*.8,.09,elapsed)
      dummy.position.set(f.x+side*distance+(rnd(seed+4)-.5)*elapsed,.04+height,f.z+(rnd(seed+5)*2+.4)*elapsed)
      dummy.rotation.set(seed+elapsed*6,seed*.3+elapsed*5,seed*.7+elapsed*4)
-     const scale=show?(.055+rnd(seed+3)*.19)*(1-.25*elapsed):0
+     const scale=show?(.055+rnd(seed+3)*.19)*smooth(0,.09,elapsed)*(1-.25*elapsed):0
      dummy.scale.set(scale,scale*(.8+rnd(seed+8)),scale)
      dummy.updateMatrix();mesh.setMatrixAt(id,dummy.matrix)
     }
@@ -200,19 +201,19 @@ function Battle({motion,onReady,onFailure}:Props){
     const u=(i%57)/56,v=Math.floor(i/57)/18
     const sweep=smooth(.08,.6,p),unfurl=smooth(.55,.98,p)
     const x=mix(-1.2,9.0,u)+unfurl*.7
-    const y=2.65+u*2.1+(v-.5)*mix(.85,2.35,unfurl)+Math.sin(u*13-p*7+v*3)*(.26+.35*u)
-    const z=-4.8+Math.sin(u*6-p*5)*.8+v*.65+sweep*.85
+    const y=2.65+u*1.7+(v-.5)*mix(.45,1.65,unfurl)+Math.sin(u*15-p*7+v*3)*(.19+.28*u)
+    const z=-5.3+Math.sin(u*6-p*5)*.8+v*.65+sweep*.85
     pos.setXYZ(i,x,y,z)
    }
    pos.needsUpdate=true;clothGeometry.computeVertexNormals()
   }
   if(arc.current){arc.current.visible=true;arc.current.scale.setScalar(.88+.12*smooth(.04,.30,p));const m=arc.current.material as T.MeshBasicMaterial;m.opacity=.65+.30*smooth(.05,.29,p)*(1-final*.65)}
   // One continuous camera path: low establishing shot, side tracking, then wide brand reveal.
-  const orbit=smooth(.30,.73,p)
+  const orbit=smooth(.30,.77,p)
   const mobile=size.width/Math.max(1,size.height)<.9
-  camera.position.set(mix(.5,-3.3,orbit)+final*1.4,mix(1.28,2.25,orbit)+final*.7,mix(10.7,10.3,advance)+final*4.7+(mobile?4.0:0))
+  camera.position.set(mix(.5,-2.0,orbit)+final*1.2,mix(1.5,2.65,orbit)+final*.65,mix(10.7,14.1,advance)+final*4.1+(mobile?5.4:0))
   const lookZ=mix(-.6,2.3,advance)
-  camera.lookAt(mobile?0:mix(-3.1,-1.6,final),mix(2.0,2.65,advance),lookZ)
+  camera.lookAt(mobile?0:mix(-3.1,-3.3,final),mix(2.0,3.15,advance),lookZ)
   const now=performance.now(),dt=now-frameTime.current;frameTime.current=now
   if(dt>28&&dt<120)slow.current++;else slow.current=Math.max(0,slow.current-1)
   if(slow.current>24&&!lowered.current){lowered.current=true;setDpr(Math.min(1,gl.getPixelRatio()))}

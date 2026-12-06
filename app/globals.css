@@ -456,3 +456,14 @@ html[data-pts-intro=pending] .opening-intro{animation:pts-opening-deadline 3.8s 
  .pts-sites-shade{display:none}
 }
 @media(prefers-reduced-motion:reduce){.pts-sites-art img,.pts-sites-editorial-copy>*{transform:none!important;opacity:1!important}}
+
+/* Keep the full chess silhouette in the final shot. The logo lives on the
+   left instead of covering the battle. Sticky hero follows native scroll
+   progress directly; no trailing scrub tween after leaving the section. */
+.cinematic-ready{height:390svh}
+.cinematic-brand{inset:0 auto 0 5%;width:40%;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;background:none;transform-origin:left center}
+.cinematic-brand img{width:clamp(190px,30vw,520px);max-width:100%;height:auto;display:block}
+.cinematic-meter{opacity:calc(1 - var(--cinematic-finale,0));}
+.cinematic-shade{opacity:1}
+@media(max-width:768px){.cinematic-ready{height:300svh}.cinematic-brand{inset:13% 5% auto;width:90%;height:auto;align-items:center;justify-content:flex-start}.cinematic-brand img{width:55vw}.cinematic-meter{bottom:3%}}
+@media(prefers-reduced-motion:reduce){.cinematic-brand{display:none}}

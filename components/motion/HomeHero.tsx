@@ -38,20 +38,21 @@ export default function HomeHero({children}:{children:ReactNode}){
    const setLogo=logo?gsap.quickSetter(logo,'opacity'):null
    const setLogoScale=logo?gsap.quickSetter(logo,'scale'):null
    const paint=()=>{
-    const p=state.p
+    const p=gsap.utils.clamp(0,1,state.p)
     motion.current.progress=p
     motion.current.invalidate?.()
-    const reveal=gsap.utils.clamp(0,1,(p-.80)/.15)
+    const fade=gsap.utils.clamp(0,1,(p-.67)/.12)
+    const reveal=gsap.utils.clamp(0,1,(p-.87)/.11)
     const smooth=reveal*reveal*(3-2*reveal)
-    setCopy?.(1-smooth)
-    if(copy instanceof HTMLElement){copy.inert=smooth>.95;copy.style.pointerEvents=smooth>.95?'none':''}
+    setCopy?.(1-fade*fade*(3-2*fade))
+    if(copy instanceof HTMLElement){copy.inert=fade>.95;copy.style.pointerEvents=fade>.95?'none':''}
     setLogo?.(smooth)
-    setLogoScale?.(.94+.06*smooth)
+    setLogoScale?.(.97+.03*smooth)
     view.style.setProperty('--cinematic-progress',String(p))
     view.style.setProperty('--cinematic-finale',String(smooth))
     if(logo)logo.style.visibility=smooth>.001?'visible':'hidden'
    }
-   const tween=gsap.to(state,{p:1,ease:'none',onUpdate:paint,scrollTrigger:{trigger:el,start:'top top',end:'bottom bottom',scrub:.55,invalidateOnRefresh:true}})
+   const tween=gsap.to(state,{p:1,ease:'none',onUpdate:paint,scrollTrigger:{trigger:el,start:'top top',end:'bottom bottom',scrub:true,invalidateOnRefresh:true}})
    const frame=requestAnimationFrame(()=>{ScrollTrigger.refresh();paint()})
    let alive=true
    document.fonts.ready.then(()=>{if(alive)ScrollTrigger.refresh()})
@@ -69,7 +70,7 @@ export default function HomeHero({children}:{children:ReactNode}){
    </div>
    <div className="cinematic-shade" aria-hidden="true"/>
    <div className="hero-copy cinematic-copy">{children}</div>
-   <div ref={brand} className="cinematic-brand" aria-hidden="true"><img src="/intro/logo-mark.svg" alt=""/><span>COOPERATION</span></div>
+   <div ref={brand} className="cinematic-brand" aria-hidden="true"><img src="/intro/logo-mark.svg" alt=""/></div>
    <div className="cinematic-meter" aria-hidden="true"><span>01 — THE DECISIVE MOVE</span><i><b/></i></div>
   </div>
  </section>
