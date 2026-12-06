@@ -44,3 +44,15 @@ for(const [i,left] of [1049,1192,1333,1473].entries()){
  await sharp(image,{raw:{width:W,height:H,channels:3}}).extract({left,top:296,width:123,height:104}).resize(246,208).webp({quality:90}).toFile(dir+'/thumb-'+(i+1)+'.webp')
 }
 console.log('[portfolio] editorial v2: transparent statue and wave layers, four case thumbnails, mobile crops')
+
+ // Isolate only the photographed ocean; remove reference browser mockups and captions.
+ const waveW=1260,waveTop=725,waveH=H-waveTop
+ const crest=[[0,908],[80,896],[170,886],[260,880],[350,872],[430,858],[520,846],[610,834],[680,830],[730,825],[800,812],[865,818],[930,806],[1000,794],[1060,777],[1120,775],[1190,756],[1260,760]]
+ function crestAt(x){for(let i=1;i<crest.length;i++){if(x<=crest[i][0]){const [a,b]=crest[i-1],[c,d]=crest[i];return b+(d-b)*(x-a)/(c-a)}}return 760}
+ const sea=Buffer.alloc(waveW*waveH*4)
+ for(let y=0;y<waveH;y++)for(let x=0;x<waveW;x++){
+  const yy=y+waveTop,src=(yy*W+x)*3,dst=(y*waveW+x)*4
+  sea[dst]=image[src];sea[dst+1]=image[src+1];sea[dst+2]=image[src+2];sea[dst+3]=Math.round(smooth(crestAt(x)-4,crestAt(x)+9,yy)*255)
+ }
+ await sharp(sea,{raw:{width:waveW,height:waveH,channels:4}}).webp({quality:90,alphaQuality:92}).toFile(dir+'/carousel-wave.webp')
+ console.log('[portfolio] ocean foreground for live website carousel')
