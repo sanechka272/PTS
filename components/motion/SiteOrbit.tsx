@@ -5,6 +5,7 @@ import type {KingMotion} from './KingModel'
 const KingModel=dynamic(()=>import('./KingModel'),{ssr:false})
 import {gsap,useGSAP} from '@/lib/gsap'
 import {websitePortfolio as sites} from '@/lib/website-portfolio'
+import ProjectGallery from './ProjectGallery'
 
 const slides=sites.map((site,i)=>({id:site.slug,project:i,image:site.preview}))
 const wrap=(n:number,m:number)=>((n%m)+m)%m
@@ -193,7 +194,7 @@ export default function SiteOrbit(){
      <div className="ref-project-meta"><span>ПРОЄКТ</span><b>{project.name}</b><span>НАПРЯМ</span><b>ВЕБРОЗРОБКА</b><span>САЙТ</span><a href={project.url} target="_blank" rel="noreferrer">{new URL(project.url).hostname} ↗</a></div>
      <a className="ref-project-logo" href={project.url} target="_blank" rel="noreferrer" aria-label="Відкрити сайт"><img src="/intro/logo-mark.svg" alt="PTS"/></a>
     </div>
-    <div ref={gallery} className="ref-project-gallery" data-lenis-prevent>{project.galleryHero?<img src={project.galleryHero} alt={project.name+' — головна сторінка'} width={1600} height={1000} decoding="async" fetchPriority="high"/>:<div className="ref-portfolio-gallery-note">Прев’ю проєкту тимчасово недоступне. Перейдіть на сайт за посиланням нижче.</div>}{project.galleryDetail&&<img src={project.galleryDetail} alt={project.name+' — внутрішні блоки сайту'} width={1600} height={1000} decoding="async" loading="lazy"/>}<a href={project.url} target="_blank" rel="noreferrer">ВІДКРИТИ ВЕБСАЙТ ↗</a></div>
+    <ProjectGallery key={project.slug} project={project} scrollRef={gallery}/>
    </article>}
   </dialog>
  </section>
