@@ -3,7 +3,7 @@ import {useRef,useState,useEffect} from 'react'
 import {gsap,useGSAP} from '@/lib/gsap'
 import {projects} from '@/lib/projects'
 
-const sites=projects.map(p=>({...p,preview:'/portfolio/sites/'+p.slug+'.jpg',detail:'/portfolio/sites/'+p.slug+'-detail.jpg'}))
+const sites=projects.map(p=>({...p,preview:'/portfolio/sites/'+p.slug+'.jpg',detail:'/portfolio/sites/'+p.slug+'-detail.jpg',galleryHero:'/portfolio/gallery/'+p.slug+'-hero.jpg',galleryDetail:'/portfolio/gallery/'+p.slug+'-detail.jpg'}))
 const slides=Array.from({length:12},(_,i)=>({id:i,project:i%sites.length,image: i<4?sites[i%4].preview:i<8?sites[i%4].detail:sites[i%4].preview}))
 const wrap=(n:number,m:number)=>((n%m)+m)%m
 const clamp=(n:number,a:number,b:number)=>Math.max(a,Math.min(b,n))
@@ -174,7 +174,7 @@ export default function SiteOrbit(){
      <div className="ref-project-meta"><span>ПРОЄКТ</span><b>{project.name}</b><span>НАПРЯМ</span><b>ВЕБРОЗРОБКА</b><span>САЙТ</span><a href={project.url} target="_blank" rel="noreferrer">{new URL(project.url).hostname} ↗</a></div>
      <a className="ref-project-logo" href={project.url} target="_blank" rel="noreferrer" aria-label="Відкрити сайт"><img src="/intro/logo-mark.svg" alt="PTS"/></a>
     </div>
-    <div ref={gallery} className="ref-project-gallery" data-lenis-prevent><img src={project.preview} alt={project.name+' — головна сторінка'} width={640} height={400}/><img src={project.detail} alt={project.name+' — внутрішні блоки сайту'} width={448} height={280}/><a href={project.url} target="_blank" rel="noreferrer">ВІДКРИТИ ВЕБСАЙТ ↗</a></div>
+    <div ref={gallery} className="ref-project-gallery" data-lenis-prevent><img src={project.galleryHero} alt={project.name+' — головна сторінка'} width={1600} height={1000} decoding="async" fetchPriority="high"/><img src={project.galleryDetail} alt={project.name+' — внутрішні блоки сайту'} width={1600} height={1000} decoding="async" loading="lazy"/><a href={project.url} target="_blank" rel="noreferrer">ВІДКРИТИ ВЕБСАЙТ ↗</a></div>
    </article>}
   </dialog>
  </section>
