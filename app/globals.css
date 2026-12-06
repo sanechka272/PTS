@@ -310,3 +310,44 @@ html[data-pts-intro=pending] .opening-intro{animation:pts-opening-deadline 3.8s 
  }
 }
 @media(prefers-reduced-motion:reduce){.ref-project-dialog[open],.ref-gallery-frame img{animation:none!important;transform:none!important;opacity:1!important}}
+
+/* Cinematic homepage: a reversible, scroll-driven 3D battle. The document remains
+   scrollable, and the hero never pins until the actual WebGL scene is ready. */
+.cinematic-hero{position:relative;background:#080708;color:#f1e8d9}
+.cinematic-viewport{position:relative;isolation:isolate;min-height:100svh;overflow:hidden;padding:100px 5vw 65px;display:flex;align-items:center;background:#080708}
+.cinematic-ready{height:265svh}
+.cinematic-ready .cinematic-viewport{position:sticky;top:0;height:100svh;min-height:0}
+.cinematic-art{position:absolute;inset:0;z-index:-2;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse at 76% 52%,#1e1412 0%,#080708 60%)}
+.cinematic-poster,.cinematic-webgl{position:absolute;inset:0;transition:opacity .45s ease}
+.cinematic-poster{background:radial-gradient(ellipse at 75% 58%,#34130e 0%,#080708 59%);opacity:1}
+.cinematic-poster-king{position:absolute;width:min(52vw,860px);height:84%;object-fit:contain;right:0;bottom:0;opacity:.86}
+.cinematic-poster.is-ready{opacity:0}
+.cinematic-webgl{left:31%;opacity:0}
+.cinematic-webgl.is-ready{opacity:1}
+.cinematic-webgl canvas,.cinematic-webgl>div{width:100%!important;height:100%!important;display:block}
+.cinematic-shade{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,#080708 0%,#080708f5 21%,#080708b0 36%,transparent 60%),linear-gradient(0deg,#08070890 0%,transparent 23%,transparent 88%,#0807087a);opacity:calc(1 - var(--cinematic-finale,0)*.55)}
+.cinematic-copy{z-index:2;max-width:53%;position:relative}
+.cinematic-copy h1{font-size:clamp(70px,10.4vw,190px);letter-spacing:-.045em;line-height:.92;margin-bottom:23px}
+.cinematic-copy .hero-line,.cinematic-copy .hero-line>span{display:block}
+.cinematic-copy .eyebrow{margin-bottom:clamp(24px,3vw,48px)}
+.cinematic-copy .hero-caption{display:block}
+.cinematic-brand{position:absolute;z-index:4;inset:0;display:grid;place-content:center;justify-items:center;gap:24px;background:linear-gradient(90deg,#080708b8,#08070838);opacity:0;visibility:hidden;pointer-events:none;transform:scale(.94)}
+.cinematic-brand img{width:clamp(220px,39vw,650px);height:auto;filter:drop-shadow(0 5px 30px #0009)}
+.cinematic-brand span{font-size:clamp(10px,1.35vw,22px);letter-spacing:.70em;font-weight:500;padding-left:.7em}
+.cinematic-meter{position:absolute;bottom:3.5%;right:5%;display:none;align-items:center;gap:15px;font-size:9px;letter-spacing:.16em;color:#e3d9c9;z-index:5;pointer-events:none}
+.cinematic-ready .cinematic-meter{display:flex}
+.cinematic-meter i{display:block;width:100px;height:1px;background:#ffffff35}
+.cinematic-meter b{display:block;background:var(--red);height:1px;transform:scaleX(var(--cinematic-progress,0));transform-origin:left}
+@media(max-width:768px){
+ .cinematic-viewport{min-height:100svh;align-items:flex-start;padding:100px 5vw 35px}
+ .cinematic-ready{height:210svh}
+ .cinematic-copy{max-width:100%}
+ .cinematic-copy h1{font-size:clamp(50px,12.8vw,104px);line-height:.94}
+ .cinematic-copy .eyebrow{margin-bottom:22px}
+ .cinematic-webgl{inset:36% -7% 0}
+ .cinematic-poster-king{width:94%;height:66%;bottom:0}
+ .cinematic-shade{background:linear-gradient(180deg,#080708 0%,#080708f2 20%,#080708bb 35%,transparent 68%),linear-gradient(0deg,#08070885,transparent 24%)}
+ .cinematic-meter{bottom:2%;font-size:8px;gap:7px}.cinematic-meter i{width:45px}
+ .cinematic-brand img{width:67vw}
+}
+@media(prefers-reduced-motion:reduce){.cinematic-poster,.cinematic-webgl{transition:none}.cinematic-brand{display:none}}
