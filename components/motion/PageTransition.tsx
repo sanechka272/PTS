@@ -13,7 +13,12 @@ export function TransitionLink(props:ComponentProps<typeof Link>){
 export default function PageTransition({children}:{children:ReactNode}){
  const pathname=usePathname()
  const scope=useRef<HTMLDivElement>(null)
+ const previous=useRef(pathname)
  useGSAP(()=>{
+  if(previous.current!==pathname){
+   previous.current=pathname
+   window.dispatchEvent(new Event('pts:route-intro'))
+  }
   let alive=true
   const refresh=()=>{if(alive)ScrollTrigger.refresh()}
   const frame=requestAnimationFrame(refresh)

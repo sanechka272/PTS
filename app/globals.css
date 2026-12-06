@@ -257,3 +257,12 @@ body:has(.ref-orbit-live) .footer{display:none}
 
 .ref-project-gallery>img,.ref-project-gallery>a{flex-shrink:0}
 .ref-orbit-live .ref-orbit-card:focus-visible{outline:2px solid #ef281c}
+
+/* Reuse the branded full-screen fabric intro on route commits. Navigation itself
+   remains native and never waits for the animation. CSS deadline is independent
+   of the GSAP timeline and JavaScript watchdog. */
+html[data-pts-intro=route] .opening-intro{display:grid;place-items:center;pointer-events:none;touch-action:auto;animation:pts-route-deadline 1.85s step-end forwards}
+html[data-pts-intro=pending] .opening-intro{animation:pts-opening-deadline 3.8s step-end forwards}
+@keyframes pts-route-deadline{from{opacity:1}to{opacity:0;visibility:hidden}}
+@keyframes pts-opening-deadline{from{opacity:1}to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){html[data-pts-intro=route] .opening-intro{display:none!important}}
