@@ -1,23 +1,46 @@
 import sharp from 'sharp'
-import {mkdir,readFile,writeFile,access} from 'node:fs/promises'
-const dir='public/portfolio'
+import {mkdir,readFile,writeFile} from 'node:fs/promises'
+const dir='public/portfolio',W=1648,H=928
 await mkdir(dir,{recursive:true})
-const source=dir+'/reference.png'
+const local=dir+'/editorial-v2.png'
 let original
-try{original=await readFile(source)}catch{
- const url='https://d2ol7oe51mr4n9.cloudfront.net/user_3MWr6HirL6RmJC6MQ6oSJznS4WS/2e9d4ac3-18ba-4f7c-9d5a-96f684608e05.png'
- const response=await fetch(url,{signal:AbortSignal.timeout(30000)})
+try{original=await readFile(local)}catch{
+ const response=await fetch('https://d2ol7oe51mr4n9.cloudfront.net/user_3MWr6HirL6RmJC6MQ6oSJznS4WS/09b88fd1-f49e-4d17-bf67-80ac4434b5db.png',{signal:AbortSignal.timeout(30000)})
  if(!response.ok)throw new Error('Portfolio reference download failed: '+response.status)
- original=Buffer.from(await response.arrayBuffer())
- await writeFile(source,original)
+ original=Buffer.from(await response.arrayBuffer());await writeFile(local,original)
 }
-const image=await sharp(original).resize(1728,864,{fit:'fill'}).png().toBuffer()
-// Preserve original photographic collage. Cover only the text and thumbnail areas,
-// using the same near-black local tone with soft edges. Live HTML replaces them.
-const masks=Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1728" height="864"><defs><filter id="blur"><feGaussianBlur stdDeviation="12"/></filter></defs><g fill="#111110" filter="url(#blur)"><rect x="53" y="49" width="238" height="80" rx="12"/><rect x="1055" y="81" width="530" height="209" rx="16"/><rect x="1071" y="308" width="463" height="119" rx="8"/><rect x="1555" y="335" width="150" height="65" rx="8"/><rect x="46" y="554" width="396" height="244" rx="10"/><rect x="1553" y="710" width="151" height="81" rx="8"/></g><g fill="#111110"><rect x="66" y="58" width="214" height="62"/><rect x="1075" y="93" width="484" height="187"/><rect x="1085" y="323" width="440" height="94"/><rect x="1565" y="346" width="122" height="44"/><rect x="65" y="564" width="363" height="225"/><rect x="1568" y="727" width="120" height="48"/></g></svg>`)
-await sharp(image).composite([{input:masks}]).webp({quality:92}).toFile(dir+'/diptych.webp')
-for(const [i,left] of [1090,1200,1310,1420].entries()){
- await sharp(image).extract({left,top:328,width:101,height:84}).resize(204,168).webp({quality:88}).toFile(dir+'/thumb-'+(i+1)+'.webp')
+const image=await sharp(original).resize(W,H,{fit:'fill'}).removeAlpha().toColourspace('srgb').raw().toBuffer()
+const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)}
+const points=[[0,530],[101,520],[256,548],[381,558],[503,578],[658,609],[781,588],[938,552],[1060,535],[1180,524],[1275,536],[1399,521],[1524,504],[1648,490]]
+const seam=x=>{for(let i=1;i<points.length;i++){if(x<=points[i][0]){const [x0,y0]=points[i-1],[x1,y1]=points[i];return y0+(y1-y0)*(x-x0)/(x1-x0)}}return 490}
+// Alpha-only isolation. No opaque black rectangles, shadows, or baked-in text.
+function alpha(x,y,kind){
+ const edge=seam(x)
+ if(kind==='statue'){
+  const belowText=smooth(455,500,y)
+  const right=1-smooth(920+belowText*230,1038+belowText*240,x)
+  const clearKicker=1-(1-smooth(260,365,x))*(1-smooth(112,185,y))
+  return right*clearKicker*(1-smooth(edge-11,edge+1,y))
+ }
+ const left=smooth(395-(smooth(815,925,y)*440),535-(smooth(815,925,y)*440),x)
+ const top=smooth(edge+1,edge+12,y)
+ const clearCTA=1-smooth(1230,1510,x)*smooth(795,835,y)*(1-smooth(869,925,y))
+ return left*top*clearCTA
 }
-await sharp(image).extract({left:480,top:555,width:1248,height:309}).webp({quality:90}).toFile(dir+'/wave.webp')
-console.log('[portfolio] generated original reference collage and 5 crops')
+async function layer(kind,filename){
+ const rgba=Buffer.alloc(W*H*4)
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  const i=y*W+x;rgba[i*4]=image[i*3];rgba[i*4+1]=image[i*3+1];rgba[i*4+2]=image[i*3+2]
+  rgba[i*4+3]=Math.round(alpha(x,y,kind)*255)
+ }
+ const input=await sharp(rgba,{raw:{width:W,height:H,channels:4}}).png().toBuffer()
+ await sharp(input).webp({quality:91,alphaQuality:90,effort:4}).toFile(dir+'/'+filename+'-layer.webp')
+ return input
+}
+const [statue,wave]=await Promise.all([layer('statue','statue'),layer('wave','wave')])
+await sharp(statue).extract({left:0,top:0,width:1040,height:610}).webp({quality:88}).toFile(dir+'/statue-mobile.webp')
+await sharp(wave).extract({left:480,top:550,width:1168,height:378}).webp({quality:88}).toFile(dir+'/wave-mobile.webp')
+for(const [i,left] of [1049,1192,1333,1473].entries()){
+ await sharp(image,{raw:{width:W,height:H,channels:3}}).extract({left,top:296,width:123,height:104}).resize(246,208).webp({quality:90}).toFile(dir+'/thumb-'+(i+1)+'.webp')
+}
+console.log('[portfolio] editorial v2: transparent statue and wave layers, four case thumbnails, mobile crops')
