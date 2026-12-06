@@ -412,3 +412,11 @@ html[data-pts-intro=pending] .opening-intro{animation:pts-opening-deadline 3.8s 
  .pts-sites-portal .portfolio-sites-cta{justify-self:end}
 }
 @media(prefers-reduced-motion:reduce){.pts-case-showcase .pts-case-card,.pts-case-heading-text,.pts-case-art img,.pts-case-fabric,.pts-case-results{transform:none!important;opacity:1!important}}
+
+/* Full-bleed chess cinematography, with a seamless fade into readable HTML copy. */
+.cinematic-art{background:#080708}
+.cinematic-webgl{inset:0}
+.cinematic-shade{background:linear-gradient(90deg,#080708 0%,#080708f0 15%,#080708a0 31%,#08070825 45%,transparent 65%),linear-gradient(0deg,#080708b0 0%,transparent 20%,transparent 78%,#08070855 100%);opacity:calc(1 - var(--cinematic-finale,0)*.6)}
+.cinematic-copy h1{font-size:clamp(80px,11.4vw,195px)}
+.cinematic-poster-king{width:60vw;height:100%;right:-5%;bottom:-5%}
+@media(max-width:768px){.cinematic-webgl{inset:29% -8% 0}.cinematic-copy h1{font-size:clamp(50px,12.8vw,104px)}.cinematic-shade{background:linear-gradient(180deg,#080708 0%,#080708f0 20%,#08070870 43%,transparent 75%),linear-gradient(0deg,#08070890,transparent 20%)}.cinematic-poster-king{width:94%;height:66%;right:0;bottom:0}}

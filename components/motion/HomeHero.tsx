@@ -41,9 +41,10 @@ export default function HomeHero({children}:{children:ReactNode}){
     const p=state.p
     motion.current.progress=p
     motion.current.invalidate?.()
-    const reveal=gsap.utils.clamp(0,1,(p-.77)/.17)
+    const reveal=gsap.utils.clamp(0,1,(p-.80)/.15)
     const smooth=reveal*reveal*(3-2*reveal)
     setCopy?.(1-smooth)
+    if(copy instanceof HTMLElement){copy.inert=smooth>.95;copy.style.pointerEvents=smooth>.95?'none':''}
     setLogo?.(smooth)
     setLogoScale?.(.94+.06*smooth)
     view.style.setProperty('--cinematic-progress',String(p))
@@ -54,7 +55,7 @@ export default function HomeHero({children}:{children:ReactNode}){
    const frame=requestAnimationFrame(()=>{ScrollTrigger.refresh();paint()})
    let alive=true
    document.fonts.ready.then(()=>{if(alive)ScrollTrigger.refresh()})
-   return()=>{alive=false;cancelAnimationFrame(frame);tween.scrollTrigger?.kill();tween.kill();el.classList.remove('cinematic-ready');motion.current.progress=0;motion.current.invalidate?.();if(copy instanceof HTMLElement)copy.style.opacity='';if(logo){logo.style.opacity='';logo.style.visibility='';logo.style.transform=''}view.style.removeProperty('--cinematic-progress');view.style.removeProperty('--cinematic-finale')}
+   return()=>{alive=false;cancelAnimationFrame(frame);tween.scrollTrigger?.kill();tween.kill();el.classList.remove('cinematic-ready');motion.current.progress=0;motion.current.invalidate?.();if(copy instanceof HTMLElement){copy.style.opacity='';copy.style.pointerEvents='';copy.inert=false};if(logo){logo.style.opacity='';logo.style.visibility='';logo.style.transform=''}view.style.removeProperty('--cinematic-progress');view.style.removeProperty('--cinematic-finale')}
   })
   return()=>mm.revert()
  },{scope:root,dependencies:[ready,failed],revertOnUpdate:true})

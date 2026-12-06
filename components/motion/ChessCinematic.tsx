@@ -5,6 +5,8 @@ import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
 import {ConvexGeometry} from 'three/addons/geometries/ConvexGeometry.js'
+import {Reflector} from 'three/addons/objects/Reflector.js'
+import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js'
 
 export type ChessTimeline={progress:number;invalidate?:()=>void}
 type Props={motion:RefObject<ChessTimeline>;onReady:()=>void;onFailure:()=>void}
@@ -46,24 +48,54 @@ function makePiece(kind:Kind,mat:T.Material){
  }
  if(kind==='knight'){
   const shape=new T.Shape()
-  const pts=[[-.30,.63],[-.24,.95],[-.18,1.35],[.03,1.74],[.21,1.94],[.24,1.63],[.40,1.78],[.40,1.51],[.51,1.29],[.36,1.09],[.12,1.13],[.09,.91],[.31,.68]]
-  pts.forEach(([x,y],i)=>i?shape.lineTo(x,y):shape.moveTo(x,y));shape.closePath()
-  const geom=new T.ExtrudeGeometry(shape,{depth:.31,bevelEnabled:true,bevelSize:.07,bevelThickness:.07,bevelSegments:3,steps:1});geom.translate(0,0,-.155)
+  shape.moveTo(-.31,.62)
+  shape.bezierCurveTo(-.37,.91,-.34,1.23,-.17,1.49)
+  shape.bezierCurveTo(-.06,1.69,.10,1.73,.12,1.90)
+  shape.quadraticCurveTo(.18,1.99,.24,1.76)
+  shape.quadraticCurveTo(.34,1.86,.38,1.73)
+  shape.bezierCurveTo(.33,1.59,.47,1.45,.53,1.32)
+  shape.bezierCurveTo(.61,1.19,.48,1.07,.36,1.08)
+  shape.quadraticCurveTo(.24,1.09,.13,1.21)
+  shape.bezierCurveTo(.09,1.04,.11,.83,.30,.65)
+  shape.quadraticCurveTo(0,.60,-.31,.62)
+  shape.closePath()
+  const raw=new T.ExtrudeGeometry(shape,{depth:.23,bevelEnabled:true,bevelSize:.095,bevelThickness:.095,bevelSegments:8,curveSegments:24,steps:1});raw.translate(0,0,-.115)
+  raw.deleteAttribute('normal');raw.deleteAttribute('uv')
+  const geom=mergeVertices(raw,.0001);geom.computeVertexNormals();raw.dispose()
   g.add(new T.Mesh(geom,mat))
-  const eye=new T.Mesh(new T.SphereGeometry(.047,12,10),new T.MeshStandardMaterial({color:0x292724,roughness:.4}));eye.position.set(.29,1.48,.19);g.add(eye)
-  for(let i=0;i<5;i++){const mane=new T.Mesh(new T.SphereGeometry(.14,12,8),mat);mane.scale.set(.85,1.25,1.4);mane.position.set(-.19+i*.025,.95+i*.145,0);g.add(mane)}
+  for(const side of [-1,1]){
+   const eye=new T.Mesh(new T.SphereGeometry(.027,20,16),new T.MeshStandardMaterial({color:0x181615,roughness:.32}));eye.position.set(.285,1.56,side*.204);g.add(eye)
+  }
  }
  g.traverse(o=>{if(o instanceof T.Mesh){o.castShadow=true;o.receiveShadow=true}})
  return g
 }
 function marble(){
- const m=new T.MeshPhysicalMaterial({color:0xd8d1c5,roughness:.32,metalness:.08,clearcoat:.42,clearcoatRoughness:.22})
- // Fine mineral veins in object space, no downloaded texture required.
+ const m=new T.MeshPhysicalMaterial({color:0xbeb5a7,roughness:.22,metalness:.14,clearcoat:.85,clearcoatRoughness:.14})
+ // Mineral veins have low contrast and curved frequencies, not straight contour stripes.
  m.onBeforeCompile=shader=>{
   shader.vertexShader='varying vec3 vStone;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvStone=position;')
-  shader.fragmentShader='varying vec3 vStone;\n'+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat v=abs(sin(vStone.y*17.0+vStone.x*8.0+sin(vStone.z*13.0+vStone.y*4.0)*1.2)); diffuseColor.rgb*=mix(.70,1.0,smoothstep(.015,.12,v));')
+  shader.fragmentShader='varying vec3 vStone;\n'+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat v=abs(sin(vStone.y*4.3+vStone.x*6.0+sin(vStone.z*5.0+vStone.y*3.0)*2.7+sin(vStone.x*17.0)*.36)); diffuseColor.rgb*=mix(.82,1.0,smoothstep(.02,.19,v));')
  }
  return m
+}
+function floorMaterial(color:number,reflect:boolean){
+ const m=new T.MeshPhysicalMaterial({color,roughness:.18,metalness:.42,clearcoat:1,clearcoatRoughness:.13,transparent:reflect,opacity:reflect?.68:1,depthWrite:!reflect})
+ m.onBeforeCompile=shader=>{
+  shader.vertexShader='varying vec2 vFloor;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvFloor=position.xz;')
+  shader.fragmentShader='varying vec2 vFloor;\n'+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat vein=abs(sin(vFloor.x*9.0+vFloor.y*12.0+sin(vFloor.x*5.0-vFloor.y*3.0)*3.0)); diffuseColor.rgb*=mix(.72,1.0,smoothstep(.005,.09,vein));')
+ }
+ return m
+}
+function MirrorFloor(){
+ const {gl}=useThree()
+ const mirror=useMemo(()=>{
+  const m=new Reflector(new T.PlaneGeometry(120,120),{textureWidth:768,textureHeight:512,color:0x77716b,clipBias:.003,multisample:0})
+  m.rotation.x=-Math.PI/2;m.position.y=-.035;m.renderOrder=-10
+  return m
+ },[gl])
+ useEffect(()=>()=>{mirror.geometry.dispose();mirror.dispose()},[mirror])
+ return <primitive object={mirror}/>
 }
 function makeShards(){
  const geoms:T.BufferGeometry[]=[]
@@ -80,7 +112,7 @@ function Studio(){
   const room=new RoomEnvironment(),pmrem=new T.PMREMGenerator(gl)
   const env=pmrem.fromScene(room,.07)
   const old=scene.environment
-  scene.environment=env.texture;scene.environmentIntensity=.75
+  scene.environment=env.texture;scene.environmentIntensity=.42
   room.dispose();pmrem.dispose();invalidate()
   return()=>{scene.environment=old;env.dispose()}
  },[gl,scene,invalidate])
@@ -89,14 +121,15 @@ function Studio(){
 function Battle({motion,onReady,onFailure}:Props){
  const {scene:model}=useLoader(GLTFLoader,'/models/pts-king.glb')
  const {camera,gl,invalidate,size,setDpr}=useThree()
+ const desktop=size.width>=769&&size.width/Math.max(1,size.height)>1.05
  const king=useRef<T.Group>(null),cloth=useRef<T.Mesh>(null),arc=useRef<T.Mesh>(null),light=useRef<T.SpotLight>(null)
  const key=useRef<T.DirectionalLight>(null),rim=useRef<T.PointLight>(null)
  const pieces=useRef<(T.Group|null)[]>([]),shards=useRef<(T.InstancedMesh|null)[]>([])
  const first=useRef(false),last=useRef(-1),frameTime=useRef(0),slow=useRef(0),lowered=useRef(false)
  const stone=useMemo(marble,[])
- const dark=useMemo(()=>new T.MeshStandardMaterial({color:0x171719,roughness:.27,metalness:.4}),[])
- const pale=useMemo(()=>new T.MeshStandardMaterial({color:0x847b70,roughness:.29,metalness:.17}),[])
- const tile=useMemo(()=>new T.BoxGeometry(.985,.11,.985),[])
+ const dark=useMemo(()=>floorMaterial(0x111113,desktop),[desktop])
+ const pale=useMemo(()=>floorMaterial(0x6f675e,desktop),[desktop])
+ const tile=useMemo(()=>new T.PlaneGeometry(.997,.997).rotateX(-Math.PI/2),[])
  const shardGeometry=useMemo(makeShards,[])
  const clothGeometry=useMemo(()=>new T.PlaneGeometry(1,1,56,18),[])
  const kingAsset=useMemo(()=>{const g=model.clone(true);g.traverse(o=>{if(o instanceof T.Mesh){o.castShadow=true;o.receiveShadow=true}});return g},[model])
@@ -105,8 +138,8 @@ function Battle({motion,onReady,onFailure}:Props){
  const lightTiles=useRef<T.InstancedMesh>(null),darkTiles=useRef<T.InstancedMesh>(null)
  useEffect(()=>{
   let a=0,b=0
-  for(let z=0;z<16;z++)for(let x=0;x<14;x++){
-   dummy.position.set(x-6.5,-.055,z-8);dummy.rotation.set(0,0,0);dummy.scale.set(1,1,1);dummy.updateMatrix()
+  for(let z=0;z<44;z++)for(let x=0;x<44;x++){
+   dummy.position.set(x-21.5,0,z-27);dummy.rotation.set(0,0,0);dummy.scale.set(1,1,1);dummy.updateMatrix()
    if((x+z)%2)lightTiles.current?.setMatrixAt(a++,dummy.matrix);else darkTiles.current?.setMatrixAt(b++,dummy.matrix)
   }
   if(lightTiles.current)lightTiles.current.instanceMatrix.needsUpdate=true
@@ -120,17 +153,18 @@ function Battle({motion,onReady,onFailure}:Props){
  useEffect(()=>()=>{stone.dispose();dark.dispose();pale.dispose();tile.dispose();clothGeometry.dispose();shardGeometry.forEach(g=>g.dispose());chess.forEach(g=>g.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();if(o.material!==stone&&!Array.isArray(o.material))o.material.dispose()}}))},[stone,dark,pale,tile,clothGeometry,shardGeometry,chess])
  useFrame(()=>{
   const p=motion.current.progress
-  if(p===last.current&&first.current)return
+  if(p===last.current&&first.current&&camera.userData.ptsAspect===size.width/size.height)return
+  camera.userData.ptsAspect=size.width/size.height
   last.current=p
   const advance=smooth(.10,.63,p),impact=smooth(.35,.61,p),settle=smooth(.61,.77,p),final=smooth(.76,.96,p)
   // King always travels across the board, rather than jumping or dropping from above.
   if(king.current){
-   king.current.position.set(mix(-.35,.10,advance),2.55, mix(-6.5,3.5,advance))
+   king.current.position.set(mix(-.12,.10,advance),3.10, mix(-5.3,3.35,advance))
    king.current.rotation.set(.11*Math.sin(advance*Math.PI)-.04*impact*(1-settle),mix(-.28,.22,advance)+final*.4,-.035*Math.sin(advance*Math.PI))
   }
-  if(key.current)key.current.intensity=mix(.38,3.5,smooth(.08,.37,p))
-  if(light.current)light.current.intensity=mix(35,95,smooth(.05,.38,p))
-  if(rim.current)rim.current.intensity=mix(10,55,smooth(.13,.59,p))
+  if(key.current)key.current.intensity=mix(.45,2.8,smooth(.06,.36,p))
+  if(light.current)light.current.intensity=mix(105,170,smooth(.05,.38,p))
+  if(rim.current)rim.current.intensity=mix(80,160,smooth(.08,.59,p))
   formation.forEach((f,i)=>{
    const obj=pieces.current[i]
    if(!obj)return
@@ -160,25 +194,25 @@ function Battle({motion,onReady,onFailure}:Props){
    mesh.instanceMatrix.needsUpdate=true
   })
   if(cloth.current){
-   cloth.current.visible=p>.07
+   cloth.current.visible=p>.025
    const pos=clothGeometry.attributes.position as T.BufferAttribute
    for(let i=0;i<pos.count;i++){
     const u=(i%57)/56,v=Math.floor(i/57)/18
     const sweep=smooth(.08,.6,p),unfurl=smooth(.55,.98,p)
-    const x=mix(-3.8,5.2,u)+unfurl*.7
-    const y=2.0+u*1.8+(v-.5)*mix(.7,2.4,unfurl)+Math.sin(u*10-p*7+v*2)*(.24+.18*u)
-    const z=-3.8+Math.sin(u*6-p*5)*.55+v*.4+sweep*.85
+    const x=mix(-1.2,9.0,u)+unfurl*.7
+    const y=2.65+u*2.1+(v-.5)*mix(.85,2.35,unfurl)+Math.sin(u*13-p*7+v*3)*(.26+.35*u)
+    const z=-4.8+Math.sin(u*6-p*5)*.8+v*.65+sweep*.85
     pos.setXYZ(i,x,y,z)
    }
    pos.needsUpdate=true;clothGeometry.computeVertexNormals()
   }
-  if(arc.current){arc.current.visible=p>.04;arc.current.scale.setScalar(.88+.12*smooth(.04,.30,p));const m=arc.current.material as T.MeshBasicMaterial;m.opacity=.12+.60*smooth(.05,.29,p)*(1-final*.65)}
+  if(arc.current){arc.current.visible=true;arc.current.scale.setScalar(.88+.12*smooth(.04,.30,p));const m=arc.current.material as T.MeshBasicMaterial;m.opacity=.65+.30*smooth(.05,.29,p)*(1-final*.65)}
   // One continuous camera path: low establishing shot, side tracking, then wide brand reveal.
   const orbit=smooth(.30,.73,p)
   const mobile=size.width/Math.max(1,size.height)<.9
-  camera.position.set(mix(3.4,-3.1,orbit)+final*1.4,mix(2.15,3.15,orbit)+final*.7,mix(15.8,12.6,advance)+final*5.2+(mobile?3.4:0))
+  camera.position.set(mix(.5,-3.3,orbit)+final*1.4,mix(1.28,2.25,orbit)+final*.7,mix(10.7,10.3,advance)+final*4.7+(mobile?4.0:0))
   const lookZ=mix(-.6,2.3,advance)
-  camera.lookAt(mobile?0:-.1,mix(1.8,2.35,advance),lookZ)
+  camera.lookAt(mobile?0:mix(-3.1,-1.6,final),mix(2.0,2.65,advance),lookZ)
   const now=performance.now(),dt=now-frameTime.current;frameTime.current=now
   if(dt>28&&dt<120)slow.current++;else slow.current=Math.max(0,slow.current-1)
   if(slow.current>24&&!lowered.current){lowered.current=true;setDpr(Math.min(1,gl.getPixelRatio()))}
@@ -186,22 +220,23 @@ function Battle({motion,onReady,onFailure}:Props){
  })
  return <>
   <Studio/>
-  <fog attach="fog" args={['#080708',13,29]}/>
-  <ambientLight intensity={.18}/>
-  <directionalLight ref={key} position={[-4,7,6]} intensity={.4} color="#fff1df" castShadow shadow-mapSize={[1024,1024]} shadow-camera-left={-8} shadow-camera-right={8} shadow-camera-top={8} shadow-camera-bottom={-8} shadow-normalBias={.035}/>
-  <spotLight ref={light} position={[5,7,1]} intensity={35} angle={.55} penumbra={.8} color="#fff4e8"/>
-  <pointLight ref={rim} position={[1,4,-4]} intensity={20} color="#f12516" distance={15} decay={2}/>
-  <instancedMesh ref={lightTiles} args={[tile,pale,112]} receiveShadow frustumCulled={false}/>
-  <instancedMesh ref={darkTiles} args={[tile,dark,112]} receiveShadow frustumCulled={false}/>
-  <mesh position={[0,2.5,-7.2]} ref={arc}><torusGeometry args={[3.75,.018,8,96,Math.PI*1.7]}/><meshBasicMaterial color="#b82b20" transparent opacity={.15} depthWrite={false}/></mesh>
-  <group ref={king} scale={1.4} dispose={null}><primitive object={kingAsset}/></group>
+  <fog attach="fog" args={['#080708',11,29]}/>
+  {desktop&&<MirrorFloor/>}
+  <ambientLight intensity={.055}/>
+  <directionalLight ref={key} position={[-5,5,3]} intensity={.45} color="#fff1df" castShadow shadow-mapSize={[1024,1024]} shadow-camera-left={-8} shadow-camera-right={8} shadow-camera-top={8} shadow-camera-bottom={-8} shadow-normalBias={.035}/>
+  <spotLight ref={light} position={[5,6,0]} intensity={105} angle={.62} penumbra={.8} color="#fff4e8"/>
+  <pointLight ref={rim} position={[1,4,-6]} intensity={80} color="#f12516" distance={15} decay={2}/>
+  <instancedMesh ref={lightTiles} args={[tile,pale,968]} renderOrder={1} receiveShadow frustumCulled={false}/>
+  <instancedMesh ref={darkTiles} args={[tile,dark,968]} renderOrder={1} receiveShadow frustumCulled={false}/>
+  <mesh position={[0,3.4,-9.2]} ref={arc}><circleGeometry args={[3.15,96]}/><meshBasicMaterial color="#850c08" transparent opacity={.65} depthWrite={false}/></mesh>
+  <group ref={king} scale={1.68} dispose={null}><primitive object={kingAsset}/></group>
   {chess.map((object,i)=><group key={i} ref={node=>{pieces.current[i]=node}}><primitive object={object}/></group>)}
   {shardGeometry.map((geom,k)=><instancedMesh key={k} ref={node=>{shards.current[k]=node}} args={[geom,stone,formation.length*6]} frustumCulled={false} receiveShadow/>)}
-  <mesh ref={cloth} geometry={clothGeometry} frustumCulled={false}><meshPhysicalMaterial color="#9d100d" side={T.DoubleSide} roughness={.38} metalness={.12} clearcoat={.22}/></mesh>
+  <mesh ref={cloth} geometry={clothGeometry} frustumCulled={false}><meshPhysicalMaterial color="#9d100d" side={T.DoubleSide} roughness={.31} metalness={.08} clearcoat={.4} sheen={1} sheenColor="#c52d20" sheenRoughness={.5}/></mesh>
  </>
 }
 export default function ChessCinematic(props:Props){
  const mobile=typeof window!=='undefined'&&window.innerWidth<769
  const dpr=typeof window==='undefined'?1:Math.min(window.devicePixelRatio||1,mobile?1.15:1.65,(navigator.hardwareConcurrency||8)<5?1:2)
- return <Boundary onFailure={props.onFailure}><Canvas frameloop="demand" dpr={dpr} shadows={!mobile} camera={{position:[3.4,2.15,15.8],fov:mobile?44:36,near:.1,far:70}} gl={{alpha:true,antialias:true,powerPreference:'high-performance'}} onCreated={({gl})=>{gl.setClearColor(0,0);gl.toneMappingExposure=1.08}} fallback={null}><Suspense fallback={null}><Battle {...props}/></Suspense></Canvas></Boundary>
+ return <Boundary onFailure={props.onFailure}><Canvas frameloop="demand" dpr={dpr} shadows={!mobile} camera={{position:[3.4,2.15,15.8],fov:mobile?44:36,near:.1,far:70}} gl={{alpha:true,antialias:true,powerPreference:'high-performance'}} onCreated={({gl})=>{gl.setClearColor(0,0);gl.toneMappingExposure=.94}} fallback={null}><Suspense fallback={null}><Battle {...props}/></Suspense></Canvas></Boundary>
 }
