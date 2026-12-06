@@ -28,7 +28,12 @@ export default function PortfolioDiptych(){
     gsap.fromTo(q('.pts-case-card'),{y:18,opacity:.75},{y:0,opacity:1,duration:.6,stagger:.06,ease:'power2.out',scrollTrigger:{trigger:q('.pts-case-cards')[0],start:'top 92%',once:true}})
    })
    const sites=el.querySelector('.pts-sites-portal')
-   if(sites)gsap.fromTo(q('.pts-sites-portal .portfolio-heading,.pts-sites-portal p'),{y:18,opacity:.6},{y:0,opacity:1,duration:.75,stagger:.1,ease:'power3.out',scrollTrigger:{trigger:sites,start:'top 85%',once:true}})
+   if(sites){
+    gsap.fromTo(q('.pts-sites-editorial-copy>*'),{y:18,opacity:.7},{y:0,opacity:1,duration:.72,stagger:.07,ease:'power3.out',scrollTrigger:{trigger:sites,start:'top 86%',once:true}})
+    desktop.add('(min-width:901px)',()=>{
+     gsap.fromTo(q('.pts-sites-art img'),{scale:1.035},{scale:1,ease:'none',scrollTrigger:{trigger:sites,start:'top bottom',end:'center center',scrub:.75}})
+    })
+   }
    let alive=true
    document.fonts.ready.then(()=>{if(alive)ScrollTrigger.refresh()})
    return()=>{alive=false;desktop.revert()}
@@ -56,14 +61,15 @@ export default function PortfolioDiptych(){
     </div>
    </div>
   </section>
-  <section className="pts-sites-portal" aria-label="Наші сайти">
-   <div className="portfolio-sites-copy">
-    <span className="portfolio-small-rule"/>
-    <TransitionLink href="/sites" className="portfolio-heading"><h2><span className="portfolio-title-line"><span>НАШІ</span></span><span className="portfolio-title-line"><span>САЙТИ<span className="portfolio-period">.</span></span></span></h2></TransitionLink>
-    <p>Продуктові сайти, що конвертують.</p>
+  <section className="pts-sites-portal pts-sites-editorial" aria-labelledby="pts-sites-title">
+   <div className="pts-sites-art" aria-hidden="true"><img src="/portfolio/sites-portal-art.webp" alt="" width={1983} height={793} loading="lazy" decoding="async"/></div>
+   <div className="pts-sites-shade" aria-hidden="true"/>
+   <div className="pts-sites-editorial-copy">
+    <div className="pts-sites-kicker"><span aria-hidden="true"/>ПОРТФОЛІО<br/>ВЕБСАЙТІВ</div>
+    <h2 id="pts-sites-title"><span>НАШІ</span><span>САЙТИ<span className="pts-sites-period">.</span></span></h2>
+    <p>Продуктові сайти, що конвертують<br className="pts-sites-desktop-break"/> у реальні заявки.</p>
+    <TransitionLink href="/sites" className="pts-sites-editorial-cta">ВІДКРИТИ ПОРТФОЛІО <span aria-hidden="true">↗</span></TransitionLink>
    </div>
-   <TransitionLink href="/sites" className="portfolio-orbit-teaser" aria-label="Відкрити інтерактивне портфоліо сайтів"><div className="portfolio-teaser-ring"/><div className="portfolio-teaser-planet"/><img src="/portfolio/sites/the-camp.jpg" alt="" loading="lazy"/><img src="/portfolio/sites/mk-invest.jpg" alt="" loading="lazy"/><span>PTS / ORBIT <b>↗</b></span></TransitionLink>
-   <TransitionLink href="/sites" className="portfolio-cta portfolio-sites-cta">ВІДКРИТИ ОРБІТУ <span aria-hidden="true">↗</span></TransitionLink>
   </section>
  </section>
 }

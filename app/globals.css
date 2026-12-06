@@ -420,3 +420,39 @@ html[data-pts-intro=pending] .opening-intro{animation:pts-opening-deadline 3.8s 
 .cinematic-copy h1{font-size:clamp(80px,11.4vw,195px)}
 .cinematic-poster-king{width:60vw;height:100%;right:-5%;bottom:-5%}
 @media(max-width:768px){.cinematic-webgl{inset:29% -8% 0}.cinematic-copy h1{font-size:clamp(50px,12.8vw,104px)}.cinematic-shade{background:linear-gradient(180deg,#080708 0%,#080708f0 20%,#08070870 43%,transparent 75%),linear-gradient(0deg,#08070890,transparent 20%)}.cinematic-poster-king{width:94%;height:66%;right:0;bottom:0}}
+
+/* Approved anonymous PTS portfolio editorial. Artwork is the supplied concept
+   with its copy removed; the semantic HTML copy and CTA are separate. */
+.pts-sites-portal.pts-sites-editorial{position:relative;isolation:isolate;display:flex;align-items:flex-start;min-height:0;aspect-ratio:1983/793;padding:3.4% 6% 5%;border-top:1px solid #f1e8d930;overflow:hidden;background:#050404;color:#f1e8d9}
+.pts-sites-art,.pts-sites-shade{position:absolute;inset:0;pointer-events:none}
+.pts-sites-art{z-index:-2;overflow:hidden}
+.pts-sites-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;transform-origin:65% 48%}
+.pts-sites-shade{z-index:-1;background:linear-gradient(90deg,#03030322 0%,transparent 29%);pointer-events:none}
+.pts-sites-editorial-copy{width:28%;position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start}
+.pts-sites-kicker{font-size:clamp(11px,.86vw,18px);font-weight:400;letter-spacing:.035em;line-height:1.42}
+.pts-sites-kicker>span{display:block;width:3.65vw;height:1px;background:#ec241b;margin-bottom:1.1vw}
+.pts-sites-editorial-copy h2{margin-top:2.45vw;font-size:clamp(58px,6.65vw,142px);line-height:.91;letter-spacing:-.045em;font-weight:700}
+.pts-sites-editorial-copy h2>span{display:block;white-space:nowrap}
+.pts-sites-period{color:#f5251b}
+.pts-sites-editorial-copy p{margin-top:2vw;font-size:clamp(13px,1.14vw,24px);line-height:1.45;font-weight:400;letter-spacing:-.015em}
+.pts-sites-editorial-cta{display:inline-flex;align-items:center;justify-content:space-between;gap:1.1vw;margin-top:2.1vw;border:1px solid #e8e2d5b0;border-radius:clamp(8px,.9vw,18px);padding:clamp(11px,.8vw,18px) clamp(14px,1.25vw,28px);font-size:clamp(10px,.86vw,18px);font-weight:500;white-space:nowrap;transition:background .25s,border-color .25s,color .25s}
+.pts-sites-editorial-cta>span{font-size:1.45em;color:#f5251b;line-height:1;transition:transform .25s,color .25s}
+.pts-sites-editorial-cta:hover,.pts-sites-editorial-cta:focus-visible{background:#e8281c;border-color:#e8281c;color:#fff}
+.pts-sites-editorial-cta:hover>span,.pts-sites-editorial-cta:focus-visible>span{color:#fff;transform:translate(2px,-2px)}
+@media(min-width:901px) and (max-width:1200px){.pts-sites-editorial-copy h2{font-size:6.35vw}.pts-sites-editorial-copy p{margin-top:1.5vw}.pts-sites-editorial-cta{margin-top:1.5vw}}
+@media(max-width:900px){
+ .pts-sites-portal.pts-sites-editorial{display:block;aspect-ratio:auto;min-height:0;padding:30px 6% 0}
+ .pts-sites-editorial-copy{width:100%;max-width:460px}
+ .pts-sites-kicker{font-size:12px;line-height:1.4}.pts-sites-kicker>span{width:42px;margin-bottom:12px}
+ .pts-sites-editorial-copy h2{font-size:clamp(66px,12vw,116px);margin-top:24px;line-height:.91}
+ .pts-sites-editorial-copy p{font-size:clamp(15px,2.5vw,20px);margin-top:18px;max-width:350px}
+ .pts-sites-desktop-break{display:none}
+ .pts-sites-editorial-cta{margin-top:22px;font-size:12px;gap:20px;padding:14px 16px;border-radius:10px}
+ .pts-sites-art{position:relative;z-index:0;inset:auto;aspect-ratio:1.58;margin:24px -6.82% 0;width:113.64%}
+ .pts-sites-art img{object-position:100% 50%}
+ .pts-sites-art:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#050404 0%,transparent 12%);pointer-events:none}
+ .pts-sites-editorial{display:flex!important;flex-direction:column}
+ .pts-sites-editorial-copy{order:0}.pts-sites-art{order:1}
+ .pts-sites-shade{display:none}
+}
+@media(prefers-reduced-motion:reduce){.pts-sites-art img,.pts-sites-editorial-copy>*{transform:none!important;opacity:1!important}}
