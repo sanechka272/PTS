@@ -128,15 +128,14 @@
 }
 @media(prefers-reduced-motion:reduce){.diptych-copy,.diptych-preview{opacity:1!important;transform:none!important}}
 
-/* Fullscreen opening sequence, independent of the persistent route curtain. */
-.opening-intro{display:none;position:fixed;inset:0;z-index:10000;background:#000;overflow:hidden;clip-path:inset(0% 0% 0% 0%);overscroll-behavior:contain;touch-action:none}
+
+/* PTS: native-resolution full-viewport silk animation. No square sprites. */
+.opening-intro{display:none;position:fixed;inset:0;z-index:10000;background:#000;overflow:hidden;clip-path:inset(0% 0% 0% 0%);overscroll-behavior:contain;touch-action:none;isolation:isolate}
 html[data-pts-intro=pending] .opening-intro{display:grid;place-items:center}
 html[data-pts-intro=pending],html[data-pts-intro=pending] body{overflow:hidden!important;overscroll-behavior:none}
 html[data-pts-intro=pending] .cursor{visibility:hidden!important}
-.opening-intro-stage{position:relative;width:min(100vw,100svh);height:min(100vw,100svh);display:grid;place-items:center;background:#000;isolation:isolate}
-.opening-intro-logo{position:absolute;width:68%;height:auto;object-fit:contain;opacity:1}
-.opening-intro-sprite{position:absolute;inset:0;background-color:#000;background-repeat:no-repeat;background-size:400% 400%;background-position:0 0;opacity:1}
-.opening-intro[data-fallback=true] .opening-intro-logo{animation:pts-opening-fallback 1.8s cubic-bezier(.2,.7,.2,1) both}
-@keyframes pts-opening-fallback{0%{opacity:0;filter:brightness(.1)}100%{opacity:1;filter:brightness(1)}}
-@media(min-aspect-ratio:5/4){.opening-intro-sprite{mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}}
+.opening-intro-canvas{position:absolute;inset:0;display:block;width:100%;height:100%;visibility:hidden;z-index:1}
+.opening-intro-fabric{position:absolute;inset:-22%;z-index:0;visibility:hidden;background:radial-gradient(ellipse at 75% 35%,#ef2112 0%,#6a0806 13%,#170100 27%,transparent 46%),repeating-linear-gradient(153deg,#0b0000 0%,#540706 8%,#d01d11 11%,#380302 18%,#100000 27%);mask-image:linear-gradient(0deg,transparent,#000 17%,#000 78%,transparent);will-change:transform}
+.opening-intro-mark{z-index:2;width:clamp(220px,39vw,720px);aspect-ratio:335/132;position:relative;opacity:0;background:linear-gradient(115deg,#171717 0%,#585858 19%,#f7f7f7 35%,#a3a3a3 43%,#fff 60%,#fff 100%);background-size:270% 100%;background-position:100% 0;mask:url('/intro/logo-mark.svg') center/contain no-repeat;-webkit-mask:url('/intro/logo-mark.svg') center/contain no-repeat;will-change:transform,opacity,background-position}
+@media(max-width:768px){.opening-intro-mark{width:min(72vw,430px)}}
 @media(prefers-reduced-motion:reduce){html[data-pts-intro=pending] .opening-intro{display:none!important}html[data-pts-intro=pending],html[data-pts-intro=pending] body{overflow:visible!important}}
