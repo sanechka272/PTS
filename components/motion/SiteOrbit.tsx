@@ -119,7 +119,7 @@ export default function SiteOrbit(){
     }
    }
    const wheel=(e:WheelEvent)=>{
-    if(modal.current||e.ctrlKey||e.metaKey||!e.cancelable||(e.target instanceof Element&&e.target.closest('.ref-featured')))return
+    if(modal.current||dialog.current?.open||e.ctrlKey||e.metaKey||!e.cancelable||(e.target instanceof Element&&e.target.closest('.ref-featured,.ref-project-dialog')))return
     e.preventDefault();e.stopPropagation()
     const now=performance.now(),factor=e.deltaMode===1?16:e.deltaMode===2?h:1
     const dy=e.deltaY*factor,dx=e.deltaX*factor
@@ -151,13 +151,13 @@ export default function SiteOrbit(){
     if(area.hasPointerCapture(e.pointerId))area.releasePointerCapture(e.pointerId)
    }
    const key=(e:KeyboardEvent)=>{
-    if(modal.current||e.target instanceof HTMLButtonElement)return
+    if(modal.current||dialog.current?.open||e.target instanceof HTMLButtonElement||(e.target instanceof Element&&e.target.closest('.ref-project-dialog')))return
     if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();target+=(e.key==='ArrowDown'?1:-1)*step;lastInteraction=performance.now()}
     if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();twistTarget+=(e.key==='ArrowRight'?1:-1)*.8;lastInteraction=performance.now()}
    }
    actions.current={choose:i=>setSelected(i),gravity:v=>{free=v;setFloating(v)}}
    const tick=(_t:number,delta:number)=>{
-    if(disposed||!visible||document.hidden||modal.current)return
+    if(disposed||!visible||document.hidden||modal.current||dialog.current?.open)return
     const dt=Math.min(delta,50)/1000,now=performance.now()
     if(free){phase+=dt;if(!drag&&now-lastInteraction>1800){target+=dt*.008;twistTarget+=dt*.017}}
     if(!drag&&now-lastWheel>90&&now-lastWheel<260){target+=clamp(velocity,-1.5,1.5)*dt*.12;twistTarget+=clamp(angularVelocity,-3,3)*dt*.12;velocity*=.88;angularVelocity*=.88}

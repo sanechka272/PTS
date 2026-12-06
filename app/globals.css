@@ -223,7 +223,7 @@ body:has(.ref-orbit-live) .footer{display:none}
 .ref-gravity .is-on{background:#111}
 .ref-gravity .is-on i{transform:translateX(12px)}
 .ref-project-dialog{padding:0;border:0;background:transparent;color:#111;width:92vw;max-width:none;height:86svh;max-height:none;overflow:hidden;border-radius:10px;box-shadow:0 20px 85px #0005;margin:auto}
-.ref-project-dialog::backdrop{background:#17171766;backdrop-filter:blur(12px)}
+.ref-project-dialog::backdrop{background:#17171788}
 .ref-project-panel{display:grid;grid-template-columns:38% minmax(0,1fr);height:100%;background:#fff;overflow:hidden}
 .ref-project-info{padding:3.2vw 2.8vw;display:flex;align-items:flex-start;flex-direction:column;min-width:0;overflow:auto}
 .ref-close{display:grid;place-items:center;background:#f1f1f1;color:#111;border:0;border-radius:50%;font-size:23px;width:31px;height:31px;cursor:pointer;margin-bottom:25px}
@@ -285,7 +285,7 @@ html[data-pts-intro=pending] .opening-intro{animation:pts-opening-deadline 3.8s 
 @media(max-width:768px){.ref-orbit-live .ref-figure{width:min(72vw,53svh);height:65svh}}
 @media(prefers-reduced-motion:reduce){.ref-king-fallback{transition:none}}
 
-/* Editorial project gallery: fixed information, independent inertial image stream. */
+/* Editorial project gallery: native compositor scrolling, no scripted wheel interception. */
 .ref-project-panel{min-height:0}
 .ref-project-gallery{position:relative;display:block;min-width:0;min-height:0;scroll-behavior:auto;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-width:thin;padding-bottom:3vw}
 .ref-gallery-content{position:relative;display:flex;flex-direction:column;gap:18px;min-width:0}
@@ -295,3 +295,18 @@ html[data-pts-intro=pending] .opening-intro{animation:pts-opening-deadline 3.8s 
 .ref-project-info{min-height:0}
 @media(max-width:768px){.ref-project-gallery{scrollbar-gutter:auto;padding-bottom:22px}.ref-gallery-content{gap:12px}}
 @media(prefers-reduced-motion:reduce){.ref-gallery-frame{transform:none!important}}
+
+/* Native scroll preserves OS trackpad momentum. Animate only the entering frame,
+   progressively enhanced with browser scroll-linked timelines. Never animate scrollTop. */
+.ref-project-gallery{scroll-behavior:auto;scroll-snap-type:none;overflow-anchor:none;touch-action:pan-y pinch-zoom;-webkit-overflow-scrolling:touch;isolation:isolate}
+.ref-gallery-frame{transform:none;contain:layout paint;flex-shrink:0}
+.ref-gallery-frame img{display:block;width:100%;height:auto;transform:none}
+.ref-project-dialog[open]{animation:ref-modal-open-native .24s ease-out both}
+@keyframes ref-modal-open-native{from{opacity:0}to{opacity:1}}
+@supports (animation-timeline:view()) and (animation-range:entry 0% entry 100%){
+ @media (prefers-reduced-motion:no-preference) and (min-width:769px){
+  .ref-gallery-frame:not(:first-child) img{animation:ref-gallery-reveal linear both;animation-timeline:view(block);animation-range:entry 0% entry 65%}
+  @keyframes ref-gallery-reveal{from{transform:translate3d(0,16px,0);opacity:.86}to{transform:translate3d(0,0,0);opacity:1}}
+ }
+}
+@media(prefers-reduced-motion:reduce){.ref-project-dialog[open],.ref-gallery-frame img{animation:none!important;transform:none!important;opacity:1!important}}
