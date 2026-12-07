@@ -90,8 +90,9 @@ export default function SiteOrbit(){
      if(card.style.visibility==='hidden')card.style.visibility='visible'
      s.x(x);s.y(y);s.scale(.72+front*.42);s.ry(-side*56);s.r(-side*5+vertical*8);s.opacity(opacity*(.82+front*.18));s.z(Math.round(100+depth*75))
      const hit=opacity>.4&&depth>-.25
-     card.style.pointerEvents=hit?'auto':'none'
-     card.tabIndex=hit?0:-1
+     const pe=hit?'auto':'none',tab=hit?0:-1
+     if(card.style.pointerEvents!==pe)card.style.pointerEvents=pe
+     if(card.tabIndex!==tab)card.tabIndex=tab
      const score=depth-Math.abs(vertical)*2.2
      if(hit&&score>bestScore){bestScore=score;best=slides[i].project}
     })
@@ -156,6 +157,7 @@ export default function SiteOrbit(){
     if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();twistTarget+=(e.key==='ArrowRight'?1:-1)*.8;lastInteraction=performance.now()}
    }
    actions.current={choose:i=>setSelected(i),gravity:v=>{free=v;setFloating(v)}}
+   let lastDraw=0
    const tick=(_t:number,delta:number)=>{
     if(disposed||!visible||document.hidden||modal.current||dialog.current?.open)return
     const dt=Math.min(delta,50)/1000,now=performance.now()
@@ -163,7 +165,11 @@ export default function SiteOrbit(){
     if(!drag&&now-lastWheel>90&&now-lastWheel<260){target+=clamp(velocity,-1.5,1.5)*dt*.12;twistTarget+=clamp(angularVelocity,-3,3)*dt*.12;velocity*=.88;angularVelocity*=.88}
     const a=1-Math.exp(-dt*(drag?20:8))
     position+=(target-position)*a;twist+=(twistTarget-twist)*a
-    normalize();draw()
+    normalize()
+    const moving=drag||now-lastInteraction<320||Math.abs(target-position)>.0005||Math.abs(twistTarget-twist)>.001
+    if(!free&&!moving)return
+    if(!moving&&now-lastDraw<32)return
+    lastDraw=now;draw()
    }
    el.addEventListener('wheel',wheel,{capture:true,passive:false})
    area.addEventListener('pointerdown',down);area.addEventListener('pointermove',move,{passive:false});area.addEventListener('pointerup',end);area.addEventListener('pointercancel',end);area.addEventListener('lostpointercapture',end);el.addEventListener('keydown',key)

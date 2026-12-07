@@ -18,9 +18,8 @@ export default function PortfolioDiptych(){
    gsap.fromTo(q('.pts-case-heading-text'),{yPercent:100},{yPercent:0,duration:.85,ease:'expo.out',scrollTrigger:{trigger:panel,start:'top 83%',once:true}})
    const desktop=gsap.matchMedia()
    desktop.add('(min-width:901px)',()=>{
-    const tl=gsap.timeline({scrollTrigger:{trigger:panel,start:'top 92%',end:'top 12%',scrub:.65,invalidateOnRefresh:true}})
+    const tl=gsap.timeline({scrollTrigger:{trigger:panel,start:'top 92%',end:'top 12%',scrub:true,invalidateOnRefresh:true}})
     tl.fromTo(q('.pts-case-art img'),{scale:1.07,xPercent:2},{scale:1,xPercent:0,ease:'none',duration:1},0)
-    tl.fromTo(q('.pts-case-fabric'),{xPercent:-3,yPercent:7},{xPercent:0,yPercent:0,ease:'none',duration:1},0)
     tl.fromTo(q('.pts-case-card'),{xPercent:(i:number)=>25+i*13,yPercent:(i:number)=>40+i*13,rotationY:-30,rotation:-8,scale:1.12,opacity:.4},{xPercent:0,yPercent:0,rotationY:0,rotation:0,scale:1,opacity:1,duration:.7,stagger:.08,ease:'power2.out'},.08)
     tl.fromTo(q('.pts-case-results'),{y:16,opacity:.55},{y:0,opacity:1,duration:.35,ease:'power2.out'},.64)
    })
@@ -31,7 +30,7 @@ export default function PortfolioDiptych(){
    if(sites){
     gsap.fromTo(q('.pts-sites-editorial-copy>*'),{y:18,opacity:.7},{y:0,opacity:1,duration:.72,stagger:.07,ease:'power3.out',scrollTrigger:{trigger:sites,start:'top 86%',once:true}})
     desktop.add('(min-width:901px)',()=>{
-     gsap.fromTo(q('.pts-sites-art img'),{scale:1.035},{scale:1,ease:'none',scrollTrigger:{trigger:sites,start:'top bottom',end:'center center',scrub:.75}})
+     gsap.fromTo(q('.pts-sites-art img'),{scale:1.035},{scale:1,ease:'none',scrollTrigger:{trigger:sites,start:'top bottom',end:'center center',scrub:true}})
     })
    }
    let alive=true
@@ -43,7 +42,6 @@ export default function PortfolioDiptych(){
  return <section ref={root} className="pts-portfolio" aria-label="Портфоліо PTS">
   <section className="pts-case-showcase" aria-labelledby="pts-case-title">
    <div className="pts-case-art" aria-hidden="true"><img src="/portfolio/statue-mobile.webp" alt="" width={1040} height={610} loading="lazy" decoding="async"/></div>
-   <div className="pts-case-fabric" aria-hidden="true"><img src="/portfolio/statue-mobile.webp" alt="" width={1040} height={610} loading="lazy" decoding="async"/></div>
    <div className="pts-case-shade" aria-hidden="true"/>
    <div className="pts-case-content">
     <header className="pts-case-header">

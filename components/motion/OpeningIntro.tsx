@@ -78,7 +78,7 @@ function createFabric(canvas:HTMLCanvasElement){
  function resize(){
   const w=canvas.clientWidth,h=canvas.clientHeight
   if(!w||!h)return
-  const dpr=Math.min(window.devicePixelRatio||1,2,2560/w,1440/h)
+  const dpr=Math.min(window.devicePixelRatio||1,1.25,1920/w,1080/h)
   canvas.width=Math.max(1,Math.round(w*dpr));canvas.height=Math.max(1,Math.round(h*dpr))
   gl!.viewport(0,0,canvas.width,canvas.height);gl!.uniform2f(resolution,canvas.width,canvas.height);draw(last)
  }

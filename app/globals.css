@@ -642,3 +642,36 @@ html{scroll-padding-top:110px}
  .pts-hero-metrics span{font-size:10px}
 }
 @media(prefers-reduced-motion:reduce){.pts-hero-editorial-art img{transform:none!important}}
+
+/* Native scrolling; retain the orbit's intentional wheel/drag interaction. */
+html{scroll-behavior:auto}
+.header.pts-nav,.header.pts-nav.scrolled,.header.pts-nav[data-open=true]{background:#100b0bf2;backdrop-filter:none;-webkit-backdrop-filter:none;transition:background-color .2s,border-color .2s}
+.header.pts-nav-light,.header.pts-nav-light.scrolled,.header.pts-nav-light[data-open=true]{background:#fffffff2}
+.pts-case-art img{filter:none}
+.approach-panels{perspective:1200px}
+.approach-panel{width:14%;transform-origin:50% 85%}
+.approach-panel-1{left:34.5%}
+.approach-panel-2{left:49.2%}
+.approach-panel-3{left:64%}
+.approach-panel-4{left:78.8%}
+.approach-card{isolation:isolate;background:linear-gradient(155deg,#281410f5,#100909 42%,#170a08 85%,#370f0c);box-shadow:0 8px 22px #0005,inset 0 0 1px #ffc3a955;transition:border-color .2s}
+.approach-card:hover,.approach-card:focus-visible{box-shadow:0 8px 22px #0005,inset 0 0 1px #ffc3a955;border-color:#ff806e}
+.approach-panel-content{position:relative;z-index:1;padding:1.25cqw 1.2cqw .8cqw}
+.approach-card h3{font-size:1.83cqw;line-height:1.04}
+.approach-number{font-size:2.12cqw;margin-bottom:.48cqw}
+.approach-icon{flex:none;aspect-ratio:4/3;background-size:400% 100%;mix-blend-mode:normal;margin:auto 0;transition:none}
+.approach-card:hover .approach-icon{transform:none}
+.approach-detail{position:static;transform:none;background:none;padding:.6cqw 0 0;margin:0;border-top:1px solid #ffffff18;font-size:.84cqw;line-height:1.35;transition:none}
+.approach-shine{position:absolute;z-index:2;top:0;bottom:0;left:0;width:55%;opacity:0;pointer-events:none;background:linear-gradient(110deg,transparent 15%,#ffc9b23a 50%,transparent 85%);transform:translateX(-150%)}
+.approach-route-live{stroke:transparent;filter:none}
+.approach-tracer{fill:#fff3e7;stroke:#ff3323;stroke-width:2;opacity:0;pointer-events:none}
+.approach-panel:focus-within,.approach-panel:focus-within .approach-icon{opacity:1!important;transform:none!important}
+@media(max-width:1100px){
+ .approach-panel{width:auto}
+ .approach-panel-content{padding:20px}
+ .approach-card h3{font-size:clamp(24px,4vw,38px)}
+ .approach-number{font-size:24px;margin-bottom:8px}
+ .approach-icon{margin:12px 0}
+ .approach-detail{font-size:14px;padding:12px 0 0}
+}
+@media(prefers-reduced-motion:reduce){.approach-tracer,.approach-shine{display:none}.approach-panel,.approach-icon,.approach-intro>*{opacity:1!important;transform:none!important}}

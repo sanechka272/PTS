@@ -76,7 +76,7 @@ export default function KingModel(props:Props){
   const nav=navigator as Navigator&{deviceMemory?:number}
   const mobile=window.matchMedia('(max-width:768px)').matches
   const low=(nav.hardwareConcurrency||4)<=4||(nav.deviceMemory||8)<=4
-  return Math.min(window.devicePixelRatio||1,low?1:mobile?1.35:1.8)
+  return Math.min(window.devicePixelRatio||1,low?1:mobile?1.15:1.4)
  })
  return <ModelBoundary onFailure={props.onFailure}>
   <Canvas frameloop="demand" dpr={dpr} gl={{alpha:true,antialias:true,powerPreference:'high-performance'}} camera={{position:[0,.15,10],fov:28,near:.1,far:50}} onCreated={({gl})=>{gl.setClearColor(0x000000,0);gl.toneMappingExposure=1.16}} fallback={null}>

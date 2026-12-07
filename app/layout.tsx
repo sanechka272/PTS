@@ -1,6 +1,5 @@
 import type {Metadata} from 'next'
 import './globals.css'
-import 'lenis/dist/lenis.css'
 import Header from '@/components/Header'
 import SmoothScroll from '@/components/motion/SmoothScroll'
 import PageTransition,{TransitionLink} from '@/components/motion/PageTransition'
