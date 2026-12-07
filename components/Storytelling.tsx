@@ -8,52 +8,58 @@ const steps=[
  {number:'03',title:<>КРЕАТИВ<br/>ТА ДИЗАЙН</>,description:'Візуальні рішення, що привертають увагу, формують бренд і продають.',image:'creative',href:'/about#contact',label:'Обговорити креатив і дизайн'},
  {number:'04',title:<>АНАЛІТИКА<br/>Й ОПТИМІЗАЦІЯ</>,description:'Глибокий аналіз, постійні тести та покращення, щоб ріст був стабільним і керованим.',image:'analytics',href:'/about#contact',label:'Обговорити аналітику й оптимізацію'}
 ]
-const line='M 660 699 C 750 716 836 716 882 710 S 990 699 1040 652 S 1115 619 1158 610 S 1295 603 1330 568 S 1390 546 1406 534 S 1530 526 1575 483 S 1638 435 1688 422 S 1760 408 1812 412'
-const nodes=[[882,710],[1158,610],[1406,534],[1688,422]]
+
 export default function Storytelling(){
- const ref=useRef<HTMLElement>(null)
+ const root=useRef<HTMLElement>(null)
  useGSAP(()=>{
+  const el=root.current
+  if(!el)return
+  const q=gsap.utils.selector(el)
   const mm=gsap.matchMedia()
   mm.add('(min-width:1101px) and (prefers-reduced-motion: no-preference)',()=>{
-   const scope=ref.current!
-   const route=scope.querySelector<SVGPathElement>('.story-route-live')
+   const cards=q('.approach-panel')
+   const route=el.querySelector<SVGPathElement>('.approach-route-live')
+   const tl=gsap.timeline({scrollTrigger:{trigger:el,start:'top 78%',end:'bottom 85%',scrub:true,invalidateOnRefresh:true}})
    if(route){
     const length=route.getTotalLength()
-    gsap.set(route,{strokeDasharray:length,strokeDashoffset:length})
-    gsap.to(route,{strokeDashoffset:0,ease:'none',scrollTrigger:{trigger:scope,start:'top 80%',end:'bottom 30%',scrub:.5}})
+    tl.fromTo(route,{strokeDasharray:length,strokeDashoffset:length},{strokeDashoffset:0,duration:4,ease:'none'},0)
    }
-   gsap.fromTo('.story-intro',{y:28,opacity:0},{y:0,opacity:1,duration:.9,ease:'expo.out',scrollTrigger:{trigger:scope,start:'top 88%',once:true}})
-   gsap.fromTo('.story-step',{y:45,opacity:0},{y:0,opacity:1,duration:.9,stagger:.14,ease:'power3.out',scrollTrigger:{trigger:scope,start:'top 76%',once:true}})
-   gsap.fromTo('.story-node',{scale:0,transformOrigin:'center'},{scale:1,duration:.55,stagger:.16,ease:'back.out(1.7)',scrollTrigger:{trigger:scope,start:'top 65%',once:true}})
+   cards.forEach((card,i)=>{
+    tl.fromTo(card,{y:26,opacity:.36},{y:0,opacity:1,duration:1.05,ease:'power2.out'},i*.82)
+    tl.fromTo(card.querySelectorAll('.approach-panel-content'),{opacity:.15,y:9},{opacity:1,y:0,duration:.8,ease:'power2.out'},i*.82+.14)
+   })
+   tl.fromTo(q('.approach-point'),{scale:.55,opacity:.15},{scale:1,opacity:1,duration:.55,stagger:.82,ease:'power2.out'},.5)
   })
   mm.add('(max-width:1100px) and (prefers-reduced-motion: no-preference)',()=>{
-   gsap.utils.toArray<HTMLElement>('.story-step').forEach(step=>{
-    gsap.fromTo(step,{opacity:0,y:32},{opacity:1,y:0,duration:.8,ease:'power3.out',scrollTrigger:{trigger:step,start:'top 90%',once:true}})
+   q('.approach-panel').forEach(card=>{
+    gsap.fromTo(card,{y:20,opacity:.65},{y:0,opacity:1,duration:.65,ease:'power3.out',scrollTrigger:{trigger:card,start:'top 92%',once:true}})
    })
   })
   return()=>mm.revert()
- },{scope:ref})
- return <section ref={ref} className="story-section" aria-labelledby="story-heading">
-   <div className="story-scene" aria-hidden="true">
-     <picture><source media="(max-width:1100px)" srcSet="/story/mobile.webp"/><img src="/story/backdrop.webp" alt="" loading="lazy" decoding="async" width={1918} height={788}/></picture>
-   </div>
-   <div className="story-intro">
-     <p className="story-eyebrow"><span/>НАШ ПІДХІД</p>
-     <h2 id="story-heading">НЕ ПРОСТО<br/>РЕКЛАМА<span className="dot">.</span></h2>
-     <p className="story-description">Будуємо повну digital-систему та ведемо бізнес до масштабування: від стратегії до стабільного потоку клієнтів.</p>
-   </div>
-   <svg className="story-route" viewBox="0 0 1918 788" preserveAspectRatio="none" aria-hidden="true">
-     <path className="story-route-base" d={line}/>
-     <path className="story-route-live" d={line}/>
-     {nodes.map(([x,y],i)=><g key={i} className="story-node"><circle cx={x} cy={y} r="13" fill="#ef281c"/><circle cx={x} cy={y} r="5.5" fill="#f4ebdc"/></g>)}
-   </svg>
-   <ol className="story-steps">{steps.map((step,i)=><li key={step.number} className={'story-step story-step-'+(i+1)}>
-     <TransitionLink href={step.href} className="story-card" aria-label={step.label}>
-       <div className="story-card-top"><span>{step.number}</span><span className="story-arrow" aria-hidden="true">↗</span></div>
-       <h3>{step.title}</h3>
-       <div className="story-card-art"><img src={'/story/'+step.image+'.webp'} alt="" loading="lazy" decoding="async"/></div>
-       <p>{step.description}</p>
-     </TransitionLink>
-   </li>)}</ol>
+ },{scope:root})
+ return <section ref={root} className="approach-cinema" aria-labelledby="story-heading">
+  <div className="approach-art" aria-hidden="true"><img src="/story/approach-backdrop.webp" alt="" width={1210} height={852} loading="lazy" decoding="async"/></div>
+  <div className="approach-intro">
+   <p className="approach-kicker"><span aria-hidden="true"/>НАШ ПІДХІД</p>
+   <h2 id="story-heading">НЕ ПРОСТО<br/>РЕКЛАМА<span className="dot">.</span></h2>
+   <p className="approach-description">Будуємо повну digital-систему та ведемо бізнес до масштабування: від стратегії до стабільного потоку клієнтів.</p>
+   <TransitionLink href="/about#contact" className="approach-cta">ОБГОВОРИТИ ПРОЄКТ <span aria-hidden="true">↗</span></TransitionLink>
+  </div>
+  <svg className="approach-route" viewBox="0 0 605 426" preserveAspectRatio="none" aria-hidden="true">
+   <path className="approach-route-live" d="M240 384 C280 380 305 382 331 378 S395 364 425 349 S500 343 537 314 S565 307 578 306"/>
+   {[[252,381],[331,378],[425,349],[537,314]].map(([x,y],i)=><circle key={i} className="approach-point" cx={x} cy={y} r="4.2"/>)}
+  </svg>
+  <ol className="approach-panels">
+   {steps.map((step,i)=><li key={step.number} className={'approach-panel approach-panel-'+(i+1)}>
+    <TransitionLink href={step.href} className="approach-card" aria-label={step.label} aria-describedby={'approach-detail-'+step.number}>
+     <div className="approach-panel-content">
+      <span className="approach-number">{step.number}</span>
+      <h3>{step.title}</h3>
+      <div className={'approach-icon approach-icon-'+(i+1)} aria-hidden="true"/>
+      <p className="approach-detail" id={'approach-detail-'+step.number}>{step.description}</p>
+     </div>
+    </TransitionLink>
+   </li>)}
+  </ol>
  </section>
 }
