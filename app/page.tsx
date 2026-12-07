@@ -4,7 +4,7 @@ import {TransitionLink} from '@/components/motion/PageTransition'
 import Storytelling from '@/components/Storytelling'
 import PortfolioDiptych from '@/components/PortfolioDiptych'
 export default function Home(){return <>
-<HomeHero><p className="eyebrow">PERFORMANCE<br/>MARKETING<br/>АГЕНЦІЯ</p><h1><span className="hero-line"><span>МИСЛИМО <span className="dot">/</span></span></span><span className="hero-line"><span>НА ХІД</span></span><span className="hero-line"><span>ВПЕРЕД<span className="dot">.</span></span></span></h1><span className="hero-caption">01 / СТРАТЕГІЯ ПЕРЕМОГИ</span><a className="scroll-hint" href="#intro">СКРОЛЬ, ЩОБ ЗРОБИТИ ХІД <span>↓</span></a></HomeHero>
+<HomeHero><p className="eyebrow">PERFORMANCE<br/>MARKETING<br/>АГЕНЦІЯ</p><h1><span className="hero-line"><span>МИСЛИМО <span className="dot">/</span></span></span><span className="hero-line"><span>НА ХІД</span></span><span className="hero-line"><span>ВПЕРЕД<span className="dot">.</span></span></span></h1><span className="hero-caption">01 / СТРАТЕГІЯ ПЕРЕМОГИ</span><a className="scroll-hint" href="#intro">ДІЗНАТИСЯ БІЛЬШЕ <span>↓</span></a></HomeHero>
 <section id="intro" className="intro torn"><SplitHeading>ВЕСЬ DIGITAL.<br/>ОДНА КОМАНДА<span className="dot">.</span></SplitHeading><p>Стратегія, креатив, реклама та аналітика, що приносять реальний результат.</p></section>
 <PortfolioDiptych/>
 <Storytelling/>
