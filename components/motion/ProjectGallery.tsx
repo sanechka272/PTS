@@ -10,6 +10,7 @@ export default function ProjectGallery({project,scrollRef}:{project:WebsitePortf
  const images=[project.galleryHero,project.galleryDetail,...(galleryExtras[project.slug]??[])].filter((src):src is string=>Boolean(src))
  const shell=useRef<HTMLDivElement>(null),viewport=useRef<HTMLDivElement>(null)
  const [device,setDevice]=useState<Device>('desktop')
+ const [smallScreen,setSmallScreen]=useState(false)
  const [mode,setMode]=useState<'live'|'gallery'>('live')
  const [revision,setRevision]=useState(0)
  const [size,setSize]=useState({width:0,height:0})
@@ -17,9 +18,16 @@ export default function ProjectGallery({project,scrollRef}:{project:WebsitePortf
  const [expanded,setExpanded]=useState(false)
  const [timedOut,setTimedOut]=useState(false)
  const url=new URL(project.url)
- const width=devices.find(d=>d.id===device)!.width
+ const presetWidth=devices.find(d=>d.id===device)!.width
+ // Native-sized iframe on phones: avoid a transformed touch/scroll surface in Safari.
+ const width=smallScreen&&device==='mobile'&&size.width?Math.min(presetWidth,size.width):presetWidth
  const scale=size.width?Math.min(1,size.width/width):1
- useEffect(()=>{if(window.matchMedia('(max-width: 768px)').matches)setDevice('mobile')},[])
+ useEffect(()=>{
+  const media=window.matchMedia('(max-width: 768px)')
+  const sync=()=>{setSmallScreen(media.matches);if(media.matches)setDevice('mobile')}
+  sync();media.addEventListener('change',sync)
+  return()=>media.removeEventListener('change',sync)
+ },[])
  useEffect(()=>{
   const el=viewport.current
   if(!el||mode!=='live')return
@@ -66,7 +74,7 @@ export default function ProjectGallery({project,scrollRef}:{project:WebsitePortf
    {mode==='live'&&valid?<div className="pts-browser-live">
     <div ref={viewport} className="pts-browser-viewport">
      {size.width>0&&size.height>0&&<div className="pts-browser-screen" style={{width:width*scale,height:size.height}}>
-      <iframe key={revision} title={'Інтерактивний перегляд '+project.name} src={url.href} sandbox="allow-scripts allow-same-origin" referrerPolicy="strict-origin-when-cross-origin" style={{width,height:Math.ceil(size.height/scale),transform:'scale('+scale+')'}} onLoad={()=>{setLoading(false);setTimedOut(false)}}/>
+      <iframe key={revision} title={'Інтерактивний перегляд '+project.name} src={url.href} sandbox="allow-scripts allow-same-origin" referrerPolicy="strict-origin-when-cross-origin" style={{width,height:Math.ceil(size.height/scale),transform:scale===1?'none':'scale('+scale+')'}} onLoad={()=>{setLoading(false);setTimedOut(false)}}/>
      </div>}
      {loading&&<div className="pts-browser-loading" role="status">{timedOut?'Сайт завантажується довше, ніж очікувалося.':'Завантаження сайту…'}{timedOut&&<button type="button" onClick={showGallery}>Переглянути фото</button>}</div>}
     </div>
@@ -108,8 +116,8 @@ export default function ProjectGallery({project,scrollRef}:{project:WebsitePortf
    .pts-browser-footer>span:first-child{display:flex;align-items:center;gap:5px;color:#111;font-weight:700;letter-spacing:.05em}
    .pts-browser-footer i{width:6px;height:6px;background:#c80003;border-radius:50%}
    .pts-browser-footer button{border:0;background:none;color:#111;text-decoration:underline;cursor:pointer;padding:0;font-size:10px}
-   .pts-browser-static{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:10px;touch-action:pan-y}
-   @media(max-width:768px){.pts-browser-toolbar{padding:6px}.pts-browser-top{gap:4px}.pts-browser-dots{display:none}.pts-browser-controls{margin-top:4px}.pts-browser-footer{padding:6px;font-size:9px}.pts-browser-footer button{font-size:9px}.pts-browser-devices>span{display:none}.pts-browser-switch button{padding:7px 8px}}
+   .pts-browser-static{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:10px;touch-action:pan-y pinch-zoom;-webkit-overflow-scrolling:touch}
+   @media(max-width:768px){.ref-project-gallery.pts-browser-gallery{padding:8px 10px max(10px,env(safe-area-inset-bottom));flex:1 1 0%;min-height:0;isolation:auto}.pts-browser-viewport,.pts-browser-screen,.pts-browser-screen iframe{touch-action:auto}.pts-browser-toolbar{padding:6px}.pts-browser-top{gap:4px}.pts-browser-dots{display:none}.pts-browser-controls{margin-top:4px}.pts-browser-footer{padding:6px;font-size:9px}.pts-browser-footer button{font-size:9px}.pts-browser-devices>span{display:none}.pts-browser-switch button{padding:7px 8px}}
   `}</style>
  </div>
 }

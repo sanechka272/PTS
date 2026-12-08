@@ -71,7 +71,7 @@ export default function SiteOrbit(){
    const fx=figure.current?gsap.quickSetter(figure.current,'x','px'):null,fy=figure.current?gsap.quickSetter(figure.current,'y','px'):null
    let w=0,h=0,position=.045,target=.045,twist=.95,twistTarget=.95,phase=0,free=true,visible=true,disposed=false,drag=false,active=-1
    let velocity=0,angularVelocity=0,lastWheel=0,lastInteraction=0
-   let pointer:{id:number;x:number;y:number;lastX:number;lastY:number;time:number}|null=null
+   let pointer:{id:number;x:number;y:number;lastX:number;lastY:number;time:number;touch:boolean}|null=null
    const step=.155
    const span=slides.length*step
    const draw=()=>{
@@ -131,25 +131,54 @@ export default function SiteOrbit(){
     angularVelocity=now-lastWheel>160?0:angularVelocity*.65+a/dt*.35
     lastWheel=now;lastInteraction=now
    }
-   const down=(e:PointerEvent)=>{
-    if(modal.current||!e.isPrimary||e.button!==0||(e.target instanceof Element&&e.target.closest('button')))return
-    blocked.current=false;pointer={id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,time:performance.now()}
+   const begin=(id:number,x:number,y:number,touch:boolean)=>{
+    if(modal.current||dialog.current?.open||pointer)return
+    const now=performance.now()
+    blocked.current=false;velocity=0;angularVelocity=0;lastWheel=0;lastInteraction=now
+    target=position;twistTarget=twist
+    pointer={id,x,y,lastX:x,lastY:y,time:now,touch}
    }
-   const move=(e:PointerEvent)=>{
-    const p=pointer;if(!p||e.pointerId!==p.id)return
-    if(!drag&&Math.hypot(e.clientX-p.x,e.clientY-p.y)<7)return
-    if(!drag){drag=true;blocked.current=true;velocity=0;angularVelocity=0;area.dataset.dragging='true';try{area.setPointerCapture(e.pointerId)}catch{}}
-    if(e.cancelable)e.preventDefault()
+   const advance=(id:number,x:number,y:number,touch:boolean)=>{
+    const p=pointer;if(!p||id!==p.id||p.touch!==touch||modal.current)return false
+    if(!drag&&Math.hypot(x-p.x,y-p.y)<(touch?5:7))return false
+    if(!drag){drag=true;blocked.current=true;area.dataset.dragging='true';if(!touch){try{area.setPointerCapture(id)}catch{}}}
     const now=performance.now(),dt=clamp((now-p.time)/1000,.012,.08)
-    const v=-(e.clientY-p.lastY)/Math.max(h,480)*1.1,a=-(e.clientX-p.lastX)/Math.max(w,480)*4.5
+    // Vertical swipes browse projects; horizontal swipes rotate the orbit.
+    const v=-(y-p.lastY)/Math.max(h,touch?320:480)*(touch?1.35:1.1)
+    const a=-(x-p.lastX)/Math.max(w,touch?280:480)*(touch?3.1:4.5)
     target+=v;twistTarget+=a;velocity=velocity*.5+v/dt*.5;angularVelocity=angularVelocity*.5+a/dt*.5
-    p.lastX=e.clientX;p.lastY=e.clientY;p.time=now;lastInteraction=now
+    p.lastX=x;p.lastY=y;p.time=now;lastInteraction=now
+    return true
    }
-   const end=(e:PointerEvent)=>{
-    const p=pointer;if(!p||p.id!==e.pointerId)return
-    if(drag){if(performance.now()-p.time>120){velocity=0;angularVelocity=0}else{target+=clamp(velocity*.13,-.25,.25);twistTarget+=clamp(angularVelocity*.13,-.65,.65)}}
-    pointer=null;drag=false;delete area.dataset.dragging
-    if(area.hasPointerCapture(e.pointerId))area.releasePointerCapture(e.pointerId)
+   const finish=(id:number,touch:boolean,cancelled=false)=>{
+    const p=pointer;if(!p||p.id!==id||p.touch!==touch)return false
+    const wasDragging=drag
+    if(drag&&!cancelled&&performance.now()-p.time<120){target+=clamp(velocity*.13,-.25,.25);twistTarget+=clamp(angularVelocity*.13,-.65,.65)}
+    velocity=0;angularVelocity=0;pointer=null;drag=false;lastInteraction=performance.now();delete area.dataset.dragging
+    if(!touch&&area.hasPointerCapture(id))area.releasePointerCapture(id)
+    if(cancelled)blocked.current=false
+    return wasDragging
+   }
+   const down=(e:PointerEvent)=>{
+    if(e.pointerType==='touch'||!e.isPrimary||e.button!==0||(e.target instanceof Element&&e.target.closest('button')))return
+    begin(e.pointerId,e.clientX,e.clientY,false)
+   }
+   const move=(e:PointerEvent)=>{if(e.pointerType!=='touch'&&advance(e.pointerId,e.clientX,e.clientY,false)&&e.cancelable)e.preventDefault()}
+   const end=(e:PointerEvent)=>{if(e.pointerType!=='touch')finish(e.pointerId,false,e.type==='pointercancel')}
+   // Use native Touch Events on mobile instead of relying on 3D pointer capture in WebKit.
+   const touchStart=(e:TouchEvent)=>{
+    if(e.touches.length!==1){if(pointer?.touch)finish(pointer.id,true,true);return}
+    const t=e.changedTouches[0];if(t)begin(t.identifier,t.clientX,t.clientY,true)
+   }
+   const touchMove=(e:TouchEvent)=>{
+    const p=pointer;if(!p?.touch||e.touches.length!==1)return
+    const t=Array.from(e.touches).find(t=>t.identifier===p.id)
+    if(t&&advance(t.identifier,t.clientX,t.clientY,true)&&e.cancelable)e.preventDefault()
+   }
+   const touchEnd=(e:TouchEvent)=>{
+    const p=pointer;if(!p?.touch)return
+    const t=Array.from(e.changedTouches).find(t=>t.identifier===p.id)
+    if(t&&finish(t.identifier,true,e.type==='touchcancel')&&e.cancelable)e.preventDefault()
    }
    const key=(e:KeyboardEvent)=>{
     if(modal.current||dialog.current?.open||e.target instanceof HTMLButtonElement||(e.target instanceof Element&&e.target.closest('.ref-project-dialog')))return
@@ -161,8 +190,8 @@ export default function SiteOrbit(){
    const tick=(_t:number,delta:number)=>{
     if(disposed||!visible||document.hidden||modal.current||dialog.current?.open)return
     const dt=Math.min(delta,50)/1000,now=performance.now()
-    if(free){phase+=dt;if(!drag&&now-lastInteraction>1800){target+=dt*.008;twistTarget+=dt*.017}}
-    if(!drag&&now-lastWheel>90&&now-lastWheel<260){target+=clamp(velocity,-1.5,1.5)*dt*.12;twistTarget+=clamp(angularVelocity,-3,3)*dt*.12;velocity*=.88;angularVelocity*=.88}
+    if(free){phase+=dt;if(!pointer&&now-lastInteraction>1800){target+=dt*.008;twistTarget+=dt*.017}}
+    if(!pointer&&now-lastWheel>90&&now-lastWheel<260){target+=clamp(velocity,-1.5,1.5)*dt*.12;twistTarget+=clamp(angularVelocity,-3,3)*dt*.12;velocity*=.88;angularVelocity*=.88}
     const a=1-Math.exp(-dt*(drag?20:8))
     position+=(target-position)*a;twist+=(twistTarget-twist)*a
     normalize()
@@ -173,8 +202,9 @@ export default function SiteOrbit(){
    }
    el.addEventListener('wheel',wheel,{capture:true,passive:false})
    area.addEventListener('pointerdown',down);area.addEventListener('pointermove',move,{passive:false});area.addEventListener('pointerup',end);area.addEventListener('pointercancel',end);area.addEventListener('lostpointercapture',end);el.addEventListener('keydown',key)
+   area.addEventListener('touchstart',touchStart,{passive:true});area.addEventListener('touchmove',touchMove,{passive:false});area.addEventListener('touchend',touchEnd,{passive:false});area.addEventListener('touchcancel',touchEnd,{passive:false})
    gsap.ticker.add(tick);draw()
-   return()=>{disposed=true;ro.disconnect();io.disconnect();gsap.ticker.remove(tick);el.removeEventListener('wheel',wheel,true);area.removeEventListener('pointerdown',down);area.removeEventListener('pointermove',move);area.removeEventListener('pointerup',end);area.removeEventListener('pointercancel',end);area.removeEventListener('lostpointercapture',end);el.removeEventListener('keydown',key);el.classList.remove('ref-orbit-live');setModelEnabled(false);setModelReady(false);delete area.dataset.dragging;cards.forEach(c=>{c.removeAttribute('tabindex');c.style.pointerEvents='';c.style.visibility='';c.style.transform='';c.style.opacity='';c.style.zIndex=''});actions.current={choose:i=>setSelected(i),gravity:v=>setFloating(v)}}
+   return()=>{disposed=true;ro.disconnect();io.disconnect();gsap.ticker.remove(tick);el.removeEventListener('wheel',wheel,true);area.removeEventListener('pointerdown',down);area.removeEventListener('pointermove',move);area.removeEventListener('pointerup',end);area.removeEventListener('pointercancel',end);area.removeEventListener('lostpointercapture',end);area.removeEventListener('touchstart',touchStart);area.removeEventListener('touchmove',touchMove);area.removeEventListener('touchend',touchEnd);area.removeEventListener('touchcancel',touchEnd);el.removeEventListener('keydown',key);el.classList.remove('ref-orbit-live');setModelEnabled(false);setModelReady(false);delete area.dataset.dragging;cards.forEach(c=>{c.removeAttribute('tabindex');c.style.pointerEvents='';c.style.visibility='';c.style.transform='';c.style.opacity='';c.style.zIndex=''});actions.current={choose:i=>setSelected(i),gravity:v=>setFloating(v)}}
   })
   return()=>mm.revert()
  },{scope:root})
