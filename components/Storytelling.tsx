@@ -77,7 +77,7 @@ export default function Storytelling(){
   })
   return()=>mm.revert()
  },{scope:root})
- return <section ref={root} className="approach-cinema" aria-labelledby="story-heading">
+ return <section id="home-approach" ref={root} className="approach-cinema" aria-labelledby="story-heading">
   <div className="approach-art" aria-hidden="true"><img src="/story/approach-backdrop.webp" alt="" width={1210} height={852} loading="lazy" decoding="async"/></div>
   <div className="approach-intro">
    <p className="approach-kicker"><span aria-hidden="true"/>НАШ ПІДХІД</p>

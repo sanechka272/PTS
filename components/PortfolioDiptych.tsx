@@ -40,7 +40,7 @@ export default function PortfolioDiptych(){
   return()=>mm.revert()
  },{scope:root})
  return <section ref={root} className="pts-portfolio" aria-label="Портфоліо PTS">
-  <section className="pts-case-showcase" aria-labelledby="pts-case-title">
+  <section id="home-cases" className="pts-case-showcase" aria-labelledby="pts-case-title">
    <div className="pts-case-art" aria-hidden="true"><img src="/portfolio/statue-mobile.webp" alt="" width={1040} height={610} loading="lazy" decoding="async"/></div>
    <div className="pts-case-shade" aria-hidden="true"/>
    <div className="pts-case-content">
@@ -59,13 +59,13 @@ export default function PortfolioDiptych(){
     </div>
    </div>
   </section>
-  <section className="pts-sites-portal pts-sites-editorial" aria-labelledby="pts-sites-title">
+  <section id="home-sites" className="pts-sites-portal pts-sites-editorial" aria-labelledby="pts-sites-title">
    <div className="pts-sites-art" aria-hidden="true"><img src="/portfolio/sites-portal-art.webp" alt="" width={1983} height={793} loading="lazy" decoding="async"/></div>
    <div className="pts-sites-shade" aria-hidden="true"/>
    <div className="pts-sites-editorial-copy">
     <div className="pts-sites-kicker"><span aria-hidden="true"/>ПОРТФОЛІО<br/>ВЕБСАЙТІВ</div>
     <h2 id="pts-sites-title"><span>НАШІ</span><span>САЙТИ<span className="pts-sites-period">.</span></span></h2>
-    <p>Продуктові сайти, що конвертують<br className="pts-sites-desktop-break"/> у реальні заявки.</p>
+    <p>Відкривайте та тестуйте наші сайти прямо у портфоліо. Без переходів на інші вкладки.</p>
     <TransitionLink href="/sites" className="pts-sites-editorial-cta">ВІДКРИТИ ПОРТФОЛІО <span aria-hidden="true">↗</span></TransitionLink>
    </div>
   </section>

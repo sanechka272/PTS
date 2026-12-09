@@ -8,7 +8,8 @@ type Device=typeof devices[number]['id']
 
 export default function ProjectGallery({project,scrollRef}:{project:WebsitePortfolioProject;scrollRef:RefObject<HTMLDivElement|null>}){
  const images=[project.galleryHero,project.galleryDetail,...(galleryExtras[project.slug]??[])].filter((src):src is string=>Boolean(src))
- const shell=useRef<HTMLDivElement>(null),viewport=useRef<HTMLDivElement>(null)
+ const poster=project.preview??project.galleryHero??project.galleryDetail
+ const shell=useRef<HTMLDivElement>(null),viewport=useRef<HTMLDivElement>(null),staticScroll=useRef<HTMLDivElement>(null)
  const [device,setDevice]=useState<Device>('desktop')
  const [smallScreen,setSmallScreen]=useState(false)
  const [mode,setMode]=useState<'live'|'gallery'>('live')
@@ -30,16 +31,16 @@ export default function ProjectGallery({project,scrollRef}:{project:WebsitePortf
  },[])
  useEffect(()=>{
   const el=viewport.current
-  if(!el||mode!=='live')return
-  const measure=()=>setSize({width:el.clientWidth,height:el.clientHeight})
+  if(!el)return
+  const measure=()=>{const width=el.clientWidth,height=el.clientHeight;if(width>0&&height>0)setSize(prev=>prev.width===width&&prev.height===height?prev:{width,height})}
   const ro=new ResizeObserver(measure);ro.observe(el);measure()
   return()=>ro.disconnect()
- },[mode])
+ },[])
  useEffect(()=>{
-  if(mode!=='live'||!loading)return
-  const timer=window.setTimeout(()=>setTimedOut(true),10000)
+  if(!loading)return
+  const timer=window.setTimeout(()=>setTimedOut(true),4500)
   return()=>window.clearTimeout(timer)
- },[mode,revision,loading])
+ },[revision,loading])
  useEffect(()=>{
   if(!expanded)return
   const onKey=(event:KeyboardEvent)=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();setExpanded(false)}}
@@ -47,12 +48,13 @@ export default function ProjectGallery({project,scrollRef}:{project:WebsitePortf
   return()=>document.removeEventListener('keydown',onKey,true)
  },[expanded])
  const reload=()=>{setLoading(true);setTimedOut(false);setRevision(v=>v+1)}
- const showLive=()=>{reload();setMode('live')}
- const showGallery=()=>{setMode('gallery');if(scrollRef.current)scrollRef.current.scrollTop=0}
+ const showLive=()=>setMode('live')
+ const showGallery=()=>{setMode('gallery');if(staticScroll.current)staticScroll.current.scrollTop=0}
  const valid=url.protocol==='https:'
  return <div ref={scrollRef} className="ref-project-gallery pts-browser-gallery" data-lenis-prevent data-lenis-prevent-wheel data-lenis-prevent-touch aria-label={'Перегляд сайту '+project.name}>
   <div ref={shell} className={'pts-browser'+(expanded?' pts-browser-expanded':'')}>
    <div className="pts-browser-toolbar">
+    {poster&&<div className="pts-browser-glass-art" aria-hidden="true" style={{backgroundImage:"url("+JSON.stringify(poster)+")"}}/>}
     <div className="pts-browser-top">
      <div className="pts-browser-dots" aria-hidden="true"><i/><i/><i/></div>
      <button type="button" className="pts-browser-icon" onClick={reload} disabled={mode!=='live'} title="Перезавантажити сайт" aria-label="Перезавантажити сайт"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
@@ -71,15 +73,20 @@ export default function ProjectGallery({project,scrollRef}:{project:WebsitePortf
      </div>
     </div>
    </div>
-   {mode==='live'&&valid?<div className="pts-browser-live">
+   {valid&&<div className="pts-browser-live" hidden={mode!=='live'}>
     <div ref={viewport} className="pts-browser-viewport">
-     {size.width>0&&size.height>0&&<div className="pts-browser-screen" style={{width:width*scale,height:size.height}}>
-      <iframe key={revision} title={'Інтерактивний перегляд '+project.name} src={url.href} sandbox="allow-scripts allow-same-origin" referrerPolicy="strict-origin-when-cross-origin" style={{width,height:Math.ceil(size.height/scale),transform:scale===1?'none':'scale('+scale+')'}} onLoad={()=>{setLoading(false);setTimedOut(false)}}/>
+     <div className="pts-browser-screen" style={{width:size.width?width*scale:'100%',height:'100%'}}>
+      <iframe key={revision} title={'Інтерактивний перегляд '+project.name} src={url.href} loading="eager" sandbox="allow-scripts allow-same-origin" referrerPolicy="strict-origin-when-cross-origin" tabIndex={loading||mode!=='live'?-1:0} style={{width,height:Math.ceil((size.height||640)/scale),transform:scale===1?'none':'scale('+scale+')',opacity:loading?0:1,pointerEvents:loading?'none':'auto'}} onLoad={()=>{setLoading(false);setTimedOut(false)}}/>
+     </div>
+     {loading&&<div className="pts-browser-loading">
+      {poster?<img className="pts-browser-poster" src={poster} alt={'Збережене прев’ю '+project.name} decoding="async" loading="eager" fetchPriority="high"/>:<div className="pts-browser-empty"><strong>{project.name}</strong><span>PTS / WEBSITE PREVIEW</span></div>}
+      <div className="pts-browser-load-bar" aria-hidden="true"><i/></div>
+      <div className="pts-browser-load-chip" role="status"><span className="pts-browser-spinner" aria-hidden="true"/><span>{timedOut?'Сайт ще завантажується':'Підключаємо живий сайт'}</span></div>
+      {timedOut&&<button type="button" className="pts-browser-load-fallback" onClick={showGallery}>Дивитися фото ↗</button>}
      </div>}
-     {loading&&<div className="pts-browser-loading" role="status">{timedOut?'Сайт завантажується довше, ніж очікувалося.':'Завантаження сайту…'}{timedOut&&<button type="button" onClick={showGallery}>Переглянути фото</button>}</div>}
     </div>
-    <div className="pts-browser-footer"><span><i/> LIVE PREVIEW</span><span>Демонстрація · не вводьте персональні дані.</span><button type="button" onClick={showGallery}>Не відображається? ↗</button></div>
-   </div>:<div className="pts-browser-static"><div className="ref-gallery-content">
+    <div className="pts-browser-footer"><span><i className={loading?'is-loading':''}/>{loading?'ПІДКЛЮЧЕННЯ':'LIVE PREVIEW'}</span><span>Демонстрація · не вводьте персональні дані.</span><button type="button" onClick={showGallery}>Не відображається? ↗</button></div>
+   </div>}{(mode==='gallery'||!valid)&&<div ref={staticScroll} className="pts-browser-static"><div className="ref-gallery-content">
     {images.length?images.map((src,i)=><figure key={src} className="ref-gallery-frame"><img src={src} alt={project.name+' — '+(i===0?'головна сторінка':'секція '+(i+1))} width={1600} height={1000} decoding="async" loading={i<2?'eager':'lazy'}/></figure>):<div className="ref-portfolio-gallery-note">Прев’ю проєкту тимчасово недоступне.</div>}
     <a className="ref-gallery-visit" href={project.url} target="_blank" rel="noopener noreferrer">ВІДКРИТИ ВЕБСАЙТ ↗</a>
    </div></div>}
@@ -117,6 +124,40 @@ export default function ProjectGallery({project,scrollRef}:{project:WebsitePortf
    .pts-browser-footer i{width:6px;height:6px;background:#c80003;border-radius:50%}
    .pts-browser-footer button{border:0;background:none;color:#111;text-decoration:underline;cursor:pointer;padding:0;font-size:10px}
    .pts-browser-static{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:10px;touch-action:pan-y pinch-zoom;-webkit-overflow-scrolling:touch}
+   .pts-browser-live[hidden]{display:none!important}
+   .pts-browser{border:1px solid #fff8;border-radius:19px;background:#e8e8e6;box-shadow:0 16px 42px #14141416,0 0 0 1px #18181812;position:relative}
+   .pts-browser-expanded{border-radius:0}
+   .pts-browser-toolbar{position:relative;isolation:isolate;overflow:hidden;padding:12px 14px 10px;background:linear-gradient(145deg,#fffffff5,#eeeeeddf);border-bottom:1px solid #c5c5c560;box-shadow:inset 0 1px 0 #fff,0 3px 10px #1111;z-index:1}
+   .pts-browser-glass-art{position:absolute;inset:-30px;z-index:-2;background-position:center 18%;background-size:cover;filter:blur(18px) saturate(.8);opacity:.25;pointer-events:none}
+   .pts-browser-toolbar:before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(165deg,#ffffffb8,#ffffff65 48%,#f1f1f1af 78%,#ffffffb5);box-shadow:inset 0 1px 0 #fff,inset 1px 0 0 #ffffffb0}
+   .pts-browser-address{background:linear-gradient(160deg,#ffffffbf,#ffffff65);border:1px solid #ffffffcf;box-shadow:inset 0 1px 1px #fff,0 2px 7px #1111;border-radius:999px;min-height:34px}
+   .pts-browser-icon,.pts-browser-devices button{border-radius:50%;width:34px;height:34px;transition:background .18s,box-shadow .18s}
+   .pts-browser-icon:hover,.pts-browser-devices button:hover{background:#ffffff9c;box-shadow:inset 0 1px 0 #fff}
+   .pts-browser-switch,.pts-browser-devices{padding:3px;border:1px solid #fff9;border-radius:999px;background:#ffffff69;box-shadow:inset 0 1px 1px #ffffffd9,0 2px 5px #1111}
+   .pts-browser-switch button{border-radius:999px;padding:9px 15px}
+   .pts-browser-switch button[aria-pressed=true],.pts-browser-devices button[aria-pressed=true]{color:#fff;background:linear-gradient(155deg,#343434,#111);box-shadow:inset 0 1px 1px #ffffff46,0 2px 5px #0003}
+   .pts-browser-devices>span{padding:0 7px 0 4px}
+   .pts-browser-viewport{background:linear-gradient(150deg,#e8e8e6,#d9d9d7)}
+   .pts-browser-screen iframe{transition:opacity .24s ease}
+   .pts-browser-loading{background:#e6e6e4;display:block;overflow:hidden;pointer-events:none}
+   .pts-browser-loading .pts-browser-poster{width:100%;height:100%;object-fit:contain;object-position:top center;aspect-ratio:auto;border-radius:0;display:block}
+   .pts-browser-empty{height:100%;display:grid;place-content:center;text-align:center;gap:9px;background:radial-gradient(ellipse at 65% 20%,#f8f8f8,#d5d5d1);padding:20px}
+   .pts-browser-empty strong{font-size:clamp(18px,3vw,36px);letter-spacing:-.05em}
+   .pts-browser-empty span{font-size:10px;letter-spacing:.13em;color:#666}
+   .pts-browser-load-bar{height:2px;position:absolute;top:0;left:0;right:0;overflow:hidden;background:#ffffff85}
+   .pts-browser-load-bar i{display:block;width:32%;height:100%;background:#c80003;animation:pts-browser-progress 1.5s ease-in-out infinite}
+   @keyframes pts-browser-progress{from{transform:translateX(-110%)}to{transform:translateX(410%)}}
+   .pts-browser-load-chip,.pts-browser-load-fallback{position:absolute;bottom:14px;border:1px solid #fff9;background:#fffffff0;box-shadow:0 4px 15px #1112,inset 0 1px 0 white;border-radius:999px;padding:9px 12px;color:#111;font-size:11px;font-weight:600}
+   .pts-browser-load-chip{left:14px;display:flex;align-items:center;gap:7px}
+   .pts-browser-load-fallback{right:14px;pointer-events:auto;text-decoration:none!important}
+   .pts-browser-spinner{width:12px;height:12px;border:1.5px solid #1113;border-top-color:#c80003;border-radius:50%;animation:pts-browser-spin .8s linear infinite;flex:none}
+   @keyframes pts-browser-spin{to{transform:rotate(360deg)}}
+   .pts-browser-footer{background:linear-gradient(180deg,#fbfbfaf2,#efefed);padding:9px 14px}
+   .pts-browser-footer i.is-loading{background:#a1a1a1}
+   @supports(backdrop-filter:blur(10px)){.pts-browser-load-chip,.pts-browser-load-fallback{background:#ffffffc9;backdrop-filter:blur(12px) saturate(1.4);-webkit-backdrop-filter:blur(12px) saturate(1.4)}}
+   @media(max-width:768px){.pts-browser-glass-art{filter:none;opacity:.12}.pts-browser{border-radius:13px}.pts-browser-expanded{border-radius:0}.pts-browser-load-chip,.pts-browser-load-fallback{bottom:8px;font-size:10px;padding:8px}.pts-browser-load-chip{left:8px}.pts-browser-load-fallback{right:8px}.pts-browser-icon,.pts-browser-devices button{width:34px;height:34px}.pts-browser-toolbar:before{background:linear-gradient(160deg,#ffffffe0,#ffffff88)}}
+   @media(max-width:360px){.pts-browser-load-chip{max-width:52%;font-size:9px}.pts-browser-load-fallback{font-size:9px}}
+   @media(prefers-reduced-motion:reduce){.pts-browser-load-bar i,.pts-browser-spinner{animation:none!important}.pts-browser-screen iframe{transition:none!important}}
    @media(max-width:768px){.ref-project-gallery.pts-browser-gallery{padding:8px 10px max(10px,env(safe-area-inset-bottom));flex:1 1 0%;min-height:0;isolation:auto}.pts-browser-viewport,.pts-browser-screen,.pts-browser-screen iframe{touch-action:auto}.pts-browser-toolbar{padding:6px}.pts-browser-top{gap:4px}.pts-browser-dots{display:none}.pts-browser-controls{margin-top:4px}.pts-browser-footer{padding:6px;font-size:9px}.pts-browser-footer button{font-size:9px}.pts-browser-devices>span{display:none}.pts-browser-switch button{padding:7px 8px}}
   `}</style>
  </div>

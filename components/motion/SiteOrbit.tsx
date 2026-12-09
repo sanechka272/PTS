@@ -10,6 +10,13 @@ import ProjectGallery from './ProjectGallery'
 const slides=sites.map((site,i)=>({id:site.slug,project:i,image:site.preview}))
 const wrap=(n:number,m:number)=>((n%m)+m)%m
 const clamp=(n:number,a:number,b:number)=>Math.max(a,Math.min(b,n))
+// Warm only a handful of origins after actual user intent, never preload the full portfolio.
+const warmedOrigins=new Set<string>()
+function warmProject(url:string){
+ try{const origin=new URL(url).origin;if(!origin.startsWith('https://')||warmedOrigins.has(origin)||warmedOrigins.size>=4)return
+  warmedOrigins.add(origin);const link=document.createElement('link');link.rel='preconnect';link.href=origin;document.head.appendChild(link)
+ }catch{}
+}
 
 function ChessFigure(){return <svg className="ref-figure-svg" viewBox="0 0 400 760" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
  <defs>
@@ -209,6 +216,10 @@ export default function SiteOrbit(){
   return()=>mm.revert()
  },{scope:root})
  const project=selected!==null?sites[selected]:null
+ const warmTimer=useRef<ReturnType<typeof setTimeout>|null>(null)
+ const cancelWarm=()=>{if(warmTimer.current!==null){clearTimeout(warmTimer.current);warmTimer.current=null}}
+ const scheduleWarm=(url:string)=>{cancelWarm();warmTimer.current=setTimeout(()=>warmProject(url),220)}
+ useEffect(()=>()=>{if(warmTimer.current!==null)clearTimeout(warmTimer.current)},[])
  return <section ref={root} className="ref-orbit" aria-label="Портфоліо сайтів" data-lenis-prevent>
   <h1 className="ref-sr-only">Наші сайти — PTS Cooperation</h1>
   <div className="ref-orbit-stage" ref={stage}>
@@ -216,10 +227,10 @@ export default function SiteOrbit(){
     <div className={'ref-king-fallback'+(modelReady?' is-hidden':'')}><ChessFigure/></div>
     {modelEnabled&&!modelFailed&&<div className="ref-king-canvas"><KingModel motion={kingMotion} onReady={onModelReady} onFailure={onModelFailure}/></div>}
    </div>
-   {slides.map((slide,i)=>{const p=sites[slide.project];return <a key={slide.id} className="ref-orbit-card" href={p.url} target="_blank" rel="noreferrer" aria-label={'Переглянути '+p.name} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();if(blocked.current){blocked.current=false;return}setSelected(slide.project)}}>{slide.image?<img src={slide.image} alt={'Сайт '+p.name} width={640} height={400} draggable={false} decoding="async"/>:<div className="ref-portfolio-no-preview"><strong>{p.name}</strong><span>ВЕБСАЙТ ↗</span></div>}<span className="ref-card-label">{p.name} ↗</span></a>})}
+   {slides.map((slide,i)=>{const p=sites[slide.project];return <a key={slide.id} className="ref-orbit-card" href={p.url} target="_blank" rel="noreferrer" aria-label={'Переглянути '+p.name} onPointerEnter={e=>{if(e.pointerType==='mouse')scheduleWarm(p.url)}} onPointerLeave={cancelWarm} onFocus={()=>scheduleWarm(p.url)} onBlur={cancelWarm} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();if(blocked.current){blocked.current=false;return}cancelWarm();warmProject(p.url);setSelected(slide.project)}}>{slide.image?<img src={slide.image} alt={'Сайт '+p.name} width={640} height={400} draggable={false} decoding="async"/>:<div className="ref-portfolio-no-preview"><strong>{p.name}</strong><span>ВЕБСАЙТ ↗</span></div>}<span className="ref-card-label">{p.name} ↗</span></a>})}
   </div>
   <aside className="ref-left-note"><span>PTS / SELECTED CLIENTS</span><div>{sites.length} <b>ПРОЄКТІВ</b></div></aside>
-  <aside className="ref-featured"><p><i/> ПРОЄКТИ / {sites.length}</p>{sites.map((p,i)=><button type="button" key={p.slug} onClick={()=>setSelected(i)} className={focused===i?'is-current':''}>{p.name}</button>)}</aside>
+  <aside className="ref-featured"><p><i/> ПРОЄКТИ / {sites.length}</p>{sites.map((p,i)=><button type="button" key={p.slug} onMouseEnter={()=>scheduleWarm(p.url)} onMouseLeave={cancelWarm} onFocus={()=>scheduleWarm(p.url)} onBlur={cancelWarm} onClick={()=>{cancelWarm();warmProject(p.url);setSelected(i)}} className={focused===i?'is-current':''}>{p.name}</button>)}</aside>
   <div className="ref-bottom-left">СКРОЛ / ПЕРЕТЯГУВАННЯ <span>↕ ↔</span></div>
   <button type="button" className="ref-gravity" aria-pressed={floating} onClick={()=>actions.current.gravity(!floating)}>ZERO GRAVITY <span className={floating?'is-on':''}><i/></span></button>
   <dialog ref={dialog} className="ref-project-dialog" onClose={()=>setSelected(null)} onClick={e=>{if(e.target===e.currentTarget)setSelected(null)}} data-lenis-prevent aria-label={project?.name||'Проєкт'}>
