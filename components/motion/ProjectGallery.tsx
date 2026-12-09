@@ -126,7 +126,7 @@ export default function ProjectGallery({project,scrollRef}:{project:WebsitePortf
    .pts-browser-static{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:10px;touch-action:pan-y pinch-zoom;-webkit-overflow-scrolling:touch}
    .pts-browser-live[hidden]{display:none!important}
    .pts-browser{border:1px solid #fff8;border-radius:19px;background:#e8e8e6;box-shadow:0 16px 42px #14141416,0 0 0 1px #18181812;position:relative}
-   .pts-browser-expanded{border-radius:0}
+   .pts-browser.pts-browser-expanded{position:fixed;inset:0;z-index:20;border-radius:0;border:0}
    .pts-browser-toolbar{position:relative;isolation:isolate;overflow:hidden;padding:12px 14px 10px;background:linear-gradient(145deg,#fffffff5,#eeeeeddf);border-bottom:1px solid #c5c5c560;box-shadow:inset 0 1px 0 #fff,0 3px 10px #1111;z-index:1}
    .pts-browser-glass-art{position:absolute;inset:-30px;z-index:-2;background-position:center 18%;background-size:cover;filter:blur(18px) saturate(.8);opacity:.25;pointer-events:none}
    .pts-browser-toolbar:before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(165deg,#ffffffb8,#ffffff65 48%,#f1f1f1af 78%,#ffffffb5);box-shadow:inset 0 1px 0 #fff,inset 1px 0 0 #ffffffb0}
