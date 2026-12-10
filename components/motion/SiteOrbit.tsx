@@ -1,5 +1,5 @@
 'use client'
-import {useRef,useState,useEffect,useCallback,type CSSProperties} from 'react'
+import {useRef,useState,useEffect,useCallback} from 'react'
 import dynamic from 'next/dynamic'
 import type {KingMotion} from './KingModel'
 const KingModel=dynamic(()=>import('./KingModel'),{ssr:false})
@@ -12,6 +12,56 @@ const angleStep=Math.PI*2*7/sites.length
 const slides=sites.map((site,i)=>({id:site.slug,project:i,image:site.preview}))
 const wrap=(n:number,m:number)=>((n%m)+m)%m
 const clamp=(n:number,a:number,b:number)=>Math.max(a,Math.min(b,n))
+
+// Rasterized optical diffusion. Every sprite has a genuinely transparent
+// perimeter; neither a CSS clip nor a rectangular background is involved.
+type DiffusionPair={top:HTMLCanvasElement;bottom:HTMLCanvasElement}
+function makeDiffusion(image:HTMLImageElement):DiffusionPair|null{
+ if(!image.complete||!image.naturalWidth)return null
+ const sample=document.createElement('canvas');sample.width=24;sample.height=16
+ const sc=sample.getContext('2d',{willReadFrequently:true});if(!sc)return null
+ try{sc.drawImage(image,0,0,24,16)
+ const source=sc.getImageData(0,0,24,16).data
+ const make=(top:boolean)=>{
+  const canvas=document.createElement('canvas');canvas.width=192;canvas.height=96
+  const ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas unavailable')
+  const data=ctx.createImageData(192,96)
+  // Sample the leading edge in five bands. Preserve saturated highlights and
+  // dark accents instead of averaging the entire screenshot into a grey blob.
+  const palette=Array.from({length:5},(_,band)=>{
+   let r=0,g=0,b=0,total=0
+   for(let y=0;y<16;y++)for(let x=0;x<24;x++){
+    const pos=(y*24+x)*4,cr=source[pos],cg=source[pos+1],cb=source[pos+2]
+    const edgeWeight=Math.exp(-Math.pow((top?y:15-y)/5,2)*.8)
+    const crossWeight=Math.exp(-Math.pow((x-(band+.5)*24/5)/3.5,2))
+    const saturation=Math.max(cr,cg,cb)-Math.min(cr,cg,cb)
+    const luminance=(cr+cg+cb)/3
+    const weight=edgeWeight*crossWeight*(.2+saturation/100+(255-luminance)/255)
+    r+=cr*weight;g+=cg*weight;b+=cb*weight;total+=weight
+   }
+   const rgb=[r/Math.max(total,.01),g/Math.max(total,.01),b/Math.max(total,.01)]
+   const avg=(rgb[0]+rgb[1]+rgb[2])/3
+   return rgb.map(v=>clamp(avg+(v-avg)*1.45,0,255))
+  })
+  for(let y=0;y<96;y++)for(let x=0;x<192;x++){
+   const u=x/191,v=y/95
+   const distance=(v-.5-(.035*Math.sin(u*Math.PI)))/(.12+.10*u)
+   // A tapered Gaussian with smooth zero-alpha boundaries on all four sides.
+   const entry=1-Math.exp(-Math.pow(u/.105,2))
+   const exit=Math.pow(Math.max(0,1-u),2.15)
+   const rim=Math.pow(Math.sin(Math.PI*v),2)
+   const alpha=entry*exit*Math.exp(-distance*distance*1.15)*rim
+   const band=clamp((v-.25)*8,0,3.999)
+   const i=Math.floor(band),t=band-i,p=(y*192+x)*4
+   for(let k=0;k<3;k++)data.data[p+k]=Math.round(palette[i][k]*(1-t)+palette[i+1][k]*t)
+   data.data[p+3]=Math.round(255*alpha)
+  }
+  ctx.putImageData(data,0,0);return canvas
+ }
+ return {top:make(true),bottom:make(false)}
+ }catch{return null}
+}
+
 // Warm only a handful of origins after actual user intent, never preload the full portfolio.
 const warmedOrigins=new Set<string>()
 function warmProject(url:string){
@@ -110,8 +160,16 @@ export default function SiteOrbit(){
    const capable=(nav.hardwareConcurrency||8)>=(mobile?6:4)&&(nav.deviceMemory||8)>=(mobile?4:4)
    setModelEnabled(capable)
    const cards=Array.from(area.querySelectorAll<HTMLElement>('.ref-orbit-card'))
-   const echoes=Array.from(area.querySelectorAll<HTMLElement>('.ref-orbit-echo'))
-   const echoSetters=echoes.map(c=>({x:gsap.quickSetter(c,'x','px'),y:gsap.quickSetter(c,'y','px'),r:gsap.quickSetter(c,'rotation','deg'),opacity:gsap.quickSetter(c,'opacity')}))
+   const diffusion=area.querySelector<HTMLCanvasElement>('.ref-orbit-diffusion')
+   const light=diffusion?.getContext('2d')
+   const previews=cards.map(card=>card.querySelector<HTMLImageElement>('img'))
+   const sprites=new Map<HTMLImageElement,DiffusionPair>()
+   const spriteFor=(i:number)=>{
+    const image=previews[i];if(!image)return null
+    const cached=sprites.get(image);if(cached)return cached
+    const result=makeDiffusion(image);if(result)sprites.set(image,result);return result
+   }
+   let lightScale=1
    const setters=cards.map(c=>({x:gsap.quickSetter(c,'x','px'),y:gsap.quickSetter(c,'y','px'),scale:gsap.quickSetter(c,'scale'),ry:gsap.quickSetter(c,'rotationY','deg'),r:gsap.quickSetter(c,'rotation','deg'),opacity:gsap.quickSetter(c,'opacity'),z:gsap.quickSetter(c,'zIndex')}))
    const fx=figure.current?gsap.quickSetter(figure.current,'x','px'):null,fy=figure.current?gsap.quickSetter(figure.current,'y','px'):null
    let w=0,h=0,position=.045,target=.045,twist=.95,twistTarget=.95,phase=0,free=false,visible=true,disposed=false,drag=false,active=-1
@@ -122,6 +180,7 @@ export default function SiteOrbit(){
    const step=.155
    const span=slides.length*step
    const draw=()=>{
+    if(light&&w&&h){light.setTransform(lightScale,0,0,lightScale,0,0);light.clearRect(0,0,w,h)}
     let best=-1,bestScore=-Infinity
     cards.forEach((card,i)=>{
      const vertical=wrap(i*step-position+span/2,span)-span/2
@@ -139,30 +198,34 @@ export default function SiteOrbit(){
      const halfCard=compact?Math.min(210,Math.max(108,w*.38))*.625*cardScale*.55:0
      const clearance=h*.5-Math.abs(y)-halfCard-8
      const opacity=compact?clamp(clearance/Math.max(12,h*.075),0,1):clamp((.76-Math.abs(vertical))/.16,0,1)
-     const s=setters[i],echo=echoes[i],es=echoSetters[i]
-     // Project a streak from the visible card boundary into the edge of the room.
-     // Clamp its origin inside the viewport: cards can be partly offscreen.
+     const s=setters[i]
      const edgeY=clamp((Math.abs(y)/Math.max(1,h)-(compact?.17:.22))/(compact?.18:.20),0,1)
-     const edgeX=clamp((Math.abs(x)/Math.max(1,w)-(compact?.12:.22))/(compact?.14:.13),0,1)
-     const edge=Math.max(edgeY,edgeX*.78)
-     const echoOpacity=compact?edge*opacity*.78:edge*clamp((.69-Math.abs(vertical))/.13,0,1)*(.78+front*.22)
-     if(echo&&es){
-      if(echoOpacity>.015&&slides[i].image){
-       echo.style.visibility='visible'
-       const pole=edgeY>=edgeX*.78
-       const signX=x<0?-1:1,signY=y<0?-1:1
-       const originX=clamp(x+signX*w*(pole?.035:.045),-w*.43,w*.43)
-       const originY=clamp(y+signY*h*(pole?.075:.015),-h*.445,h*.445)
-       // The streak runs tangentially along the floor/ceiling, rather than
-       // disappearing vertically offscreen with its source card.
-       const dx=signX*w*(pole?.34:.25)
-       const dy=pole?signY*h*.055:signY*h*.20
-       const angle=Math.atan2(dy,dx)*180/Math.PI
-       const len=Math.min(w*.53,Math.max(180,Math.hypot(dx,dy)*1.6))
-       echo.style.setProperty('--echo-length',Math.round(len)+'px')
-       echo.style.setProperty('--echo-height',Math.round(compact?clamp(h*.11,38,74):clamp(h*.135,64,180))+'px')
-       es.x(originX);es.y(originY);es.r(angle);es.opacity(echoOpacity)
-      }else if(echo.style.visibility!=='hidden'){echo.style.visibility='hidden';es.opacity(0)}
+     // Only illuminate a card when its outer edge meets the virtual room wall.
+     // The light starts at that card, grows tangentially and dissolves before
+     // its sprite boundary. No screen-wide sheets of colour.
+     if(light&&w&&h&&opacity>.08){
+      const cw=(compact?clamp(w*.38,108,210):clamp(w*.20,140,425))*cardScale
+      const ch=cw*.625
+      const signY=y<0?-1:1,signX=x<0?-1:1
+      const pole=clamp((Math.abs(y)+ch*.48-h*.33)/(h*.16),0,1)
+      const sideEdge=clamp((Math.abs(x)+cw*.42-w*.405)/(w*.095),0,1)
+      const intensity=Math.max(pole,sideEdge*.34)*opacity*(.45+front*.55)
+      if(intensity>.035){
+       const pair=spriteFor(i)
+       if(pair){
+        const onPole=pole>=sideEdge*.34
+        const px=w*.5+x+signX*cw*(onPole?.13:.36)
+        const py=h*.5+y+signY*ch*(onPole?.44:.10)
+        const length=compact?clamp(cw*1.1,74,170):clamp(cw*(onPole?1.5:1.05),125,w*.30)
+        const thickness=compact?clamp(ch*.95,30,76):clamp(ch*(onPole?.78:.58),48,135)
+        const angle=Math.atan2(signY*(onPole?.19:.13),signX)
+        light.save()
+        light.translate(px,py);light.rotate(angle)
+        light.globalAlpha=intensity*(compact?.72:.90)
+        light.drawImage(signY<0?pair.top:pair.bottom,-length*.10,-thickness*.5,length,thickness)
+        light.restore()
+       }
+      }
      }
      if(opacity===0){if(card.style.visibility!=='hidden'){card.style.visibility='hidden';card.style.pointerEvents='none';card.tabIndex=-1}return}
      if(card.style.visibility==='hidden')card.style.visibility='visible'
@@ -199,7 +262,9 @@ export default function SiteOrbit(){
     const bottom=header?.getBoundingClientRect().bottom??64
     el.style.setProperty('--orbit-header-space',Math.max(0,Math.ceil(bottom-top))+'px')
    }
-   const resize=()=>{syncSafeArea();w=area.clientWidth;h=area.clientHeight;draw()}
+   const resize=()=>{syncSafeArea();w=area.clientWidth;h=area.clientHeight
+    if(diffusion){lightScale=w<=768?.75:Math.min(1.25,window.devicePixelRatio||1);diffusion.width=Math.max(1,Math.round(w*lightScale));diffusion.height=Math.max(1,Math.round(h*lightScale))}
+    draw()}
    const ro=new ResizeObserver(resize);ro.observe(area);if(header)ro.observe(header);resize()
    window.addEventListener('resize',resize,{passive:true})
    const io=new IntersectionObserver(e=>{visible=!!e[0]?.isIntersecting});io.observe(area)
@@ -357,7 +422,7 @@ export default function SiteOrbit(){
  return <section ref={root} className="ref-orbit" aria-label="Портфоліо сайтів" data-lenis-prevent>
   <h1 className="ref-sr-only">Наші сайти — PTS Cooperation</h1>
   <div className="ref-orbit-stage" ref={stage}>
-   <div className="ref-orbit-trails" aria-hidden="true">{slides.map(slide=><div key={slide.id} className="ref-orbit-echo" style={slide.image?({backgroundImage:`url(${JSON.stringify(slide.image)})`,'--echo-image':`url(${JSON.stringify(slide.image)})`} as CSSProperties):undefined}/>)}</div>
+   <canvas className="ref-orbit-diffusion" aria-hidden="true"/>
    <div className="ref-figure" ref={figure}>
     <div className={'ref-king-fallback'+(modelReady?' is-hidden':'')}><img className="ref-brand-king" src="/art/checkmate-king.svg" alt="" decoding="async"/></div>
     {modelEnabled&&!modelFailed&&<div className={"ref-king-canvas"+(modelReady?" is-ready":"")} aria-hidden="true"><KingModel motion={kingMotion} onReady={onModelReady} onFailure={onModelFailure}/></div>}
