@@ -18,6 +18,12 @@ export default function ProjectGallery({project,scrollRef}:{project:WebsitePortf
  const [loading,setLoading]=useState(true)
  const [expanded,setExpanded]=useState(false)
  const [timedOut,setTimedOut]=useState(false)
+ const [framePolicy,setFramePolicy]=useState<'checking'|'blocked'|'unknown'|'no-block-header'>('checking')
+ useEffect(()=>{
+  const controller=new AbortController()
+  fetch('/api/portfolio-frame/'+encodeURIComponent(project.slug),{signal:controller.signal}).then(r=>r.ok?r.json():Promise.reject()).then((data:{status?:string})=>{if(controller.signal.aborted)return;const status=data.status==='blocked'?'blocked':data.status==='no-block-header'?'no-block-header':'unknown';setFramePolicy(status);if(status==='blocked')setMode('gallery')}).catch(()=>{if(!controller.signal.aborted)setFramePolicy('unknown')})
+  return()=>controller.abort()
+ },[project.slug])
  const url=new URL(project.url)
  const presetWidth=devices.find(d=>d.id===device)!.width
  // Native-sized iframe on phones: avoid a transformed touch/scroll surface in Safari.
@@ -64,7 +70,7 @@ export default function ProjectGallery({project,scrollRef}:{project:WebsitePortf
     </div>
     <div className="pts-browser-controls">
      <div className="pts-browser-switch" role="group" aria-label="Режим перегляду">
-      <button type="button" aria-pressed={mode==='live'} onClick={showLive} disabled={!valid}>LIVE</button>
+      <button type="button" aria-pressed={mode==='live'} onClick={showLive} disabled={!valid||framePolicy==='blocked'}>LIVE</button>
       <button type="button" aria-pressed={mode==='gallery'} onClick={showGallery}>ФОТО</button>
      </div>
      <div className="pts-browser-devices" role="group" aria-label="Розмір екрана">
@@ -73,10 +79,10 @@ export default function ProjectGallery({project,scrollRef}:{project:WebsitePortf
      </div>
     </div>
    </div>
-   {valid&&<div className="pts-browser-live" hidden={mode!=='live'}>
+   {valid&&framePolicy!=='blocked'&&<div className="pts-browser-live" hidden={mode!=='live'}>
     <div ref={viewport} className="pts-browser-viewport">
      <div className="pts-browser-screen" style={{width:size.width?width*scale:'100%',height:'100%'}}>
-      <iframe key={revision} title={'Інтерактивний перегляд '+project.name} src={url.href} loading="eager" sandbox="allow-scripts allow-same-origin" referrerPolicy="strict-origin-when-cross-origin" tabIndex={loading||mode!=='live'?-1:0} style={{width,height:Math.ceil((size.height||640)/scale),transform:scale===1?'none':'scale('+scale+')',opacity:loading?0:1,pointerEvents:loading?'none':'auto'}} onLoad={()=>{setLoading(false);setTimedOut(false)}}/>
+      <iframe key={revision} title={'Інтерактивний перегляд '+project.name} src={url.href} loading="eager" sandbox="allow-scripts allow-same-origin" referrerPolicy="strict-origin-when-cross-origin" tabIndex={loading||mode!=='live'?-1:0} style={{width,height:Math.ceil((size.height||640)/scale),transform:scale===1?'none':'scale('+scale+')',opacity:loading?0:1,pointerEvents:loading?'none':'auto'}} onLoad={()=>{setLoading(false);setTimedOut(false)}} onError={()=>{setLoading(false);setTimedOut(true);setMode('gallery')}}/>
      </div>
      {loading&&<div className="pts-browser-loading">
       {poster?<img className="pts-browser-poster" src={poster} alt={'Збережене прев’ю '+project.name} decoding="async" loading="eager" fetchPriority="high"/>:<div className="pts-browser-empty"><strong>{project.name}</strong><span>PTS / WEBSITE PREVIEW</span></div>}
@@ -85,8 +91,8 @@ export default function ProjectGallery({project,scrollRef}:{project:WebsitePortf
       {timedOut&&<button type="button" className="pts-browser-load-fallback" onClick={showGallery}>Дивитися фото ↗</button>}
      </div>}
     </div>
-    <div className="pts-browser-footer"><span><i className={loading?'is-loading':''}/>{loading?'ПІДКЛЮЧЕННЯ':'LIVE PREVIEW'}</span><span>Демонстрація · не вводьте персональні дані.</span><button type="button" onClick={showGallery}>Не відображається? ↗</button></div>
-   </div>}{(mode==='gallery'||!valid)&&<div ref={staticScroll} className="pts-browser-static"><div className="ref-gallery-content">
+    <div className="pts-browser-footer"><span><i className={loading?'is-loading':''}/>{loading?'ПІДКЛЮЧЕННЯ':'IFRAME PREVIEW'}</span><span>Демонстрація · не вводьте персональні дані.</span><button type="button" onClick={showGallery}>Не відображається? ↗</button><a href={project.url} target="_blank" rel="noopener noreferrer">Відкрити сайт ↗</a></div>
+   </div>}{(mode==='gallery'||!valid)&&<div ref={staticScroll} className="pts-browser-static"><div className="ref-gallery-content">{framePolicy==='blocked'&&<p role="status" className="ref-portfolio-gallery-note">Сайт забороняє вбудований перегляд. Доступні збережені скриншоти та оригінальний сайт.</p>}
     {images.length?images.map((src,i)=><figure key={src} className="ref-gallery-frame"><img src={src} alt={project.name+' — '+(i===0?'головна сторінка':'секція '+(i+1))} width={1600} height={1000} decoding="async" loading={i<2?'eager':'lazy'}/></figure>):<div className="ref-portfolio-gallery-note">Прев’ю проєкту тимчасово недоступне.</div>}
     <a className="ref-gallery-visit" href={project.url} target="_blank" rel="noopener noreferrer">ВІДКРИТИ ВЕБСАЙТ ↗</a>
    </div></div>}

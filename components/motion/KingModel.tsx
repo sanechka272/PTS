@@ -1,8 +1,9 @@
 'use client'
 import {Canvas,useFrame,useLoader,useThree} from '@react-three/fiber'
-import {Component,Suspense,useEffect,useRef,useState,type ReactNode,type RefObject} from 'react'
+import {Component,Suspense,useEffect,useMemo,useRef,useState,type ReactNode,type RefObject} from 'react'
 import * as THREE from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {useKingEffects} from './KingEffects'
 
 export type KingMotion={yaw:number;roll:number;pitch:number;requestRender?:()=>void;cards?:{src:string|null;x:number;y:number;z:number;visible:boolean}[]}
 type Props={motion:RefObject<KingMotion>;onReady:()=>void;onFailure:()=>void}
@@ -46,11 +47,13 @@ function Studio(){
   source.dispose();pmrem.dispose();invalidate()
   return()=>{scene.environment=old;target.dispose()}
  },[gl,scene,invalidate])
- return <><ambientLight intensity={.32}/><directionalLight position={[-4,5,4]} intensity={2.1} color="#fff3e8"/><directionalLight position={[4,2,-3]} intensity={1.6} color="#e8efff"/></>
+ return <><ambientLight intensity={.32}/><directionalLight position={[-4,5,4]} intensity={2.1} color="#fff3e8"/><directionalLight position={[4,2,-3]} intensity={1.6} color="#e8efff"/><pointLight position={[1,2.6,2]} color="#ef281c" intensity={13} distance={7} decay={2}/></>
 }
 function King({motion,onReady,onFailure}:Props){
  const {scene}=useLoader(GLTFLoader,'/models/pts-king.glb')
  const group=useRef<THREE.Group>(null)
+ const model=useMemo(()=>scene.clone(true),[scene])
+ useKingEffects(group,model,motion)
  const ready=useRef(false)
  const slow=useRef(0),last=useRef(0),reduced=useRef(false)
  const {invalidate,gl,setDpr}=useThree()
@@ -68,7 +71,7 @@ function King({motion,onReady,onFailure}:Props){
   if(dt>28&&dt<140)slow.current++;else slow.current=Math.max(0,slow.current-1)
   if(slow.current>22&&!reduced.current){reduced.current=true;setDpr(Math.min(1,gl.getPixelRatio()))}
  })
- return <group ref={group} dispose={null}><primitive object={scene}/></group>
+ return <group ref={group} dispose={null}><primitive object={model}/></group>
 }
 export default function KingModel(props:Props){
  const [dpr]=useState(()=>{
