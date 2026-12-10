@@ -51,3 +51,29 @@ html.pts-zero-gravity .ref-project-dialog[open]{filter:invert(1)}
 .ref-king-control:hover>span,.ref-king-control:focus-visible>span,.ref-king-control[data-dragging=true]>span{border-color:#c80003;color:#c80003}
 .ref-king-control:focus-visible{outline:1px dashed #c80003;outline-offset:4px;border-radius:18px}
 @media(max-width:768px){.ref-orbit-live .ref-king-control:not(:disabled){inset:8% 13% 1%}.ref-king-control>span{font-size:8px;padding:5px 8px}}
+
+/* Screen-space light echoes: real preview colors stretch toward the room edges. */
+.ref-orbit-live .ref-orbit-stage{perspective:1250px;background:#fdfdfd}
+.ref-orbit-live .ref-orbit-stage:after{background:linear-gradient(180deg,#fdfdfd65,transparent 7%,transparent 93%,#fdfdfd55);z-index:250}
+.ref-orbit-trails{display:none}
+.ref-orbit-live .ref-orbit-trails{display:block;position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
+.ref-orbit-echo{position:absolute;left:50%;top:50%;width:var(--echo-length,240px);height:var(--echo-height,90px);margin-top:calc(var(--echo-height,90px) * -.5);transform-origin:0 50%;background-size:100% 100%;background-position:center;filter:blur(19px) saturate(1.55);mask-image:linear-gradient(90deg,#000 0%,#000b 25%,#0005 57%,transparent 100%);-webkit-mask-image:linear-gradient(90deg,#000 0%,#000b 25%,#0005 57%,transparent 100%);opacity:0;visibility:hidden;pointer-events:none}
+.ref-orbit-live .ref-orbit-card img{border-radius:5px;box-shadow:0 3px 12px #00000015;transform:perspective(850px) rotateX(var(--orbit-bend,0deg));transform-origin:center;transition:scale .25s,box-shadow .25s,filter .25s}
+.ref-orbit-live .ref-orbit-card:hover img{transform:none}
+.ref-project-dialog[open]{width:min(94vw,1800px);height:88dvh;max-height:calc(100dvh - 24px);border-radius:9px;overflow:hidden;box-shadow:0 24px 90px #0005;background:#fff}
+.ref-project-dialog::backdrop{background:#1117;backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px);animation:pts-project-backdrop .42s ease both}
+.ref-project-dialog[data-closing=true]::backdrop{animation:pts-project-backdrop-out .28s ease both}
+@keyframes pts-project-backdrop{from{opacity:0}to{opacity:1}}
+@keyframes pts-project-backdrop-out{to{opacity:0}}
+.ref-project-panel{grid-template-columns:36% minmax(0,1fr)}
+.ref-project-dialog[open] .ref-project-info{animation:pts-project-info .62s cubic-bezier(.16,1,.3,1) both}
+.ref-project-dialog[open] .pts-browser:not(.pts-browser-expanded){animation:pts-project-browser .66s cubic-bezier(.16,1,.3,1) both}
+@keyframes pts-project-info{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes pts-project-browser{from{opacity:0;transform:translate3d(0,22px,0) scale(.975);filter:blur(12px)}to{opacity:1;transform:none;filter:none}}
+.pts-browser-static .ref-gallery-frame{perspective:900px;overflow:visible;contain:layout;transform-origin:50% 50%}
+.pts-browser-static .ref-gallery-frame img{border-radius:5px;transform-origin:50% 50%;animation:none;will-change:auto}
+@media(prefers-reduced-motion:no-preference) and (min-width:769px){
+ .pts-browser-static .ref-gallery-frame img{transform:perspective(900px) translateY(var(--pts-gallery-y,0px)) rotateX(var(--pts-gallery-tilt,0deg)) scale(var(--pts-gallery-scale,1));opacity:var(--pts-gallery-opacity,1)}
+}
+@media(max-width:768px){.ref-project-dialog[open]{width:100vw;height:100dvh;max-height:100dvh;border-radius:0}.ref-orbit-echo{filter:blur(12px)}.ref-project-dialog::backdrop{backdrop-filter:blur(7px)}}
+@media(prefers-reduced-motion:reduce){.ref-orbit-trails{display:none!important}.ref-project-dialog[open] .ref-project-info,.ref-project-dialog[open] .pts-browser,.ref-project-dialog::backdrop{animation:none!important}.pts-browser-static .ref-gallery-frame img{transform:none!important;opacity:1!important}}
