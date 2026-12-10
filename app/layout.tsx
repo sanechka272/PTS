@@ -1,6 +1,7 @@
 import type {Metadata} from 'next'
 import './globals.css'
 import './next-move.css'
+import './editorial-nav.css'
 import SiteFooter from '@/components/SiteFooter'
 import Header from '@/components/Header'
 import SmoothScroll from '@/components/motion/SmoothScroll'
