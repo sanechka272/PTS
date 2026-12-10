@@ -1,5 +1,5 @@
 'use client'
-type AudioEngine={ctx:AudioContext;master:GainNode;site:GainNode;game:GainNode;filter:BiquadFilterNode;timer:number;beat:number}
+type AudioEngine={ctx:AudioContext;master:GainNode;site:GainNode;game:GainNode;filter:BiquadFilterNode;timer:number;beat:number;track:HTMLAudioElement;source:MediaElementAudioSourceNode}
 let engine:AudioEngine|null=null,enabled=false,gravity=false,peek=false,world=0,playingGame=false
 const key='pts-sound-v1'
 export function soundPreference(){try{return localStorage.getItem(key)==='on'}catch{return false}}
@@ -13,16 +13,13 @@ function updateMix(){
  if(!engine)return
  const {ctx,master,site,game,filter}=engine,t=ctx.currentTime
  master.gain.setTargetAtTime(enabled&&!document.hidden ? .65 : 0,t,.12)
- site.gain.setTargetAtTime(playingGame ? 0 : peek ? .06 : .25,t,.25)
+ site.gain.setTargetAtTime(playingGame ? 0 : peek ? .09 : .56,t,.40)
  game.gain.setTargetAtTime(playingGame ? .22 : peek ? .20 : 0,t,.3)
  filter.frequency.setTargetAtTime(playingGame?3500:peek?1900:420,t,2.2)
 }
-const bass=[55,55,65.406,49],arp=[0,7,12,7,3,10,15,10]
 function tick(){
  if(!engine||!enabled||document.hidden||engine.ctx.state!=='running')return
- const e=engine,t=e.ctx.currentTime+.025,n=e.beat++,rate=gravity ? .6 : 1,root=bass[Math.floor(n/8)%bass.length]
- if(n%4===0)note(e.site,root,t,.7/rate,.08,'sine')
- note(e.site,root*4*Math.pow(2,arp[n%8]/12),t,.22/rate,.018,'triangle')
+ const e=engine,t=e.ctx.currentTime+.025,n=e.beat++,rate=gravity ? .6 : 1
  if(playingGame||peek){
   const f=110*Math.pow(2,[0,3,7,10,7,3,12,10][n%8]/12)
   note(e.game,f*2,t,.17/rate,.075,'square')
@@ -35,25 +32,31 @@ function tick(){
 function restart(){if(!engine)return;window.clearInterval(engine.timer);engine.timer=window.setInterval(tick,gravity?330:198)}
 export async function activateSound(on:boolean){
  enabled=on;try{localStorage.setItem(key,on?'on':'off')}catch{}
- if(!on){if(engine){updateMix();window.clearInterval(engine.timer);engine.timer=0}return}
+ if(!on){if(engine){updateMix();engine.track.pause();window.clearInterval(engine.timer);engine.timer=0}return}
  if(!engine){
   const Audio=window.AudioContext??(window as Window&{webkitAudioContext?:typeof AudioContext}).webkitAudioContext
   if(!Audio)return
   const ctx=new Audio(),master=ctx.createGain(),site=ctx.createGain(),game=ctx.createGain(),filter=ctx.createBiquadFilter()
   filter.type='lowpass';filter.frequency.value=420;master.gain.value=0;site.gain.value=0;game.gain.value=0
   site.connect(master);game.connect(filter);filter.connect(master);master.connect(ctx.destination)
-  engine={ctx,master,site,game,filter,timer:0,beat:0}
+  const track=new Audio('/audio/pts-after-dark.wav');track.loop=true;track.preload='none';track.preservesPitch=true;track.playbackRate=gravity ? .6 : 1
+  const source=ctx.createMediaElementSource(track);source.connect(site)
+  engine={ctx,master,site,game,filter,timer:0,beat:0,track,source}
  }
- try{await engine.ctx.resume()}catch{}
+ const current=engine
+ // Both operations start in the user gesture, before awaiting either promise.
+ const resume=current.ctx.resume().catch(()=>{})
+ const play=document.hidden?Promise.resolve():current.track.play().catch(()=>{})
+ await Promise.all([resume,play]);if(engine!==current||!enabled)return
  updateMix();restart()
 }
-export function setSoundGravity(on:boolean){gravity=on;if(engine&&enabled)restart()}
+export function setSoundGravity(on:boolean){gravity=on;if(engine){engine.track.playbackRate=on ? .6 : 1;if(enabled)restart()}}
 export function setGamePeek(on:boolean){peek=on;updateMix()}
 export function setGameWorld(level:number,active=true){world=Math.max(0,Math.min(4,level));playingGame=active;updateMix()}
 export function coinSound(){if(!engine||!enabled)return;const t=engine.ctx.currentTime;note(engine.master,740,t,.095,.11,'square');note(engine.master,1110,t+.085,.13,.075,'square')}
 export function hitSound(){if(!engine||!enabled)return;note(engine.master,95,engine.ctx.currentTime,.2,.10,'triangle')}
-export function soundVisibility(){updateMix()}
-export function disposeSound(){if(!engine)return;window.clearInterval(engine.timer);void engine.ctx.close().catch(()=>{});engine=null}
+export function soundVisibility(){if(engine){if(document.hidden)engine.track.pause();else if(enabled)void engine.track.play().catch(()=>{})}updateMix()}
+export function disposeSound(){if(!engine)return;window.clearInterval(engine.timer);engine.track.pause();engine.track.removeAttribute('src');engine.track.load();engine.source.disconnect();void engine.ctx.close().catch(()=>{});engine=null}
 
 export type UIEffect='hover'|'click'|'open'|'close'|'gravity'|'navigate'|'ready'|'checkmate'
 let lastEffect=0
@@ -64,8 +67,8 @@ export function playEffect(kind:UIEffect){
  lastEffect=t
  const bus=engine.master
  if(kind==='checkmate'){note(bus,58,t,.32,.12,'sine');note(bus,115,t+.02,.17,.075,'triangle');note(bus,660,t+.065,.16,.022,'sine');return}
- if(kind==='hover'){note(bus,610,t,.045,.035,'sine');return}
- if(kind==='click'){note(bus,210,t,.075,.065,'triangle');note(bus,880,t+.013,.045,.024,'sine');return}
+ if(kind==='hover'){note(bus,610,t,.045,.018,'sine');return}
+ if(kind==='click'){note(bus,210,t,.075,.040,'triangle');note(bus,880,t+.013,.045,.024,'sine');return}
  if(kind==='open'||kind==='navigate'){
   note(bus,130,t,.18,.065,'sine');note(bus,261.63,t+.045,.14,.045,'triangle');note(bus,523.25,t+.10,.12,.023,'sine');return
  }
