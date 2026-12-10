@@ -47,7 +47,7 @@ function Studio(){
   source.dispose();pmrem.dispose();invalidate()
   return()=>{scene.environment=old;target.dispose()}
  },[gl,scene,invalidate])
- return <><ambientLight intensity={.32}/><directionalLight position={[-4,5,4]} intensity={2.1} color="#fff3e8"/><directionalLight position={[4,2,-3]} intensity={1.6} color="#e8efff"/><pointLight position={[1,2.6,2]} color="#ef281c" intensity={13} distance={7} decay={2}/></>
+ return <><ambientLight intensity={.32}/><directionalLight position={[-4,5,4]} intensity={2.1} color="#fff3e8"/><directionalLight position={[4,2,-3]} intensity={1.6} color="#e8efff"/><pointLight position={[1,2.6,2]} color="#ef281c" intensity={6} distance={7} decay={2}/></>
 }
 function King({motion,onReady,onFailure}:Props){
  const {scene}=useLoader(GLTFLoader,'/models/pts-king.glb')
@@ -65,14 +65,14 @@ function King({motion,onReady,onFailure}:Props){
   return()=>{if(motion.current.requestRender===invalidate)delete motion.current.requestRender;gl.domElement.removeEventListener('webglcontextlost',lost)}
  },[gl,invalidate,motion,onFailure])
  useFrame(()=>{
-  if(group.current){const m=motion.current;group.current.rotation.set(m.pitch,m.yaw,m.roll,'YXZ')}
+  if(group.current){const m=motion.current;const r=group.current.rotation;r.order='YXZ';r.x=THREE.MathUtils.lerp(r.x,m.pitch,.12);r.y=THREE.MathUtils.lerp(r.y,m.yaw,.12);r.z=THREE.MathUtils.lerp(r.z,m.roll,.12)}
   if(!ready.current){ready.current=true;onReady()}
   const now=performance.now(),dt=now-last.current;last.current=now
   if(dt>0&&dt<250){samples.current.push(dt);if(samples.current.length===120){const sorted=samples.current.slice().sort((a,b)=>a-b),host=gl.domElement.closest<HTMLElement>('.ref-orbit');if(host){host.dataset.kingFrameMs=(sorted.reduce((a,b)=>a+b,0)/sorted.length).toFixed(2);host.dataset.kingP95Ms=sorted[113].toFixed(2)}samples.current=[]}}
   if(dt>28&&dt<140)slow.current++;else slow.current=Math.max(0,slow.current-1)
   if(slow.current>22&&!reduced.current){reduced.current=true;setDpr(Math.min(1,gl.getPixelRatio()))}
  })
- return <group ref={group} dispose={null}><primitive object={model}/></group>
+ return <group ref={group} rotation={[.075,.28,-.23]} dispose={null}><primitive object={model}/></group>
 }
 export default function KingModel(props:Props){
  const [dpr]=useState(()=>{
@@ -83,7 +83,7 @@ export default function KingModel(props:Props){
   return Math.min(window.devicePixelRatio||1,low?1:mobile?1.15:1.4)
  })
  return <ModelBoundary onFailure={props.onFailure}>
-  <Canvas frameloop="demand" dpr={dpr} gl={{alpha:true,antialias:true,powerPreference:'high-performance'}} camera={{position:[0,.15,10],fov:28,near:.1,far:50}} onCreated={({gl})=>{gl.setClearColor(0x000000,0);gl.toneMappingExposure=1.16}} fallback={null}>
+  <Canvas frameloop="demand" dpr={dpr} gl={{alpha:true,antialias:true,powerPreference:'high-performance'}} camera={{position:[0,.05,10.5],fov:28,near:.1,far:50}} onCreated={({gl})=>{gl.setClearColor(0x000000,0);gl.toneMappingExposure=1.16}} fallback={null}>
    <Suspense fallback={null}><Studio/><King {...props}/></Suspense>
   </Canvas>
  </ModelBoundary>

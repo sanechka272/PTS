@@ -48,7 +48,7 @@ function ChessFigure(){return <svg className="ref-figure-svg" viewBox="0 0 400 7
 
 export default function SiteOrbit(){
  const root=useRef<HTMLElement>(null),stage=useRef<HTMLDivElement>(null),figure=useRef<HTMLDivElement>(null),dialog=useRef<HTMLDialogElement>(null),gallery=useRef<HTMLDivElement>(null)
- const kingMotion=useRef<KingMotion>({yaw:.34,roll:-.42,pitch:.17})
+ const kingMotion=useRef<KingMotion>({yaw:.28,roll:-.23,pitch:.075})
  const [modelEnabled,setModelEnabled]=useState(false),[modelReady,setModelReady]=useState(false),[modelFailed,setModelFailed]=useState(false)
  const onModelReady=useCallback(()=>setModelReady(true),[])
  const onModelFailure=useCallback(()=>{setModelFailed(true);setModelReady(false)},[])
@@ -68,8 +68,8 @@ export default function SiteOrbit(){
   if(selected!==null){
    modal.current=true
    previousFocus.current=document.activeElement instanceof HTMLElement?document.activeElement:null
-   if(!d.open){d.showModal();const rect=clickRect.current;clickRect.current=null
-    if(rect&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){const end=d.getBoundingClientRect();animation=d.animate([{transformOrigin:'center',transform:'translate('+(rect.left+rect.width/2-end.left-end.width/2)+'px,'+(rect.top+rect.height/2-end.top-end.height/2)+'px) scale('+Math.max(.06,rect.width/end.width)+','+Math.max(.06,rect.height/end.height)+')',opacity:.65},{transform:'none',opacity:1}],{duration:530,easing:'cubic-bezier(.2,.8,.2,1)'})}
+   if(!d.open){d.showModal();d.querySelector<HTMLElement>('.ref-project-heading')?.focus({preventScroll:true});clickRect.current=null
+    if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){animation=d.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:340,easing:'cubic-bezier(.2,.8,.2,1)'})}
    }
    if(gallery.current)gallery.current.scrollTop=0
   }else{
@@ -92,7 +92,7 @@ export default function SiteOrbit(){
    const setters=cards.map(c=>({x:gsap.quickSetter(c,'x','px'),y:gsap.quickSetter(c,'y','px'),scale:gsap.quickSetter(c,'scale'),ry:gsap.quickSetter(c,'rotationY','deg'),r:gsap.quickSetter(c,'rotation','deg'),opacity:gsap.quickSetter(c,'opacity'),z:gsap.quickSetter(c,'zIndex')}))
    const fx=figure.current?gsap.quickSetter(figure.current,'x','px'):null,fy=figure.current?gsap.quickSetter(figure.current,'y','px'):null
    let w=0,h=0,position=.045,target=.045,twist=.95,twistTarget=.95,phase=0,free=false,visible=true,disposed=false,drag=false,active=-1
-   let velocity=0,angularVelocity=0,lastWheel=0,lastInteraction=0,drift=0,pointerX=0,pointerY=0,spinX=0,spinY=0,spinZ=0,frameCount=0,frameSum=0,frameWorst=0
+   let velocity=0,angularVelocity=0,lastWheel=0,lastInteraction=0,drift=0,pointerX=0,pointerY=0,spinX=0,spinY=0,spinZ=0,frameCount=0,frameSum=0,frameWorst=0,kingX=0,kingY=0
    let pointer:{id:number;x:number;y:number;lastX:number;lastY:number;time:number;touch:boolean}|null=null
    const step=.155
    const span=slides.length*step
@@ -119,12 +119,15 @@ export default function SiteOrbit(){
      if(hit&&score>bestScore){bestScore=score;best=slides[i].project}
     })
     if(best>=0&&best!==active){active=best;setFocused(best)}
-    const momentum=clamp((target-position)*3,-.32,.32)
-    fx?.(pointerX*13+Math.sin(twist*.45)*8)
-    fy?.(pointerY*10+Math.sin(phase*1.1)*12-momentum*45)
-    const roll=(-.44+momentum+Math.sin(phase*.65)*.065)*(1-drift)+spinZ*drift
-    const yaw=(.42+phase*.28+twist*.22+pointerX*.16)*(1-drift)+spinY*drift
-    const pitch=(.17+pointerY*.10+momentum*.24)*(1-drift)+spinX*drift
+    // The king is an anchor, not a second carousel. Keep all movement bounded.
+    const momentum=clamp((target-position)*.55,-.045,.045)
+    const motionEase=.065
+    kingX+=(pointerX*3.5-kingX)*motionEase
+    kingY+=(pointerY*3+Math.sin(phase*.55)*3-momentum*14-kingY)*motionEase
+    fx?.(kingX);fy?.(kingY)
+    const roll=-.23+Math.sin(phase*.38)*.018+momentum+drift*Math.sin(phase*.24)*.09
+    const yaw=.28+Math.sin(phase*.25)*.12+pointerX*.035+drift*Math.sin(phase*.19)*.23
+    const pitch=.075+pointerY*.025+drift*Math.cos(phase*.22)*.09
     const motion=kingMotion.current
     const changed=Math.abs(motion.yaw-yaw)+Math.abs(motion.roll-roll)+Math.abs(motion.pitch-pitch)>.0001
     motion.yaw=yaw;motion.roll=roll;motion.pitch=pitch
@@ -254,8 +257,8 @@ export default function SiteOrbit(){
   <dialog ref={dialog} className="ref-project-dialog" onClose={()=>setSelected(null)} onClick={e=>{if(e.target===e.currentTarget)setSelected(null)}} data-lenis-prevent aria-label={project?.name||'Проєкт'}>
    {project&&<article className="ref-project-panel">
     <div className="ref-project-info">
-     <button type="button" className="ref-close" aria-label="Закрити проєкт" onClick={()=>setSelected(null)} autoFocus><svg viewBox="0 0 32 32" width="30" height="30" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="14" stroke="currentColor" strokeDasharray="2 3"/><path d="m11 11 10 10m0-10-10 10" stroke="currentColor" strokeWidth="1.5"/></svg></button>
-     <h2>{project.name}</h2><p>{project.description}</p>
+     <button type="button" className="ref-close" aria-label="Закрити проєкт" onClick={()=>setSelected(null)}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/></svg></button>
+     <h2 className="ref-project-heading" tabIndex={-1}>{project.name}</h2><p>{project.description}</p>
      <div className="ref-project-meta"><span>ПРОЄКТ</span><b>{project.name}</b><span>НАПРЯМ</span><b>ВЕБРОЗРОБКА</b><span>САЙТ</span><a href={project.url} target="_blank" rel="noopener noreferrer">{new URL(project.url).hostname} ↗</a></div>
      <a className="ref-project-logo" href={project.url} target="_blank" rel="noopener noreferrer" aria-label="Відкрити сайт"><img src="/intro/logo-mark.svg" alt="PTS"/></a>
     </div>

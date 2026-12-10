@@ -100,7 +100,7 @@ export function useKingEffects(group:RefObject<T.Group|null>,model:T.Object3D,mo
  useFrame(()=>{
   const rt=runtime.current;if(!rt)return
   gl.getDrawingBufferSize(rt.resolution)
-  rt.frame++;renderWork.current?.()
+  rt.frame++;if(rt.frame%2===0)renderWork.current?.()
   const {ctx,canvas,trail}=rt
   ctx.globalCompositeOperation='destination-in';ctx.fillStyle='rgba(0,0,0,'+TRAIL.decay+')';ctx.fillRect(0,0,canvas.width,canvas.height)
   ctx.globalCompositeOperation='source-over'
