@@ -73,7 +73,7 @@ html.pts-zero-gravity .ref-project-dialog[open]{filter:invert(1)}
 .pts-browser-static .ref-gallery-frame{perspective:900px;overflow:visible;contain:layout;transform-origin:50% 50%}
 .pts-browser-static .ref-gallery-frame img{border-radius:5px;transform-origin:50% 50%;animation:none;will-change:auto}
 @media(prefers-reduced-motion:no-preference) and (min-width:769px){
- .pts-browser-static .ref-gallery-frame img{transform:perspective(900px) translateY(var(--pts-gallery-y,0px)) rotateX(var(--pts-gallery-tilt,0deg)) scale(var(--pts-gallery-scale,1));opacity:var(--pts-gallery-opacity,1)}
+ .pts-browser-static .ref-gallery-frame img{transform:none;opacity:1}
 }
 @media(max-width:768px){.ref-project-dialog[open]{width:100vw;height:100dvh;max-height:100dvh;border-radius:0}.ref-orbit-echo{filter:blur(12px)}.ref-project-dialog::backdrop{backdrop-filter:blur(7px)}}
 @media(prefers-reduced-motion:reduce){.ref-orbit-trails{display:none!important}.ref-project-dialog[open] .ref-project-info,.ref-project-dialog[open] .pts-browser,.ref-project-dialog::backdrop{animation:none!important}.pts-browser-static .ref-gallery-frame img{transform:none!important;opacity:1!important}}
@@ -85,3 +85,19 @@ html.pts-zero-gravity .ref-project-dialog[open]{filter:invert(1)}
 @media(prefers-reduced-motion:no-preference) and (min-width:769px){
  .pts-browser-static .ref-gallery-frame:not(:first-child) img{animation:none}
 }
+
+/* Reference V3: a continuous cylindrical photo surface, not a trapezoid. */
+.ref-project-dialog .pts-browser-static{background:#fff;padding:0 12px 12px}
+.ref-project-dialog .pts-browser-static .ref-gallery-content{gap:clamp(16px,2.4vw,36px)}
+.ref-project-dialog .pts-browser-static .ref-gallery-frame{position:relative;overflow:hidden;contain:layout;background:transparent;perspective:none;border-radius:5px}
+.ref-project-dialog .pts-browser-static .ref-gallery-frame img{transform:none!important;animation:none!important;opacity:1;display:block}
+.pts-gallery-warp{display:none;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+@media(prefers-reduced-motion:no-preference) and (min-width:769px){
+ .ref-project-dialog .pts-browser-static .ref-gallery-frame[data-warp-ready=true] img{opacity:0}
+ .ref-project-dialog .pts-browser-static .ref-gallery-frame[data-warp-ready=true] .pts-gallery-warp{display:block}
+}
+/* The source texture is deliberately visible beyond the card silhouette. */
+.ref-orbit-live .ref-orbit-trails{z-index:23;overflow:visible}
+.ref-orbit-live .ref-orbit-echo{filter:blur(15px) saturate(1.9) contrast(1.22);background-size:100% 100%;mask-image:linear-gradient(90deg,transparent 0%,#000 8%,#000 27%,#000c 48%,#0005 76%,transparent 100%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 8%,#000 27%,#000c 48%,#0005 76%,transparent 100%);mix-blend-mode:multiply}
+.ref-orbit-live .ref-orbit-stage:after{background:linear-gradient(180deg,#fdfdfd15,transparent 4%,transparent 96%,#fdfdfd15)}
+@media(max-width:768px){.ref-orbit-live .ref-orbit-echo{filter:blur(10px) saturate(1.7) contrast(1.2)}.ref-project-dialog .pts-browser-static{padding:8px}.ref-project-dialog .pts-browser-static .ref-gallery-content{gap:12px}}
