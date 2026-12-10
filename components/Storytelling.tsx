@@ -1,7 +1,8 @@
 'use client'
 import {useRef} from 'react'
-import {gsap,ScrollTrigger,useGSAP} from '@/lib/gsap'
+import {gsap,useGSAP} from '@/lib/gsap'
 import {TransitionLink} from '@/components/motion/PageTransition'
+import './storytelling-light.css'
 const steps=[
  {number:'01',title:<>PERFORMANCE<br/>MARKETING</>,description:'Стратегія, запуск і масштабування рекламних кампаній, що приносять реальні результати.',image:'performance',href:'/cases',label:'Переглянути рекламні кейси'},
  {number:'02',title:<>ВЕБРОЗРОБКА</>,description:'Сайти, лендинги й e-commerce, які конвертують трафік у клієнтів.',image:'web',href:'/sites',label:'Переглянути розроблені сайти'},
@@ -12,92 +13,59 @@ const steps=[
 export default function Storytelling(){
  const root=useRef<HTMLElement>(null)
  useGSAP(()=>{
-  const el=root.current
-  if(!el)return
-  const q=gsap.utils.selector(el)
+  const el=root.current;if(!el)return
   const mm=gsap.matchMedia()
-  mm.add('(min-width:1101px) and (prefers-reduced-motion: no-preference)',()=>{
-   const cards=Array.from(el.querySelectorAll<HTMLElement>('.approach-panel'))
-   const icons=Array.from(el.querySelectorAll<HTMLElement>('.approach-icon'))
-   const path=el.querySelector<SVGPathElement>('.approach-route-live')
-   const marker=el.querySelector<SVGCircleElement>('.approach-tracer')
-   const length=path?.getTotalLength()??0
-   const points=path?Array.from({length:121},(_,i)=>path.getPointAtLength(length*i/120)):[]
-   const moveX=marker?gsap.quickSetter(marker,'x'):null
-   const moveY=marker?gsap.quickSetter(marker,'y'):null
-   const place=(p:number)=>{
-    if(!points.length)return
-    const j=Math.min(119,Math.max(0,Math.floor(p*120))),t=p*120-j
-    const a=points[j],b=points[j+1]
-    moveX?.(a.x+(b.x-a.x)*t);moveY?.(a.y+(b.y-a.y)*t)
+  mm.add({motion:'(prefers-reduced-motion: no-preference)',desktop:'(min-width: 1001px)'},context=>{
+   if(!context.conditions?.motion)return
+   const desktop=Boolean(context.conditions.desktop)
+   const intro=gsap.timeline({defaults:{ease:'power3.out'},scrollTrigger:{trigger:el,start:'top 85%',once:true}})
+   intro.from('.al-masthead > *',{y:10,opacity:.25,stagger:.09,duration:.5},0)
+    .from('.al-kicker',{x:-18,opacity:.2,duration:.55},.08)
+    .from('.al-line-inner',{yPercent:110,stagger:.12,duration:.85},.12)
+    .from('.al-description,.al-cta',{y:20,opacity:0,stagger:.14,duration:.65},.38)
+   const stage=el.querySelector('.al-stage')
+   if(stage){
+    const scene=gsap.timeline({defaults:{ease:'power3.out'},scrollTrigger:{trigger:desktop?el:stage,start:'top 88%',once:true}})
+    scene.from('.al-disc',{scale:.78,opacity:.12,duration:1.25},0)
+     .from('.al-stone',{y:34,opacity:.2,duration:1.1},.12)
+     .from('.al-bust',{y:38,scale:.97,opacity:.1,duration:1.35},.16)
+     .from('.al-orbit path',{strokeDashoffset:1,opacity:.15,duration:1.45,ease:'power2.inOut'},.32)
    }
-   const entrance=gsap.timeline({paused:true})
-   entrance.fromTo(cards,{y:64,scale:.92,rotationY:-12,opacity:.18},{y:0,scale:1,rotationY:0,opacity:1,duration:.85,stagger:.28,ease:'power3.out'},0)
-   entrance.fromTo(icons,{y:18,scale:.84,opacity:.3},{y:0,scale:1,opacity:1,duration:.72,stagger:.28,ease:'back.out(1.2)'},.24)
-   const travel={p:0}
-   if(marker){
-    place(0)
-    entrance.fromTo(marker,{opacity:0},{opacity:1,duration:.2},.22)
-    entrance.to(travel,{p:1,duration:1.85,ease:'power1.inOut',onUpdate:()=>place(travel.p)},.25)
-    entrance.to(marker,{opacity:0,duration:.2},2.1)
+   if(desktop){
+    gsap.from('.al-service',{y:45,opacity:.2,scale:.975,stagger:.12,duration:.8,ease:'power3.out',scrollTrigger:{trigger:'.al-services',start:'top 90%',once:true}})
+    gsap.from('.al-object',{y:20,scale:.94,opacity:.25,stagger:.12,duration:.85,ease:'power3.out',scrollTrigger:{trigger:'.al-services',start:'top 88%',once:true}})
+    gsap.to('.al-stage',{y:-15,ease:'none',scrollTrigger:{trigger:el,start:'top bottom',end:'bottom top',scrub:1}})
+   }else{
+    el.querySelectorAll('.al-service').forEach(card=>gsap.from(card,{y:24,opacity:.25,duration:.65,ease:'power3.out',scrollTrigger:{trigger:card,start:'top 92%',once:true}}))
    }
-   const ambient=gsap.timeline({paused:true,repeat:-1,repeatDelay:1.1})
-   cards.forEach((card,i)=>{
-    const shine=card.querySelector('.approach-shine')
-    const icon=icons[i]
-    if(shine){
-     ambient.fromTo(shine,{xPercent:-150,opacity:0},{xPercent:150,opacity:.8,duration:.7,ease:'power1.inOut'},i*.65)
-     ambient.to(shine,{opacity:0,duration:.18},i*.65+.7)
-    }
-    if(icon)ambient.to(icon,{y:-8,scale:1.045,duration:.34,ease:'sine.inOut',yoyo:true,repeat:1},i*.65)
-   })
-   if(marker){
-    const loop={p:0}
-    ambient.set(marker,{opacity:0},0).set(loop,{p:0},0).to(marker,{opacity:1,duration:.18},.05)
-    ambient.to(loop,{p:1,duration:2.55,ease:'none',onUpdate:()=>place(loop.p)},.05)
-    ambient.to(marker,{opacity:0,duration:.2},2.6)
-   }
-   let visible=false
-   const sync=()=>{
-    if(!visible||document.hidden){entrance.pause();ambient.pause();return}
-    if(entrance.progress()<1)entrance.play()
-    else ambient.play()
-   }
-   entrance.eventCallback('onComplete',sync)
-   const trigger=ScrollTrigger.create({trigger:cards[0]??el,start:'top 92%',endTrigger:el,end:'bottom 10%',onToggle:self=>{visible=self.isActive;sync()},onRefresh:self=>{visible=self.isActive;sync()},onLeaveBack:()=>{ambient.pause(0);entrance.pause(0)}})
-   if(trigger.progress===1)entrance.progress(1).pause()
-   visible=trigger.isActive;sync()
-   document.addEventListener('visibilitychange',sync)
-   return()=>{document.removeEventListener('visibilitychange',sync);trigger.kill();entrance.kill();ambient.kill()}
-  })
-  mm.add('(max-width:1100px) and (prefers-reduced-motion: no-preference)',()=>{
-   q('.approach-panel').forEach(card=>{
-    gsap.fromTo(card,{y:42,opacity:.35,scale:.95},{y:0,opacity:1,scale:1,duration:.75,ease:'power3.out',scrollTrigger:{trigger:card,start:'top 90%',once:true}})
-   })
   })
   return()=>mm.revert()
  },{scope:root})
- return <section id="home-approach" ref={root} className="approach-cinema" aria-labelledby="story-heading">
-  <div className="approach-art" aria-hidden="true"><img src="/story/approach-backdrop.webp" alt="" width={1210} height={852} loading="lazy" decoding="async"/></div>
-  <div className="approach-intro">
-   <p className="approach-kicker"><span aria-hidden="true"/>НАШ ПІДХІД</p>
-   <h2 id="story-heading">НЕ ПРОСТО<br/>РЕКЛАМА<span className="dot">.</span></h2>
-   <p className="approach-description">Будуємо повну digital-систему та ведемо бізнес до масштабування: від стратегії до стабільного потоку клієнтів.</p>
-   <TransitionLink href="/about#contact" className="approach-cta">ОБГОВОРИТИ ПРОЄКТ <span aria-hidden="true">↗</span></TransitionLink>
+ return <section id="home-approach" ref={root} className="approach-light" aria-labelledby="story-heading">
+  <div className="al-stage" aria-hidden="true">
+   <div className="al-disc"/>
+   <div className="al-stone al-stone-back"><img src="/story/light-stone-back.svg" alt="" width={1694} height={864} loading="lazy" decoding="async"/></div>
+   <div className="al-bust"><img src="/story/approach-backdrop.webp" alt="" width={1210} height={852} loading="lazy" decoding="async"/></div>
+   <svg className="al-crack" viewBox="0 0 1694 864" fill="none" aria-hidden="true"><path d="M1120 65l-14 55 5 23-26 25 8 32-24 24-8 36-30 35 4 35-26 24" stroke="#c80808" strokeWidth="2"/><path d="M1090 194l-25 3-18 18m23 44 23 8 16-9" stroke="#ee2420" strokeWidth="1.4"/></svg>
+   <svg className="al-orbit" viewBox="0 0 1694 864" fill="none"><path pathLength="1" strokeDasharray="1" d="M1392 253C1560 227 1519 300 1414 366C1250 469 844 561 730 482C615 403 886 288 1000 266" stroke="#fff5ef" strokeWidth="2.5"/></svg>
+   <div className="al-stone al-stone-front"><img src="/story/light-stone-front.svg" alt="" width={1694} height={864} loading="lazy" decoding="async"/></div>
   </div>
-  <svg className="approach-route" viewBox="0 0 605 426" preserveAspectRatio="none" aria-hidden="true">
-   <path className="approach-route-live" d="M240 384 C280 380 305 382 331 378 S395 364 425 349 S500 343 537 314 S565 307 578 306"/>
-   <circle className="approach-tracer" cx="0" cy="0" r="3.7"/>
-  </svg>
-  <ol className="approach-panels">
-   {steps.map((step,i)=><li key={step.number} className={'approach-panel approach-panel-'+(i+1)}>
-    <TransitionLink href={step.href} className="approach-card" aria-label={step.label} aria-describedby={'approach-detail-'+step.number}>
-     <span className="approach-shine" aria-hidden="true"/><div className="approach-panel-content">
-      <span className="approach-number">{step.number}</span>
-      <h3>{step.title}</h3>
-      <div className={'approach-icon approach-icon-'+(i+1)} aria-hidden="true"/>
-      <p className="approach-detail" id={'approach-detail-'+step.number}>{step.description}</p>
-     </div>
+  <div className="al-masthead"><span>PTS COOPERATION <i/> NEXT MOVE</span><span className="al-brand">PTS<b>.</b></span><span>СТРАТЕГІЯ — ДІЯ — РЕЗУЛЬТАТ</span></div>
+  <div className="al-intro">
+   <p className="al-kicker"><b>[ 02 ]</b> НАШ ПІДХІД <i/></p>
+   <h2 id="story-heading"><span className="al-line"><span className="al-line-inner">НЕ ПРОСТО</span></span><span className="al-line al-red"><span className="al-line-inner">РЕКЛАМА.</span></span></h2>
+   <p className="al-description">Будуємо повну digital-систему та ведемо бізнес до масштабування: від стратегії до стабільного потоку клієнтів.</p>
+   <TransitionLink href="/about#contact" className="al-cta">ОБГОВОРИТИ ПРОЄКТ <span aria-hidden="true">↗</span></TransitionLink>
+  </div>
+  <ol className="al-services">
+   {steps.map((step,i)=><li key={step.number} className={'al-service al-service-'+(i+1)}>
+    <TransitionLink href={step.href} className="al-card" aria-label={step.label} aria-describedby={'approach-detail-'+step.number}>
+     <span className="al-card-shine" aria-hidden="true"/>
+     <span className="al-number">[ {step.number} ]</span>
+     <h3>{step.title}</h3>
+     <p className="al-detail" id={'approach-detail-'+step.number}>{step.description}</p>
+     <span className="al-card-arrow" aria-hidden="true">↗</span>
+     <div className={'al-object al-object-'+(i+1)} aria-hidden="true">{i===2?<img src="/story/light-crystal.svg" alt="" width={320} height={280} loading="lazy" decoding="async"/>:null}</div>
     </TransitionLink>
    </li>)}
   </ol>
