@@ -31,3 +31,14 @@ html.pts-zero-gravity .ref-project-dialog[open]{filter:invert(1)}
 .ref-project-heading:focus{outline:none}
 .ref-orbit-live .ref-figure{height:55svh;width:min(28vw,49svh)}
 @media(max-width:768px){.ref-orbit-live .ref-figure{height:50svh;width:min(64vw,46svh)}.ref-project-info .ref-close{margin-bottom:12px}}
+
+/* Portfolio framing is identical during SSR, loading, WebGL and route entry. */
+.ref-orbit-live .ref-figure{left:50%;top:50%;width:min(44vw,57svh,650px);height:58svh;max-width:100%;overflow:hidden;filter:none}
+.ref-king-fallback{overflow:hidden!important;transform:none!important;display:grid;place-items:center}
+.ref-king-fallback .ref-brand-king,.ref-orbit:not(.ref-orbit-live) .ref-brand-king{position:static;inset:auto;width:100%;height:84%;max-width:100%;object-fit:contain;object-position:center;pointer-events:none}
+.ref-king-canvas{opacity:0;transition:opacity .35s ease;overflow:hidden}
+.ref-king-canvas.is-ready{opacity:1}
+.ref-king-fallback.is-hidden{visibility:hidden;opacity:0;transition:opacity .30s ease,visibility 0s .30s}
+.ref-orbit:not(.ref-orbit-live) .ref-figure{width:100%;height:190px;overflow:hidden}
+@media(max-width:768px){.ref-orbit-live .ref-figure{width:min(68vw,48svh);height:47svh;left:50%;top:50%}.ref-king-fallback .ref-brand-king{height:88%}}
+@media(prefers-reduced-motion:reduce){.ref-king-canvas,.ref-king-fallback{transition:none!important}}

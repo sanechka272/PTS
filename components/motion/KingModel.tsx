@@ -56,7 +56,16 @@ function King({motion,onReady,onFailure}:Props){
  useKingEffects(group,model,motion)
  const ready=useRef(false)
  const slow=useRef(0),last=useRef(0),reduced=useRef(false),samples=useRef<number[]>([])
- const {invalidate,gl,setDpr}=useThree()
+ const {invalidate,gl,setDpr,camera,size}=useThree()
+ useEffect(()=>{
+  if(!(camera instanceof THREE.PerspectiveCamera))return
+  // Fit to both dimensions, with a safe margin for tilted silhouettes and narrow canvases.
+  const box=new THREE.Box3().setFromObject(model),dimensions=box.getSize(new THREE.Vector3())
+  const vfov=THREE.MathUtils.degToRad(camera.fov/2),aspect=Math.max(.15,size.width/Math.max(1,size.height))
+  const width=dimensions.x+dimensions.y*.22, height=dimensions.y+dimensions.x*.15
+  const distance=Math.max(height/(2*Math.tan(vfov)),width/(2*Math.tan(vfov)*aspect))*1.24+dimensions.z*.55
+  camera.position.set(0,.035,distance);camera.lookAt(0,0,0);camera.updateProjectionMatrix();invalidate()
+ },[camera,size.width,size.height,model,invalidate])
  useEffect(()=>{
   motion.current.requestRender=invalidate
   const lost=(e:Event)=>{e.preventDefault();onFailure()}
@@ -72,7 +81,7 @@ function King({motion,onReady,onFailure}:Props){
   if(dt>28&&dt<140)slow.current++;else slow.current=Math.max(0,slow.current-1)
   if(slow.current>22&&!reduced.current){reduced.current=true;setDpr(Math.min(1,gl.getPixelRatio()))}
  })
- return <group ref={group} rotation={[.075,.28,-.23]} dispose={null}><primitive object={model}/></group>
+ return <group ref={group} rotation={[.035,.28,-.10]} dispose={null}><primitive object={model}/></group>
 }
 export default function KingModel(props:Props){
  const [dpr]=useState(()=>{

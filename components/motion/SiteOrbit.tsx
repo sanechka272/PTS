@@ -48,7 +48,7 @@ function ChessFigure(){return <svg className="ref-figure-svg" viewBox="0 0 400 7
 
 export default function SiteOrbit(){
  const root=useRef<HTMLElement>(null),stage=useRef<HTMLDivElement>(null),figure=useRef<HTMLDivElement>(null),dialog=useRef<HTMLDialogElement>(null),gallery=useRef<HTMLDivElement>(null)
- const kingMotion=useRef<KingMotion>({yaw:.28,roll:-.23,pitch:.075})
+ const kingMotion=useRef<KingMotion>({yaw:.28,roll:-.10,pitch:.035})
  const [modelEnabled,setModelEnabled]=useState(false),[modelReady,setModelReady]=useState(false),[modelFailed,setModelFailed]=useState(false)
  const onModelReady=useCallback(()=>setModelReady(true),[])
  const onModelFailure=useCallback(()=>{setModelFailed(true);setModelReady(false)},[])
@@ -125,9 +125,9 @@ export default function SiteOrbit(){
     kingX+=(pointerX*3.5-kingX)*motionEase
     kingY+=(pointerY*3+Math.sin(phase*.55)*3-momentum*14-kingY)*motionEase
     fx?.(kingX);fy?.(kingY)
-    const roll=-.23+Math.sin(phase*.38)*.018+momentum+drift*Math.sin(phase*.24)*.09
-    const yaw=.28+Math.sin(phase*.25)*.12+pointerX*.035+drift*Math.sin(phase*.19)*.23
-    const pitch=.075+pointerY*.025+drift*Math.cos(phase*.22)*.09
+    const roll=-.10+Math.sin(phase*.38)*.009+momentum*.25+drift*Math.sin(phase*.24)*.06
+    const yaw=.28+Math.sin(phase*.25)*.035+pointerX*.025+drift*Math.sin(phase*.19)*.16
+    const pitch=.035+pointerY*.015+drift*Math.cos(phase*.22)*.06
     const motion=kingMotion.current
     const changed=Math.abs(motion.yaw-yaw)+Math.abs(motion.roll-roll)+Math.abs(motion.pitch-pitch)>.0001
     motion.yaw=yaw;motion.roll=roll;motion.pitch=pitch
@@ -244,8 +244,8 @@ export default function SiteOrbit(){
   <h1 className="ref-sr-only">Наші сайти — PTS Cooperation</h1>
   <div className="ref-orbit-stage" ref={stage}>
    <div className="ref-figure" ref={figure} aria-hidden="true">
-    <div className={'ref-king-fallback'+(modelReady?' is-hidden':'')}><img className="ref-brand-king" src="/art/next-move-king.svg" alt="" decoding="async"/></div>
-    {modelEnabled&&!modelFailed&&<div className="ref-king-canvas"><KingModel motion={kingMotion} onReady={onModelReady} onFailure={onModelFailure}/></div>}
+    <div className={'ref-king-fallback'+(modelReady?' is-hidden':'')}><img className="ref-brand-king" src="/art/checkmate-king.svg" alt="" decoding="async"/></div>
+    {modelEnabled&&!modelFailed&&<div className={"ref-king-canvas"+(modelReady?" is-ready":"")}><KingModel motion={kingMotion} onReady={onModelReady} onFailure={onModelFailure}/></div>}
    </div>
    {slides.map((slide,i)=>{const p=sites[slide.project];return <a key={slide.id} className="ref-orbit-card" href={p.url} target="_blank" rel="noopener noreferrer" aria-label={'Переглянути '+p.name} onPointerEnter={e=>{if(e.pointerType==='mouse')scheduleWarm(p.url)}} onPointerLeave={cancelWarm} onFocus={()=>scheduleWarm(p.url)} onBlur={cancelWarm} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();if(blocked.current){blocked.current=false;return}cancelWarm();warmProject(p.url);clickRect.current=e.currentTarget.getBoundingClientRect();setSelected(slide.project)}}>{slide.image?<img src={slide.image} alt={'Сайт '+p.name} width={640} height={400} draggable={false} decoding="async" loading="lazy"/>:<div className="ref-portfolio-no-preview"><strong>{p.name}</strong><span>ВЕБСАЙТ ↗</span></div>}<span className="ref-card-label"><span>{p.name} ↗</span></span></a>})}
   </div>

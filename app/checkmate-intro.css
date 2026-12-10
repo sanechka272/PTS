@@ -1,27 +1,25 @@
-/* CHECKMATE — cinematic, self-contained opening, no video or extra runtime dependency. */
+/* Art-directed CHECKMATE: a cinematic move in framing, light and typography. */
 .opening-intro.pts-checkmate{background:#080606;color:#f4ebdc;isolation:isolate}
-html[data-pts-intro=pending] .pts-checkmate{animation:pts-opening-deadline 5.2s step-end forwards}
-.cm-scene,.cm-architecture,.cm-haze,.cm-fallback,.cm-webgl,.cm-vignette{position:absolute;inset:0;pointer-events:none}
-.cm-scene{overflow:hidden;background:radial-gradient(ellipse at 48% 44%,#38201b 0,#100b0a 48%,#060505 78%);transform-origin:center}
-.cm-architecture{background:linear-gradient(127deg,transparent 0 12%,#5a0805 12.2%,#bb0d08 15%,#360603 22%,transparent 22.2%),linear-gradient(65deg,transparent 0 73%,#520703 73.2%,#170302 79%,transparent 79.2%),repeating-linear-gradient(90deg,transparent 0 19%,#1f1613 19.2% 21%,#0c0908 21.2% 25%);opacity:.72}
-.cm-haze{background:radial-gradient(ellipse at 70% 49%,#c300002b,transparent 50%),radial-gradient(ellipse at 20% 60%,#e5351920,transparent 48%)}
-.cm-webgl canvas{display:block;width:100%;height:100%}
-.cm-vignette{z-index:3;background:radial-gradient(ellipse at 50% 51%,transparent 31%,#08050455 72%,#050303c9 100%)}
-.cm-board{position:absolute;left:-44%;right:-44%;height:155%;top:48%;background:conic-gradient(#1b1513 25%,#887766 0 50%,#1b1513 0 75%,#887766 0) 0 0/14vw 14vw;transform:perspective(540px) rotateX(60deg);transform-origin:center top;mask-image:linear-gradient(0deg,#000 0%,#000 65%,transparent 100%);filter:brightness(.58);box-shadow:inset 0 0 120px #000}
-.cm-fallback-king{position:absolute;left:calc(50% - min(22vw,29vh));top:13%;height:58%;width:auto;filter:drop-shadow(0 15px 20px #0008);transform-origin:center bottom}
-.cm-target{position:absolute;top:64%;left:53%;width:clamp(55px,11vw,180px);aspect-ratio:1;transform:perspective(350px) rotateX(59deg) rotateZ(0deg);background:#c8000344;border:2px solid #ff3b28;box-shadow:0 0 22px #ff231b,inset 0 0 15px #ff231b;opacity:0}
-.cm-pawn{position:absolute;height:47%;width:auto;filter:brightness(.21) blur(3px);opacity:.85}.cm-pawn-left{bottom:-2%;left:-3%;height:54%}.cm-pawn-right{right:-2%;bottom:8%}
-.pts-checkmate[data-checkmate-webgl=true] .cm-fallback{visibility:hidden}
-.cm-impact{position:absolute;z-index:4;top:49%;left:38%;width:40%;height:32%;opacity:0;background:radial-gradient(ellipse,#ff4a252b 0,#c800031f 28%,transparent 66%);pointer-events:none}
-.cm-meta,.cm-bottom{position:absolute;left:5vw;right:5vw;display:flex;justify-content:space-between;align-items:center;gap:15px;z-index:6;font-size:clamp(9px,.72vw,13px);font-weight:700;letter-spacing:.13em;color:#f4ebdcbd}
+html[data-pts-intro=pending] .pts-checkmate{animation:pts-opening-deadline 4.5s step-end forwards}
+.cm-shot{position:absolute;inset:0;overflow:hidden;transform-origin:67% 42%;opacity:0;pointer-events:none}
+.cm-shot img{width:100%;height:100%;object-fit:cover;object-position:67% center}
+.cm-shot-shade{position:absolute;inset:0;background:linear-gradient(90deg,#060404a6 0%,#06040436 35%,transparent 68%),linear-gradient(0deg,#060404a6,transparent 28%,transparent 85%,#06040436)}
+.cm-type{position:absolute;left:7vw;top:30%;z-index:2;color:#f3e9da}
+.cm-kicker{font-size:clamp(9px,.8vw,14px);letter-spacing:.17em;font-weight:650;margin-bottom:18px;opacity:0}
+.cm-title-mask{overflow:hidden;padding:0 .05em .09em 0;margin-bottom:-.08em}
+.cm-title-line{display:block;font-family:var(--display),Impact,sans-serif;font-size:clamp(60px,11vw,205px);letter-spacing:-.055em;line-height:.82;font-weight:900;transform:translateY(110%)}
+.cm-title-line span{color:#c80003}
+.cm-ray{position:absolute;inset:-30% -50%;background:linear-gradient(120deg,transparent 45%,#ff1d1600 47%,#ff292b70 49.8%,#ffd0bb8a 50%,#c8000350 50.4%,transparent 53%);pointer-events:none;mix-blend-mode:screen;opacity:0}
+.cm-red-flash{position:absolute;inset:0;background:radial-gradient(ellipse at 67% 53%,#b80000,transparent 68%);opacity:0;pointer-events:none;mix-blend-mode:screen}
+.cm-wipe{position:absolute;inset:-1%;background:#080606;border-right:clamp(12px,4vw,72px) solid #c80003;box-shadow:20px 0 60px #d6000040;transform:translateX(-105%);z-index:3;pointer-events:none}
+.cm-meta,.cm-bottom{position:absolute;left:5vw;right:5vw;display:flex;justify-content:space-between;align-items:center;gap:15px;z-index:6;font-size:clamp(9px,.72vw,13px);font-weight:700;letter-spacing:.13em;color:#f4ebdcbd;pointer-events:none}
 .cm-meta{top:5vh}.cm-bottom{bottom:5vh}
 .cm-progress{height:1px;width:min(24vw,360px);background:#fff2;overflow:hidden}.cm-progress i{display:block;width:100%;height:100%;transform:scaleX(0);transform-origin:left;background:#ed2015}
-.cm-sweep{position:absolute;inset:-55% -60%;z-index:5;pointer-events:none;background:linear-gradient(152deg,transparent 35%,#350400 43%,#c80003 49%,#ff3a21 50%,#8b0502 51%,#180402 58%,transparent 65%);transform:translateX(-125%)}
-.cm-logo{position:relative;z-index:6;width:min(51vw,670px);display:grid;gap:clamp(12px,2vw,26px);justify-items:center;pointer-events:none}
+.cm-logo{position:relative;z-index:5;width:min(46vw,600px);display:grid;gap:clamp(12px,2vw,26px);justify-items:center;pointer-events:none}
 .cm-logo-mask{overflow:hidden;width:100%;padding:4px 0}
 .cm-logo-inner{display:flex;align-items:flex-end;justify-content:center;gap:clamp(5px,1vw,14px);transform:translateY(110%)}
 .cm-logo-inner img{width:calc(100% - clamp(16px,3.2vw,48px));height:auto;display:block;filter:brightness(0) invert(.92) sepia(.12)}
 .cm-dot{width:clamp(13px,2.6vw,41px);aspect-ratio:1;background:#c80003;flex:none;margin-bottom:1.2%;transform:scale(0)}
 .cm-caption{font-size:clamp(10px,.85vw,15px);font-weight:700;letter-spacing:.18em;opacity:0;color:#f4ebdcbb}
-@media(max-width:768px){.cm-logo{width:77vw}.cm-fallback-king{left:calc(50% - min(33vw,23vh));top:23%;height:43%}.cm-board{top:56%;background-size:26vw 26vw}.cm-target{left:56%;top:63%}.cm-pawn{height:30%}.cm-meta,.cm-bottom{letter-spacing:.07em;font-size:9px}.cm-bottom span:first-child{max-width:110px}.cm-sweep{inset:-50% -90%}}
+@media(max-width:768px){.cm-shot img{object-position:70% center}.cm-shot-shade{background:linear-gradient(0deg,#060404dd,transparent 64%),linear-gradient(90deg,#06040477,transparent 80%)}.cm-type{top:auto;bottom:17%;left:6vw}.cm-title-line{font-size:clamp(64px,17vw,140px)}.cm-logo{width:77vw}.cm-meta,.cm-bottom{letter-spacing:.07em;font-size:9px}.cm-bottom span:first-child{max-width:110px}}
 @media(prefers-reduced-motion:reduce){.pts-checkmate{display:none!important}}
