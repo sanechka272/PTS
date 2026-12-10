@@ -53,6 +53,35 @@ export default function ProjectGallery({project,scrollRef}:{project:WebsitePortf
   document.addEventListener('keydown',onKey,true)
   return()=>document.removeEventListener('keydown',onKey,true)
  },[expanded])
+ // A native scroll-linked perspective reveal for the photo gallery. No wheel interception.
+ useEffect(()=>{
+  const scroller=staticScroll.current
+  if(mode!=='gallery'||!scroller)return
+  const media=window.matchMedia('(prefers-reduced-motion: no-preference) and (min-width:769px)')
+  const frames=Array.from(scroller.querySelectorAll<HTMLElement>('.ref-gallery-frame'))
+  let raf=0
+  const clamp=(v:number,min:number,max:number)=>Math.max(min,Math.min(max,v))
+  const reset=()=>{frames.forEach(frame=>{for(const key of ['--pts-gallery-y','--pts-gallery-tilt','--pts-gallery-scale','--pts-gallery-opacity'])frame.style.removeProperty(key)})}
+  const draw=()=>{
+   raf=0
+   if(!media.matches){reset();return}
+   const bounds=scroller.getBoundingClientRect(),height=Math.max(1,scroller.clientHeight)
+   for(const frame of frames){
+    const rect=frame.getBoundingClientRect()
+    const lower=clamp((rect.top-bounds.top-height*.55)/(height*.45),0,1)
+    const upper=clamp((bounds.top+height*.18-rect.bottom)/(height*.18),0,1)
+    const edge=Math.max(lower,upper)
+    frame.style.setProperty('--pts-gallery-y',String(Math.round((lower-upper)*21))+'px')
+    frame.style.setProperty('--pts-gallery-tilt',String((lower-upper)*13)+'deg')
+    frame.style.setProperty('--pts-gallery-scale',String(1-edge*.045))
+    frame.style.setProperty('--pts-gallery-opacity',String(1-edge*.22))
+   }
+  }
+  const schedule=()=>{if(!raf)raf=requestAnimationFrame(draw)}
+  const observer=new ResizeObserver(schedule);observer.observe(scroller)
+  scroller.addEventListener('scroll',schedule,{passive:true});media.addEventListener('change',schedule);schedule()
+  return()=>{cancelAnimationFrame(raf);observer.disconnect();scroller.removeEventListener('scroll',schedule);media.removeEventListener('change',schedule);reset()}
+ },[mode,project.slug])
  const reload=()=>{setLoading(true);setTimedOut(false);setRevision(v=>v+1)}
  const showLive=()=>setMode('live')
  const showGallery=()=>{setMode('gallery');if(staticScroll.current)staticScroll.current.scrollTop=0}
