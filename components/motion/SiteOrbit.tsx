@@ -54,7 +54,7 @@ export default function SiteOrbit(){
  const onModelReady=useCallback(()=>setModelReady(true),[])
  const onModelFailure=useCallback(()=>{setModelFailed(true);setModelReady(false)},[])
  const [selected,setSelected]=useState<number|null>(null),[focused,setFocused]=useState(0),[floating,setFloating]=useState(false)
- const actions=useRef({choose:(_i:number)=>{},gravity:(_v:boolean)=>{}})
+ const actions=useRef({choose:(_i:number)=>{},gravity:(_v:boolean)=>{},step:(_dir:number)=>{}})
  const clickRect=useRef<DOMRect|null>(null)
  const blocked=useRef(false),modal=useRef(false),previousFocus=useRef<HTMLElement|null>(null)
  const closeAnimation=useRef<Animation|null>(null)
@@ -128,17 +128,24 @@ export default function SiteOrbit(){
      const a=i*angleStep-position*angleStep/step+twist
      const depth=Math.cos(a),side=Math.sin(a)
      const front=(depth+1)/2
-     const radius=w*(w<650?.37:.355)
-     const x=side*radius*(.85+front*.2)+drift*Math.sin(phase*.65+i*2.4)*w*.12
-     const y=vertical*h*1.16+Math.sin(a*2)*h*.023+drift*Math.cos(phase*.5+i*1.7)*h*.12
-     const opacity=clamp((.76-Math.abs(vertical))/.16,0,1)
+     const compact=w<=768
+     const radius=w*(compact?.265:.355)
+     const x=side*radius*(.85+front*.2)+drift*Math.sin(phase*.65+i*2.4)*w*(compact?.025:.12)
+     const y=compact
+      ? vertical*h*1.45+front*h*.07-h*.035+Math.sin(a*2)*h*.012+drift*Math.cos(phase*.5+i*1.7)*h*.025
+      : vertical*h*1.16+Math.sin(a*2)*h*.023+drift*Math.cos(phase*.5+i*1.7)*h*.12
+     // Fit the whole card, including its perspective, within the safe stage.
+     const cardScale=compact?.80+front*.24:.72+front*.42
+     const halfCard=compact?Math.min(210,Math.max(108,w*.38))*.625*cardScale*.55:0
+     const clearance=h*.5-Math.abs(y)-halfCard-8
+     const opacity=compact?clamp(clearance/Math.max(12,h*.075),0,1):clamp((.76-Math.abs(vertical))/.16,0,1)
      const s=setters[i],echo=echoes[i],es=echoSetters[i]
      // Project a streak from the visible card boundary into the edge of the room.
      // Clamp its origin inside the viewport: cards can be partly offscreen.
-     const edgeY=clamp((Math.abs(y)/Math.max(1,h)-.22)/.20,0,1)
-     const edgeX=clamp((Math.abs(x)/Math.max(1,w)-.22)/.13,0,1)
+     const edgeY=clamp((Math.abs(y)/Math.max(1,h)-(compact?.17:.22))/(compact?.18:.20),0,1)
+     const edgeX=clamp((Math.abs(x)/Math.max(1,w)-(compact?.12:.22))/(compact?.14:.13),0,1)
      const edge=Math.max(edgeY,edgeX*.78)
-     const echoOpacity=edge*clamp((.69-Math.abs(vertical))/.13,0,1)*(.78+front*.22)
+     const echoOpacity=compact?edge*opacity*.78:edge*clamp((.69-Math.abs(vertical))/.13,0,1)*(.78+front*.22)
      if(echo&&es){
       if(echoOpacity>.015&&slides[i].image){
        echo.style.visibility='visible'
@@ -153,14 +160,14 @@ export default function SiteOrbit(){
        const angle=Math.atan2(dy,dx)*180/Math.PI
        const len=Math.min(w*.53,Math.max(180,Math.hypot(dx,dy)*1.6))
        echo.style.setProperty('--echo-length',Math.round(len)+'px')
-       echo.style.setProperty('--echo-height',Math.round(clamp(h*.135,64,180))+'px')
+       echo.style.setProperty('--echo-height',Math.round(compact?clamp(h*.11,38,74):clamp(h*.135,64,180))+'px')
        es.x(originX);es.y(originY);es.r(angle);es.opacity(echoOpacity)
       }else if(echo.style.visibility!=='hidden'){echo.style.visibility='hidden';es.opacity(0)}
      }
      if(opacity===0){if(card.style.visibility!=='hidden'){card.style.visibility='hidden';card.style.pointerEvents='none';card.tabIndex=-1}return}
      if(card.style.visibility==='hidden')card.style.visibility='visible'
-     s.x(x);s.y(y);s.scale(.72+front*.42);s.ry(-side*73);s.r(-side*4+vertical*8);s.opacity(opacity*(.48+front*.52));card.style.setProperty('--orbit-depth',String(.67+front*.33));card.style.setProperty('--orbit-bend',(-Math.sign(y)*edgeY*19)+'deg');s.z(Math.round(100+depth*75))
-     const hit=opacity>.4&&depth>-.25
+     s.x(x);s.y(y);s.scale(cardScale);s.ry(-side*(compact?36:73));s.r(compact?-side*2:-side*4+vertical*8);s.opacity(opacity*(compact?.76+front*.24:.48+front*.52));card.style.setProperty('--orbit-depth',String(compact?.87+front*.13:.67+front*.33));card.style.setProperty('--orbit-bend',(-Math.sign(y)*edgeY*(compact?0:19))+'deg');s.z(Math.round(100+depth*75))
+     const hit=opacity>.4&&(compact||depth>-.25)
      const pe=hit?'auto':'none',tab=hit?0:-1
      if(card.style.pointerEvents!==pe)card.style.pointerEvents=pe
      if(card.tabIndex!==tab)card.tabIndex=tab
@@ -185,8 +192,16 @@ export default function SiteOrbit(){
     if(changed)motion.requestRender?.()
    }
    cards.forEach(c=>gsap.set(c,{xPercent:-50,yPercent:-50,force3D:true,transformOrigin:'center'}))
-   const resize=()=>{w=area.clientWidth;h=area.clientHeight;draw()}
-   const ro=new ResizeObserver(resize);ro.observe(area);resize()
+   const header=document.querySelector<HTMLElement>('header.header')??document.querySelector<HTMLElement>('header')
+   const syncSafeArea=()=>{
+    if(!window.matchMedia('(max-width:768px)').matches){el.style.removeProperty('--orbit-header-space');return}
+    const top=el.getBoundingClientRect().top
+    const bottom=header?.getBoundingClientRect().bottom??64
+    el.style.setProperty('--orbit-header-space',Math.max(0,Math.ceil(bottom-top))+'px')
+   }
+   const resize=()=>{syncSafeArea();w=area.clientWidth;h=area.clientHeight;draw()}
+   const ro=new ResizeObserver(resize);ro.observe(area);if(header)ro.observe(header);resize()
+   window.addEventListener('resize',resize,{passive:true})
    const io=new IntersectionObserver(e=>{visible=!!e[0]?.isIntersecting});io.observe(area)
    const normalize=()=>{
     if(Math.abs(position)>span*8&&Math.abs(target-position)<span){
@@ -304,7 +319,7 @@ export default function SiteOrbit(){
     returnAt=performance.now()+1500
    }
    control?.addEventListener('pointerdown',inspectDown);control?.addEventListener('pointermove',inspectMove,{passive:false});control?.addEventListener('pointerup',inspectEnd);control?.addEventListener('pointercancel',inspectEnd);control?.addEventListener('lostpointercapture',inspectEnd);control?.addEventListener('pointerenter',inspectEnter);control?.addEventListener('pointerleave',inspectLeave);control?.addEventListener('keydown',inspectKey)
-   actions.current={choose:i=>setSelected(i),gravity:v=>{free=v;setFloating(v)}}
+   actions.current={choose:i=>setSelected(i),gravity:v=>{free=v;setFloating(v)},step:dir=>{target+=dir*step;lastInteraction=performance.now()}}
    let lastDraw=0
    const tick=(_t:number,delta:number)=>{
     if(disposed||!visible||document.hidden||modal.current||dialog.current?.open)return
@@ -317,7 +332,7 @@ export default function SiteOrbit(){
     if(!pointer&&now-lastWheel>90&&now-lastWheel<260){target+=clamp(velocity,-1.5,1.5)*dt*.12;twistTarget+=clamp(angularVelocity,-3,3)*dt*.12;velocity*=.88;angularVelocity*=.88}
     // Resume gentle autonomous rotation only after manual interaction has ended.
     if(!pointer&&!inspect&&!hoverKing&&now-lastInteraction>1600&&!area.matches(':focus-within')){
-     target+=dt*(free?.027:.012);twistTarget+=dt*(free?.19:.085)
+     target+=dt*(w<=768?(free?.020:.007):(free?.027:.012));twistTarget+=dt*(w<=768?(free?.14:.055):(free?.19:.085))
     }
     const a=1-Math.exp(-dt*(drag?20:8))
     position+=(target-position)*a;twist+=(twistTarget-twist)*a
@@ -330,7 +345,7 @@ export default function SiteOrbit(){
    area.addEventListener('pointerdown',down);area.addEventListener('pointermove',move,{passive:false});area.addEventListener('pointerup',end);area.addEventListener('pointercancel',end);area.addEventListener('lostpointercapture',end);el.addEventListener('keydown',key)
    area.addEventListener('touchstart',touchStart,{passive:true});area.addEventListener('touchmove',touchMove,{passive:false});area.addEventListener('touchend',touchEnd,{passive:false});area.addEventListener('touchcancel',touchEnd,{passive:false})
    gsap.ticker.add(tick);draw()
-   return()=>{disposed=true;ro.disconnect();io.disconnect();gsap.ticker.remove(tick);control?.removeEventListener('pointerdown',inspectDown);control?.removeEventListener('pointermove',inspectMove);control?.removeEventListener('pointerup',inspectEnd);control?.removeEventListener('pointercancel',inspectEnd);control?.removeEventListener('lostpointercapture',inspectEnd);control?.removeEventListener('pointerenter',inspectEnter);control?.removeEventListener('pointerleave',inspectLeave);control?.removeEventListener('keydown',inspectKey);el.removeEventListener('wheel',wheel,true);area.removeEventListener('pointerdown',down);area.removeEventListener('pointermove',move);area.removeEventListener('pointerup',end);area.removeEventListener('pointercancel',end);area.removeEventListener('lostpointercapture',end);area.removeEventListener('touchstart',touchStart);area.removeEventListener('touchmove',touchMove);area.removeEventListener('touchend',touchEnd);area.removeEventListener('touchcancel',touchEnd);el.removeEventListener('keydown',key);el.classList.remove('ref-orbit-live');setModelEnabled(false);setModelReady(false);delete area.dataset.dragging;cards.forEach(c=>{c.removeAttribute('tabindex');c.style.pointerEvents='';c.style.visibility='';c.style.transform='';c.style.opacity='';c.style.zIndex=''});actions.current={choose:i=>setSelected(i),gravity:v=>setFloating(v)}}
+   return()=>{disposed=true;ro.disconnect();io.disconnect();window.removeEventListener('resize',resize);el.style.removeProperty('--orbit-header-space');gsap.ticker.remove(tick);control?.removeEventListener('pointerdown',inspectDown);control?.removeEventListener('pointermove',inspectMove);control?.removeEventListener('pointerup',inspectEnd);control?.removeEventListener('pointercancel',inspectEnd);control?.removeEventListener('lostpointercapture',inspectEnd);control?.removeEventListener('pointerenter',inspectEnter);control?.removeEventListener('pointerleave',inspectLeave);control?.removeEventListener('keydown',inspectKey);el.removeEventListener('wheel',wheel,true);area.removeEventListener('pointerdown',down);area.removeEventListener('pointermove',move);area.removeEventListener('pointerup',end);area.removeEventListener('pointercancel',end);area.removeEventListener('lostpointercapture',end);area.removeEventListener('touchstart',touchStart);area.removeEventListener('touchmove',touchMove);area.removeEventListener('touchend',touchEnd);area.removeEventListener('touchcancel',touchEnd);el.removeEventListener('keydown',key);el.classList.remove('ref-orbit-live');setModelEnabled(false);setModelReady(false);delete area.dataset.dragging;cards.forEach(c=>{c.removeAttribute('tabindex');c.style.pointerEvents='';c.style.visibility='';c.style.transform='';c.style.opacity='';c.style.zIndex=''});actions.current={choose:i=>setSelected(i),gravity:v=>setFloating(v),step:()=>{}}}
   })
   return()=>mm.revert()
  },{scope:root})
@@ -353,6 +368,11 @@ export default function SiteOrbit(){
   <aside className="ref-left-note"><span>PTS / SELECTED CLIENTS</span><div>{sites.length} <b>ПРОЄКТІВ</b></div></aside>
   <aside className="ref-featured"><p><i/> ПРОЄКТИ / {sites.length} <span className="ref-current-count">{String(focused+1).padStart(2,'0')}/{sites.length}</span></p>{sites.map((p,i)=><button type="button" key={p.slug} onMouseEnter={()=>scheduleWarm(p.url)} onMouseLeave={cancelWarm} onFocus={()=>scheduleWarm(p.url)} onBlur={cancelWarm} onClick={()=>{cancelWarm();warmProject(p.url);setSelected(i)}} className={focused===i?'is-current':''}>{p.name}</button>)}</aside>
   <div className="ref-bottom-left">СКРОЛ / ПЕРЕТЯГУВАННЯ <span>↕ ↔</span><span className="ref-mobile-count">ПРОЄКТИ / {String(focused+1).padStart(2,'0')} / {sites.length}</span></div>
+  <div className="ref-mobile-project-nav" aria-label="Навігація портфоліо">
+   <button type="button" className="ref-mobile-arrow" aria-label="Попередній проєкт" onClick={()=>actions.current.step(-1)}>←</button>
+   <button type="button" className="ref-mobile-project-open" onClick={()=>{cancelWarm();warmProject(sites[focused].url);setSelected(focused)}}><span>{String(focused+1).padStart(2,'0')} / {sites.length}</span><strong>{sites[focused].name} ↗</strong></button>
+   <button type="button" className="ref-mobile-arrow" aria-label="Наступний проєкт" onClick={()=>actions.current.step(1)}>→</button>
+  </div>
   <button type="button" className="ref-gravity" aria-pressed={floating} onClick={()=>actions.current.gravity(!floating)}>ZERO GRAVITY <span className={floating?'is-on':''}><i/></span></button>
   <nav className="ref-accessible-links" aria-label="Усі 20 сайтів портфоліо"><ol>{sites.map((site,i)=><li key={site.slug}><a href={site.url} target="_blank" rel="noopener noreferrer" onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();setSelected(i)}}>{site.name}</a></li>)}</ol></nav>
   <dialog ref={dialog} className="ref-project-dialog" onClose={()=>setSelected(null)} onCancel={e=>{e.preventDefault();closeProject()}} onClick={e=>{if(e.target===e.currentTarget)closeProject()}} data-lenis-prevent aria-label={project?.name||'Проєкт'}>
