@@ -77,3 +77,11 @@ html.pts-zero-gravity .ref-project-dialog[open]{filter:invert(1)}
 }
 @media(max-width:768px){.ref-project-dialog[open]{width:100vw;height:100dvh;max-height:100dvh;border-radius:0}.ref-orbit-echo{filter:blur(12px)}.ref-project-dialog::backdrop{backdrop-filter:blur(7px)}}
 @media(prefers-reduced-motion:reduce){.ref-orbit-trails{display:none!important}.ref-project-dialog[open] .ref-project-info,.ref-project-dialog[open] .pts-browser,.ref-project-dialog::backdrop{animation:none!important}.pts-browser-static .ref-gallery-frame img{transform:none!important;opacity:1!important}}
+
+/* The live-browser expand control must still occupy the full viewport. */
+.ref-project-dialog[open]:has(.pts-browser-expanded){width:100vw;height:100dvh;max-height:none;border-radius:0}
+.ref-project-dialog:has(.pts-browser-expanded) .ref-project-panel{overflow:visible}
+.ref-project-dialog:has(.pts-browser-expanded) .ref-project-gallery{isolation:auto;overflow:visible}
+@media(prefers-reduced-motion:no-preference) and (min-width:769px){
+ .pts-browser-static .ref-gallery-frame:not(:first-child) img{animation:none}
+}
