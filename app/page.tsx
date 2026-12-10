@@ -3,6 +3,7 @@ import SplitHeading from '@/components/motion/SplitHeading'
 import {TransitionLink} from '@/components/motion/PageTransition'
 import Storytelling from '@/components/Storytelling'
 import PortfolioDiptych from '@/components/PortfolioDiptych'
+import NextMove from '@/components/motion/NextMove'
 
 export default function Home(){return <>
 <HomeHero>
@@ -27,10 +28,5 @@ export default function Home(){return <>
 </section>
 <PortfolioDiptych/>
 <Storytelling/>
-<section className="pts-home-end" aria-labelledby="pts-home-end-title">
- <div className="pts-end-grid" aria-hidden="true"/>
- <div className="pts-end-top"><p>PTS COOPERATION / NEXT MOVE</p><span>СТРАТЕГІЯ — ДІЯ — РЕЗУЛЬТАТ</span></div>
- <div className="pts-end-statement"><h2 id="pts-home-end-title">ВАШ<br/>ХІД<span>.</span></h2><div className="pts-end-king" aria-hidden="true"><svg viewBox="0 0 180 250" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M90 5v54M67 28h46M42 62Q90 46 138 62L126 91Q117 107 104 108H76Q63 107 54 91L42 62ZM70 113H110L106 154Q110 181 130 197H50Q70 181 74 154L70 113ZM47 199H133L147 217H33L47 199ZM33 221H147L157 241H23L33 221Z" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round"/><path d="M48 72Q90 86 132 72M60 103h60M54 207h72M35 230h110" stroke="currentColor" strokeWidth="1.5"/></svg></div></div>
- <div className="pts-end-bottom"><p>Починаємо з бізнес-цілей, тестуємо гіпотези та масштабуємо те, що працює.</p><TransitionLink href="/about#contact" className="pts-end-cta">ОБГОВОРИТИ ПРОЄКТ <span aria-hidden="true">↗</span></TransitionLink></div>
-</section>
+<NextMove/>
 </>}
