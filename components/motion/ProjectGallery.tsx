@@ -82,11 +82,11 @@ export default function ProjectGallery({project,scrollRef}:{project:WebsitePortf
    {valid&&framePolicy!=='blocked'&&<div className="pts-browser-live" hidden={mode!=='live'}>
     <div ref={viewport} className="pts-browser-viewport">
      <div className="pts-browser-screen" style={{width:size.width?width*scale:'100%',height:'100%'}}>
-      <iframe key={revision} title={'Інтерактивний перегляд '+project.name} src={url.href} loading="eager" sandbox="allow-scripts allow-same-origin" referrerPolicy="strict-origin-when-cross-origin" tabIndex={loading||mode!=='live'?-1:0} style={{width,height:Math.ceil((size.height||640)/scale),transform:scale===1?'none':'scale('+scale+')',opacity:loading?0:1,pointerEvents:loading?'none':'auto'}} onLoad={()=>{setLoading(false);setTimedOut(false)}} onError={()=>{setLoading(false);setTimedOut(true);setMode('gallery')}}/>
+      <iframe key={revision} title={'Інтерактивний перегляд '+project.name} src={url.href} loading="eager" sandbox="allow-scripts allow-same-origin" referrerPolicy="strict-origin-when-cross-origin" tabIndex={loading||mode!=='live'?-1:0} style={{width,height:Math.ceil((size.height||640)/scale),transform:scale===1?'none':'scale('+scale+')',opacity:loading?0:1,pointerEvents:loading?'none':'auto'}} onLoad={()=>{setLoading(false);setTimedOut(false);window.dispatchEvent(new Event('pts:preview-ready'))}} onError={()=>{setLoading(false);setTimedOut(true);setMode('gallery')}}/>
      </div>
      {loading&&<div className="pts-browser-loading">
       {poster?<img className="pts-browser-poster" src={poster} alt={'Збережене прев’ю '+project.name} decoding="async" loading="eager" fetchPriority="high"/>:<div className="pts-browser-empty"><strong>{project.name}</strong><span>PTS / WEBSITE PREVIEW</span></div>}
-      <div className="pts-browser-load-bar" aria-hidden="true"><i/></div>
+      <div className="pts-browser-connect" aria-hidden="true"><div className="pts-browser-connect-mark"><img src="/art/pts-official-logo.png" alt=""/><b/></div><span>ESTABLISHING CONNECTION</span><div className="pts-browser-connect-track"><i/></div></div>
       <div className="pts-browser-load-chip" role="status"><span className="pts-browser-spinner" aria-hidden="true"/><span>{timedOut?'Сайт ще завантажується':'Підключаємо живий сайт'}</span></div>
       {timedOut&&<button type="button" className="pts-browser-load-fallback" onClick={showGallery}>Дивитися фото ↗</button>}
      </div>}
@@ -150,6 +150,8 @@ export default function ProjectGallery({project,scrollRef}:{project:WebsitePortf
    .pts-browser-empty{height:100%;display:grid;place-content:center;text-align:center;gap:9px;background:radial-gradient(ellipse at 65% 20%,#f8f8f8,#d5d5d1);padding:20px}
    .pts-browser-empty strong{font-size:clamp(18px,3vw,36px);letter-spacing:-.05em}
    .pts-browser-empty span{font-size:10px;letter-spacing:.13em;color:#666}
+   .pts-browser-connect{position:absolute;left:50%;top:50%;translate:-50% -50%;display:grid;justify-items:center;gap:11px;padding:22px 30px;background:#f7f4efef;border:1px solid #fff;border-radius:14px;box-shadow:0 12px 45px #0002;backdrop-filter:blur(14px);width:min(260px,80%)}
+   .pts-browser-connect-mark{width:82px;display:flex;align-items:flex-end;gap:3px}.pts-browser-connect-mark img{width:75px;height:auto;filter:brightness(0)}.pts-browser-connect-mark b{width:5px;height:5px;background:#c80003;border-radius:1px;flex:none}.pts-browser-connect>span{font-size:9px;font-weight:750;letter-spacing:.12em;color:#444}.pts-browser-connect-track{height:2px;width:100%;background:#ded9d4;overflow:hidden}.pts-browser-connect-track i{display:block;width:35%;height:100%;background:#c80003;animation:pts-browser-progress 1.25s ease-in-out infinite}.pts-browser-loading .pts-browser-poster{filter:blur(3px);opacity:.72}
    .pts-browser-load-bar{height:2px;position:absolute;top:0;left:0;right:0;overflow:hidden;background:#ffffff85}
    .pts-browser-load-bar i{display:block;width:32%;height:100%;background:#c80003;animation:pts-browser-progress 1.5s ease-in-out infinite}
    @keyframes pts-browser-progress{from{transform:translateX(-110%)}to{transform:translateX(410%)}}

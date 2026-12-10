@@ -54,3 +54,21 @@ export function coinSound(){if(!engine||!enabled)return;const t=engine.ctx.curre
 export function hitSound(){if(!engine||!enabled)return;note(engine.master,95,engine.ctx.currentTime,.2,.10,'triangle')}
 export function soundVisibility(){updateMix()}
 export function disposeSound(){if(!engine)return;window.clearInterval(engine.timer);void engine.ctx.close().catch(()=>{});engine=null}
+
+export type UIEffect='hover'|'click'|'open'|'close'|'gravity'|'navigate'|'ready'
+let lastEffect=0
+export function playEffect(kind:UIEffect){
+ if(!engine||!enabled||document.hidden||engine.ctx.state!=='running')return
+ const t=engine.ctx.currentTime
+ if(kind==='hover'&&t-lastEffect<.095)return
+ lastEffect=t
+ const bus=engine.master
+ if(kind==='hover'){note(bus,610,t,.045,.035,'sine');return}
+ if(kind==='click'){note(bus,210,t,.075,.065,'triangle');note(bus,880,t+.013,.045,.024,'sine');return}
+ if(kind==='open'||kind==='navigate'){
+  note(bus,130,t,.18,.065,'sine');note(bus,261.63,t+.045,.14,.045,'triangle');note(bus,523.25,t+.10,.12,.023,'sine');return
+ }
+ if(kind==='close'){note(bus,330,t,.09,.045,'triangle');note(bus,147,t+.045,.13,.06,'sine');return}
+ if(kind==='gravity'){note(bus,130.81,t,.32,.045,'sine');note(bus,196,t+.09,.35,.033,'triangle');note(bus,392,t+.17,.29,.024,'sine');return}
+ note(bus,523.25,t,.10,.045,'sine');note(bus,783.99,t+.065,.18,.027,'triangle')
+}
