@@ -57,6 +57,17 @@ export default function SiteOrbit(){
  const actions=useRef({choose:(_i:number)=>{},gravity:(_v:boolean)=>{}})
  const clickRect=useRef<DOMRect|null>(null)
  const blocked=useRef(false),modal=useRef(false),previousFocus=useRef<HTMLElement|null>(null)
+ const closeAnimation=useRef<Animation|null>(null)
+ const closeProject=useCallback(()=>{
+  const d=dialog.current;if(!d?.open||closeAnimation.current)return
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){setSelected(null);return}
+  d.dataset.closing='true'
+  const anim=d.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(12px) scale(.965)'}],{duration:280,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'})
+  closeAnimation.current=anim
+  anim.onfinish=()=>{closeAnimation.current=null;setSelected(null)}
+  anim.oncancel=()=>{closeAnimation.current=null;delete d.dataset.closing}
+ },[])
+ useEffect(()=>()=>{closeAnimation.current?.cancel()},[])
  useEffect(()=>{
   const html=document.documentElement
   html.classList.toggle('pts-zero-gravity',floating)
@@ -69,13 +80,21 @@ export default function SiteOrbit(){
   if(selected!==null){
    modal.current=true
    previousFocus.current=document.activeElement instanceof HTMLElement?document.activeElement:null
-   if(!d.open){d.showModal();d.querySelector<HTMLElement>('.ref-project-heading')?.focus({preventScroll:true});clickRect.current=null
-    if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){animation=d.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:340,easing:'cubic-bezier(.2,.8,.2,1)'})}
+   if(!d.open){delete d.dataset.closing;d.showModal();d.querySelector<HTMLElement>('.ref-project-heading')?.focus({preventScroll:true})
+    const from=clickRect.current;clickRect.current=null
+    if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+     const bounds=d.getBoundingClientRect()
+     const x=from?clamp((from.left+from.width/2-bounds.left)/Math.max(1,bounds.width)*100,12,88):50
+     const y=from?clamp((from.top+from.height/2-bounds.top)/Math.max(1,bounds.height)*100,12,88):50
+     d.style.transformOrigin=x+'% '+y+'%'
+     animation=d.animate([{opacity:0,transform:'translateY(22px) scale(.91)'},{opacity:1,transform:'none'}],{duration:520,easing:'cubic-bezier(.16,1,.3,1)'})
+    }
    }
    if(gallery.current)gallery.current.scrollTop=0
   }else{
    modal.current=false
    if(d.open)d.close()
+   delete d.dataset.closing;d.getAnimations().forEach(a=>a.cancel());d.style.transformOrigin=''
    previousFocus.current?.focus({preventScroll:true})
   }
   return()=>animation?.cancel()
@@ -91,6 +110,8 @@ export default function SiteOrbit(){
    const capable=(nav.hardwareConcurrency||8)>=(mobile?6:4)&&(nav.deviceMemory||8)>=(mobile?4:4)
    setModelEnabled(capable)
    const cards=Array.from(area.querySelectorAll<HTMLElement>('.ref-orbit-card'))
+   const echoes=Array.from(area.querySelectorAll<HTMLElement>('.ref-orbit-echo'))
+   const echoSetters=echoes.map(c=>({x:gsap.quickSetter(c,'x','px'),y:gsap.quickSetter(c,'y','px'),r:gsap.quickSetter(c,'rotation','deg'),opacity:gsap.quickSetter(c,'opacity')}))
    const setters=cards.map(c=>({x:gsap.quickSetter(c,'x','px'),y:gsap.quickSetter(c,'y','px'),scale:gsap.quickSetter(c,'scale'),ry:gsap.quickSetter(c,'rotationY','deg'),r:gsap.quickSetter(c,'rotation','deg'),opacity:gsap.quickSetter(c,'opacity'),z:gsap.quickSetter(c,'zIndex')}))
    const fx=figure.current?gsap.quickSetter(figure.current,'x','px'):null,fy=figure.current?gsap.quickSetter(figure.current,'y','px'):null
    let w=0,h=0,position=.045,target=.045,twist=.95,twistTarget=.95,phase=0,free=false,visible=true,disposed=false,drag=false,active=-1
@@ -107,14 +128,31 @@ export default function SiteOrbit(){
      const a=i*angleStep-position*angleStep/step+twist
      const depth=Math.cos(a),side=Math.sin(a)
      const front=(depth+1)/2
-     const radius=w*(w<650?.35:.305)
+     const radius=w*(w<650?.37:.355)
      const x=side*radius*(.85+front*.2)+drift*Math.sin(phase*.65+i*2.4)*w*.12
-     const y=vertical*h*1.13+drift*Math.cos(phase*.5+i*1.7)*h*.12
+     const y=vertical*h*1.16+Math.sin(a*2)*h*.023+drift*Math.cos(phase*.5+i*1.7)*h*.12
      const opacity=clamp((.76-Math.abs(vertical))/.16,0,1)
-     const s=setters[i]
+     const s=setters[i],echo=echoes[i],es=echoSetters[i]
+     // Stretch the actual preview toward the nearest wall, not a generic neon gradient.
+     const edgeY=clamp((Math.abs(y)/Math.max(1,h)-.29)/.22,0,1)
+     const edgeX=clamp((Math.abs(x)/Math.max(1,w)-.245)/.12,0,1)*.62
+     const edge=Math.max(edgeY,edgeX)
+     const echoOpacity=edge*opacity*(.32+front*.48)
+     if(echo&&es){
+      if(echoOpacity>.025&&slides[i].image){
+       echo.style.visibility='visible'
+       const dx=edgeY>=edgeX?(side<0?-1:1)*w*.14:Math.sign(x)*w*.30
+       const dy=edgeY>=edgeX?Math.sign(y)*h*.26:y*.23
+       const angle=Math.atan2(dy,dx)*180/Math.PI
+       const len=Math.min(w*.4,Math.hypot(dx,dy)*1.8)
+       echo.style.setProperty('--echo-length',Math.round(len)+'px')
+       echo.style.setProperty('--echo-height',Math.round(clamp(w*.064,42,125))+'px')
+       es.x(x);es.y(y);es.r(angle);es.opacity(echoOpacity)
+      }else if(echo.style.visibility!=='hidden'){echo.style.visibility='hidden';es.opacity(0)}
+     }
      if(opacity===0){if(card.style.visibility!=='hidden'){card.style.visibility='hidden';card.style.pointerEvents='none';card.tabIndex=-1}return}
      if(card.style.visibility==='hidden')card.style.visibility='visible'
-     s.x(x);s.y(y);s.scale(.72+front*.42);s.ry(-side*56);s.r(-side*5+vertical*8);s.opacity(opacity*(.58+front*.42));card.style.setProperty('--orbit-depth',String(.62+front*.38));s.z(Math.round(100+depth*75))
+     s.x(x);s.y(y);s.scale(.72+front*.42);s.ry(-side*73);s.r(-side*4+vertical*8);s.opacity(opacity*(.48+front*.52));card.style.setProperty('--orbit-depth',String(.67+front*.33));card.style.setProperty('--orbit-bend',(-Math.sign(y)*edgeY*19)+'deg');s.z(Math.round(100+depth*75))
      const hit=opacity>.4&&depth>-.25
      const pe=hit?'auto':'none',tab=hit?0:-1
      if(card.style.pointerEvents!==pe)card.style.pointerEvents=pe
@@ -135,7 +173,7 @@ export default function SiteOrbit(){
     const motion=kingMotion.current
     const changed=Math.abs(motion.yaw-yaw)+Math.abs(motion.roll-roll)+Math.abs(motion.pitch-pitch)>.0001
     motion.yaw=yaw;motion.roll=roll;motion.pitch=pitch
-    motion.cards=cards.map((card,i)=>{const v=wrap(i*step-position+span/2,span)-span/2;const a=i*angleStep-position*angleStep/step+twist;return {src:slides[i].image,x:Math.sin(a)*2.8+drift*Math.sin(phase*.65+i*2.4)*1.1,y:-v*8-drift*Math.cos(phase*.5+i*1.7)*.9,z:Math.cos(a)*2.8,visible:card.style.visibility!=='hidden'}})
+    motion.cards=cards.map((card,i)=>{const v=wrap(i*step-position+span/2,span)-span/2;const a=i*angleStep-position*angleStep/step+twist;return {src:slides[i].image,x:Math.sin(a)*2.8+drift*Math.sin(phase*.65+i*2.4)*1.1,y:-v*8-Math.sin(a*2)*.16-drift*Math.cos(phase*.5+i*1.7)*.9,z:Math.cos(a)*2.8,visible:card.style.visibility!=='hidden'}})
     figure.current?.style.setProperty('--king-roll',roll+'rad')
     if(changed)motion.requestRender?.()
    }
@@ -270,6 +308,10 @@ export default function SiteOrbit(){
     phase+=dt;drift+=(Number(free)-drift)*(1-Math.exp(-dt*2.5));if(free){spinX+=dt*.22;spinY+=dt*.31;spinZ+=dt*.16}else{spinX=.17;spinY=.42+phase*.28;spinZ=-.44}
     frameCount++;frameSum+=delta;frameWorst=Math.max(frameWorst,delta);if(frameCount>=120){el.dataset.frameMs=(frameSum/frameCount).toFixed(2);el.dataset.frameMaxMs=frameWorst.toFixed(2);frameCount=0;frameSum=0;frameWorst=0}
     if(!pointer&&now-lastWheel>90&&now-lastWheel<260){target+=clamp(velocity,-1.5,1.5)*dt*.12;twistTarget+=clamp(angularVelocity,-3,3)*dt*.12;velocity*=.88;angularVelocity*=.88}
+    // Resume gentle autonomous rotation only after manual interaction has ended.
+    if(!pointer&&!inspect&&!hoverKing&&now-lastInteraction>1600&&!area.matches(':focus-within')){
+     target+=dt*(free?.027:.012);twistTarget+=dt*(free?.19:.085)
+    }
     const a=1-Math.exp(-dt*(drag?20:8))
     position+=(target-position)*a;twist+=(twistTarget-twist)*a
     normalize()
@@ -293,6 +335,7 @@ export default function SiteOrbit(){
  return <section ref={root} className="ref-orbit" aria-label="Портфоліо сайтів" data-lenis-prevent>
   <h1 className="ref-sr-only">Наші сайти — PTS Cooperation</h1>
   <div className="ref-orbit-stage" ref={stage}>
+   <div className="ref-orbit-trails" aria-hidden="true">{slides.map(slide=><div key={slide.id} className="ref-orbit-echo" style={slide.image?{backgroundImage:`url(${JSON.stringify(slide.image)})`}:undefined}/>)}</div>
    <div className="ref-figure" ref={figure}>
     <div className={'ref-king-fallback'+(modelReady?' is-hidden':'')}><img className="ref-brand-king" src="/art/checkmate-king.svg" alt="" decoding="async"/></div>
     {modelEnabled&&!modelFailed&&<div className={"ref-king-canvas"+(modelReady?" is-ready":"")} aria-hidden="true"><KingModel motion={kingMotion} onReady={onModelReady} onFailure={onModelFailure}/></div>}
@@ -305,10 +348,10 @@ export default function SiteOrbit(){
   <div className="ref-bottom-left">СКРОЛ / ПЕРЕТЯГУВАННЯ <span>↕ ↔</span><span className="ref-mobile-count">ПРОЄКТИ / {String(focused+1).padStart(2,'0')} / {sites.length}</span></div>
   <button type="button" className="ref-gravity" aria-pressed={floating} onClick={()=>actions.current.gravity(!floating)}>ZERO GRAVITY <span className={floating?'is-on':''}><i/></span></button>
   <nav className="ref-accessible-links" aria-label="Усі 20 сайтів портфоліо"><ol>{sites.map((site,i)=><li key={site.slug}><a href={site.url} target="_blank" rel="noopener noreferrer" onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();setSelected(i)}}>{site.name}</a></li>)}</ol></nav>
-  <dialog ref={dialog} className="ref-project-dialog" onClose={()=>setSelected(null)} onClick={e=>{if(e.target===e.currentTarget)setSelected(null)}} data-lenis-prevent aria-label={project?.name||'Проєкт'}>
+  <dialog ref={dialog} className="ref-project-dialog" onClose={()=>setSelected(null)} onCancel={e=>{e.preventDefault();closeProject()}} onClick={e=>{if(e.target===e.currentTarget)closeProject()}} data-lenis-prevent aria-label={project?.name||'Проєкт'}>
    {project&&<article className="ref-project-panel">
     <div className="ref-project-info">
-     <button type="button" className="ref-close" aria-label="Закрити проєкт" onClick={()=>setSelected(null)}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/></svg></button>
+     <button type="button" className="ref-close" aria-label="Закрити проєкт" onClick={closeProject}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/></svg></button>
      <h2 className="ref-project-heading" tabIndex={-1}>{project.name}</h2><p>{project.description}</p>
      <div className="ref-project-meta"><span>ПРОЄКТ</span><b>{project.name}</b><span>НАПРЯМ</span><b>ВЕБРОЗРОБКА</b><span>САЙТ</span><a href={project.url} target="_blank" rel="noopener noreferrer">{new URL(project.url).hostname} ↗</a></div>
      <a className="ref-project-logo" href={project.url} target="_blank" rel="noopener noreferrer" aria-label="Відкрити сайт"><img src="/intro/logo-mark.svg" alt="PTS"/></a>
