@@ -1,4 +1,6 @@
-import SplitHeading from '@/components/motion/SplitHeading'
-import Reveal from '@/components/motion/Reveal'
+import StudioMotion from '@/components/studio/StudioMotion'
+import {StudioTitle,StudioIndex,StudioButton} from '@/components/studio/StudioContent'
+import ContactBrief from '@/components/studio/ContactBrief'
+import '../studio-redesign.css'
 export const metadata={title:'Про нас'}
-export default function About(){return <section className="detail about"><p className="eyebrow">ПРО PTS COOPERATION</p><SplitHeading as="h1">МИСЛИМО<br/>СТРАТЕГІЧНО<span className="dot">.</span></SplitHeading><Reveal><p>PTS Cooperation — команда performance marketing. Поєднуємо стратегію, креатив, веброзробку, рекламу й аналітику в єдину систему.</p></Reveal><div id="contact"><SplitHeading>ОБГОВОРИМО ПРОЄКТ<span className="dot">.</span></SplitHeading><p>Контактні дані агенції будуть додані після підтвердження.</p></div></section>}
+export default function About(){return <StudioMotion><StudioTitle kicker="PTS COOPERATION" title="Про нас" description="Команда performance-маркетингу, веброзробки та аналітики."/><section className="studio-about" data-studio-reveal><img src="/story/approach-backdrop.webp" alt="" loading="lazy"/><div><h2>Весь digital. Один напрямок<span>.</span></h2><p>Поєднуємо стратегію, креатив, веброзробку, рекламу й аналітику в єдину систему.</p><StudioButton href="/services">Наші послуги</StudioButton><StudioButton href="/team" light>Наша команда</StudioButton></div></section><ContactBrief/><StudioIndex/></StudioMotion>}
