@@ -55,9 +55,9 @@ html.pts-zero-gravity .ref-project-dialog[open]{filter:invert(1)}
 /* Screen-space light echoes: real preview colors stretch toward the room edges. */
 .ref-orbit-live .ref-orbit-stage{perspective:1250px;background:#fdfdfd}
 .ref-orbit-live .ref-orbit-stage:after{background:linear-gradient(180deg,#fdfdfd65,transparent 7%,transparent 93%,#fdfdfd55);z-index:250}
-.ref-orbit-trails{display:none}
-.ref-orbit-live .ref-orbit-trails{display:block;position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
-.ref-orbit-echo{position:absolute;left:50%;top:50%;width:var(--echo-length,240px);height:var(--echo-height,90px);margin-top:calc(var(--echo-height,90px) * -.5);transform-origin:0 50%;background-size:100% 100%;background-position:center;filter:blur(19px) saturate(1.55);mask-image:linear-gradient(90deg,#000 0%,#000b 25%,#0005 57%,transparent 100%);-webkit-mask-image:linear-gradient(90deg,#000 0%,#000b 25%,#0005 57%,transparent 100%);opacity:0;visibility:hidden;pointer-events:none}
+
+
+
 .ref-orbit-live .ref-orbit-card img{border-radius:5px;box-shadow:0 3px 12px #00000015;transform:perspective(850px) rotateX(var(--orbit-bend,0deg));transform-origin:center;transition:scale .25s,box-shadow .25s,filter .25s}
 .ref-orbit-live .ref-orbit-card:hover img{transform:none}
 .ref-project-dialog[open]{width:min(94vw,1800px);height:88dvh;max-height:calc(100dvh - 24px);border-radius:9px;overflow:hidden;box-shadow:0 24px 90px #0005;background:#fff}
@@ -75,8 +75,8 @@ html.pts-zero-gravity .ref-project-dialog[open]{filter:invert(1)}
 @media(prefers-reduced-motion:no-preference) and (min-width:769px){
  .pts-browser-static .ref-gallery-frame img{transform:none;opacity:1}
 }
-@media(max-width:768px){.ref-project-dialog[open]{width:100vw;height:100dvh;max-height:100dvh;border-radius:0}.ref-orbit-echo{filter:blur(12px)}.ref-project-dialog::backdrop{backdrop-filter:blur(7px)}}
-@media(prefers-reduced-motion:reduce){.ref-orbit-trails{display:none!important}.ref-project-dialog[open] .ref-project-info,.ref-project-dialog[open] .pts-browser,.ref-project-dialog::backdrop{animation:none!important}.pts-browser-static .ref-gallery-frame img{transform:none!important;opacity:1!important}}
+@media(max-width:768px){.ref-project-dialog[open]{width:100vw;height:100dvh;max-height:100dvh;border-radius:0}.ref-project-dialog::backdrop{backdrop-filter:blur(7px)}}
+@media(prefers-reduced-motion:reduce){.ref-project-dialog[open] .ref-project-info,.ref-project-dialog[open] .pts-browser,.ref-project-dialog::backdrop{animation:none!important}.pts-browser-static .ref-gallery-frame img{transform:none!important;opacity:1!important}}
 
 /* The live-browser expand control must still occupy the full viewport. */
 .ref-project-dialog[open]:has(.pts-browser-expanded){width:100vw;height:100dvh;max-height:none;border-radius:0}
@@ -97,10 +97,10 @@ html.pts-zero-gravity .ref-project-dialog[open]{filter:invert(1)}
  .ref-project-dialog .pts-browser-static .ref-gallery-frame[data-warp-ready=true] .pts-gallery-warp{display:block}
 }
 /* The source texture is deliberately visible beyond the card silhouette. */
-.ref-orbit-live .ref-orbit-trails{z-index:23;overflow:visible}
-.ref-orbit-live .ref-orbit-echo{filter:blur(15px) saturate(1.9) contrast(1.22);background-size:100% 100%;mask-image:linear-gradient(90deg,transparent 0%,#000 8%,#000 27%,#000c 48%,#0005 76%,transparent 100%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 8%,#000 27%,#000c 48%,#0005 76%,transparent 100%);mix-blend-mode:multiply}
+
+
 .ref-orbit-live .ref-orbit-stage:after{background:linear-gradient(180deg,#fdfdfd15,transparent 4%,transparent 96%,#fdfdfd15)}
-@media(max-width:768px){.ref-orbit-live .ref-orbit-echo{filter:blur(10px) saturate(1.7) contrast(1.2)}.ref-project-dialog .pts-browser-static{padding:8px}.ref-project-dialog .pts-browser-static .ref-gallery-content{gap:12px}}
+@media(max-width:768px){.ref-project-dialog .pts-browser-static{padding:8px}.ref-project-dialog .pts-browser-static .ref-gallery-content{gap:12px}}
 
 /* Phone composition is independent of the desktop room. */
 .ref-mobile-project-nav{display:none}
@@ -113,8 +113,8 @@ html.pts-zero-gravity .ref-project-dialog[open]{filter:invert(1)}
  .ref-orbit-live .ref-orbit-card img{border-radius:5px;transform:none;box-shadow:0 3px 10px #00000016}
  .ref-orbit-live .ref-orbit-card:hover img{scale:1;box-shadow:0 3px 10px #00000016}
  .ref-orbit-live .ref-orbit-stage:after{background:linear-gradient(180deg,#fdfdfd22,transparent 6%,transparent 94%,#fdfdfd22)}
- .ref-orbit-live .ref-orbit-echo{background-image:none!important;filter:none;mix-blend-mode:normal;mask-image:none;-webkit-mask-image:none;overflow:visible}
- .ref-orbit-live .ref-orbit-echo:before{content:'';position:absolute;inset:-12px;background-image:var(--echo-image);background-position:center;background-size:100% 100%;filter:blur(13px) saturate(1.65);-webkit-filter:blur(13px) saturate(1.65);mask-image:radial-gradient(ellipse at 38% 50%,#000 4%,#000b 28%,transparent 70%);-webkit-mask-image:radial-gradient(ellipse at 38% 50%,#000 4%,#000b 28%,transparent 70%);pointer-events:none}
+
+
  .ref-orbit-live .ref-mobile-project-nav{position:absolute;z-index:301;left:14px;right:14px;bottom:calc(35px + env(safe-area-inset-bottom,0px));height:47px;display:grid;grid-template-columns:42px minmax(0,1fr) 42px;align-items:center;border-top:1px solid #1112;border-bottom:1px solid #1112;background:#fdfdfd;gap:6px}
  .ref-mobile-project-nav button{border:0;background:none;color:#111;min-width:0;cursor:pointer;touch-action:manipulation}
  .ref-mobile-arrow{height:44px;font-size:21px}
@@ -126,4 +126,15 @@ html.pts-zero-gravity .ref-project-dialog[open]{filter:invert(1)}
  .ref-orbit-live .ref-gravity{bottom:calc(8px + env(safe-area-inset-bottom,0px));right:14px;min-height:24px;gap:5px;font-size:8px}
  .ref-orbit-live .ref-king-control:not(:disabled){inset:8% 8% 1%}
  .ref-king-control>span{font-size:7px;padding:4px 6px}
+}
+
+/* Optical diffusion is drawn into one transparent raster behind the cards.
+   No transformed HTML background, clipping mask, or rectangular image edge. */
+.ref-orbit-diffusion{display:none}
+.ref-orbit-live .ref-orbit-diffusion{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+@media(prefers-reduced-motion:reduce){.ref-orbit-diffusion{display:none!important}}
+/* The reference uses subtle room seams; keep them behind the light and cards. */
+@media(min-width:769px){
+ .ref-orbit-live .ref-orbit-stage{background:radial-gradient(ellipse at 50% 50%,#fff 0%,#fdfdfd 72%,#fafafa 100%)}
+ .ref-orbit-live .ref-orbit-stage:before{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;background-image:repeating-linear-gradient(90deg,transparent 0,transparent calc(14.3% - 1px),#14141406 calc(14.3% - 1px),#14141406 14.3%),radial-gradient(ellipse 115% 29% at 50% 0%,transparent 98.8%,#14141408 99.1%,transparent 99.6%),radial-gradient(ellipse 115% 29% at 50% 100%,transparent 98.8%,#14141408 99.1%,transparent 99.6%)}
 }
