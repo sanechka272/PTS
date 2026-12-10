@@ -34,12 +34,12 @@ export async function activateSound(on:boolean){
  enabled=on;try{localStorage.setItem(key,on?'on':'off')}catch{}
  if(!on){if(engine){updateMix();engine.track.pause();window.clearInterval(engine.timer);engine.timer=0}return}
  if(!engine){
-  const Audio=window.AudioContext??(window as Window&{webkitAudioContext?:typeof AudioContext}).webkitAudioContext
-  if(!Audio)return
-  const ctx=new Audio(),master=ctx.createGain(),site=ctx.createGain(),game=ctx.createGain(),filter=ctx.createBiquadFilter()
+  const AudioContextCtor=window.AudioContext??(window as Window&{webkitAudioContext?:typeof AudioContext}).webkitAudioContext
+  if(!AudioContextCtor)return
+  const ctx=new AudioContextCtor(),master=ctx.createGain(),site=ctx.createGain(),game=ctx.createGain(),filter=ctx.createBiquadFilter()
   filter.type='lowpass';filter.frequency.value=420;master.gain.value=0;site.gain.value=0;game.gain.value=0
   site.connect(master);game.connect(filter);filter.connect(master);master.connect(ctx.destination)
-  const track=new Audio('/audio/pts-after-dark.wav');track.loop=true;track.preload='none';track.preservesPitch=true;track.playbackRate=gravity ? .6 : 1
+  const track=document.createElement('audio');track.src='/audio/pts-after-dark.wav';track.loop=true;track.preload='none';track.preservesPitch=true;track.playbackRate=gravity ? .6 : 1
   const source=ctx.createMediaElementSource(track);source.connect(site)
   engine={ctx,master,site,game,filter,timer:0,beat:0,track,source}
  }
