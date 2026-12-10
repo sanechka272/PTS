@@ -12,15 +12,15 @@ function note(bus:AudioNode,frequency:number,time:number,duration:number,volume:
 function updateMix(){
  if(!engine)return
  const {ctx,master,site,game,filter}=engine,t=ctx.currentTime
- master.gain.setTargetAtTime(enabled&&!document.hidden?.65:0,t,.12)
- site.gain.setTargetAtTime(playingGame?0:peek?.06:.25,t,.25)
- game.gain.setTargetAtTime(playingGame?.22:peek?.20:0,t,.3)
+ master.gain.setTargetAtTime(enabled&&!document.hidden ? .65 : 0,t,.12)
+ site.gain.setTargetAtTime(playingGame ? 0 : peek ? .06 : .25,t,.25)
+ game.gain.setTargetAtTime(playingGame ? .22 : peek ? .20 : 0,t,.3)
  filter.frequency.setTargetAtTime(playingGame?3500:peek?1900:420,t,2.2)
 }
 const bass=[55,55,65.406,49],arp=[0,7,12,7,3,10,15,10]
 function tick(){
  if(!engine||!enabled||document.hidden||engine.ctx.state!=='running')return
- const e=engine,t=e.ctx.currentTime+.025,n=e.beat++,rate=gravity?.6:1,root=bass[Math.floor(n/8)%bass.length]
+ const e=engine,t=e.ctx.currentTime+.025,n=e.beat++,rate=gravity ? .6 : 1,root=bass[Math.floor(n/8)%bass.length]
  if(n%4===0)note(e.site,root,t,.7/rate,.08,'sine')
  note(e.site,root*4*Math.pow(2,arp[n%8]/12),t,.22/rate,.018,'triangle')
  if(playingGame||peek){

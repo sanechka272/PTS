@@ -18,7 +18,8 @@ export default function NotFound(){
  const root=useRef<HTMLElement>(null),canvas=useRef<HTMLCanvasElement>(null),game=useRef({start:()=>{}})
  const [phase,setPhase]=useState<Phase>('idle'),[score,setScore]=useState(0),[best,setBest]=useState(0),[world,setWorld]=useState(0),[won,setWon]=useState(false)
  useEffect(()=>{
-  const el=root.current,cv=canvas.current,ctx=cv?.getContext('2d');if(!el||!cv||!ctx)return
+  const el=root.current,cv=canvas.current,context=cv?.getContext('2d');if(!el||!cv||!context)return
+  const ctx=context
   let alive=true,raf=0,W=360,H=240,last=0,time=0,spawn=0,bonus=0,points=0,level=0,mode:Phase='idle',x=180,target=180,hitFlash=0,win=false
   let obstacles:Obstacle[]=[],spriteReady=false,sprite=new Image(),keys=new Set<string>()
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches

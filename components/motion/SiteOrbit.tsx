@@ -64,11 +64,12 @@ export default function SiteOrbit(){
  },[floating])
  useEffect(()=>{
   const d=dialog.current;if(!d)return
+  let animation:Animation|undefined
   if(selected!==null){
    modal.current=true
    previousFocus.current=document.activeElement instanceof HTMLElement?document.activeElement:null
    if(!d.open){d.showModal();const rect=clickRect.current;clickRect.current=null
-    if(rect&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){const end=d.getBoundingClientRect();d.animate([{transformOrigin:'center',transform:'translate('+(rect.left+rect.width/2-end.left-end.width/2)+'px,'+(rect.top+rect.height/2-end.top-end.height/2)+'px) scale('+Math.max(.06,rect.width/end.width)+','+Math.max(.06,rect.height/end.height)+')',opacity:.65},{transform:'none',opacity:1}],{duration:530,easing:'cubic-bezier(.2,.8,.2,1)'})}
+    if(rect&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){const end=d.getBoundingClientRect();animation=d.animate([{transformOrigin:'center',transform:'translate('+(rect.left+rect.width/2-end.left-end.width/2)+'px,'+(rect.top+rect.height/2-end.top-end.height/2)+'px) scale('+Math.max(.06,rect.width/end.width)+','+Math.max(.06,rect.height/end.height)+')',opacity:.65},{transform:'none',opacity:1}],{duration:530,easing:'cubic-bezier(.2,.8,.2,1)'})}
    }
    if(gallery.current)gallery.current.scrollTop=0
   }else{
@@ -76,6 +77,7 @@ export default function SiteOrbit(){
    if(d.open)d.close()
    previousFocus.current?.focus({preventScroll:true})
   }
+  return()=>animation?.cancel()
  },[selected])
  useGSAP(()=>{
   const el=root.current,area=stage.current
@@ -126,7 +128,7 @@ export default function SiteOrbit(){
     const motion=kingMotion.current
     const changed=Math.abs(motion.yaw-yaw)+Math.abs(motion.roll-roll)+Math.abs(motion.pitch-pitch)>.0001
     motion.yaw=yaw;motion.roll=roll;motion.pitch=pitch
-    motion.cards=cards.map((card,i)=>{const v=wrap(i*step-position+span/2,span)-span/2;const a=i*angleStep-position*angleStep/step+twist;return {src:slides[i].image,x:Math.sin(a)*2.8,y:-v*8,z:Math.cos(a)*2.8,visible:card.style.visibility!=='hidden'}})
+    motion.cards=cards.map((card,i)=>{const v=wrap(i*step-position+span/2,span)-span/2;const a=i*angleStep-position*angleStep/step+twist;return {src:slides[i].image,x:Math.sin(a)*2.8+drift*Math.sin(phase*.65+i*2.4)*1.1,y:-v*8-drift*Math.cos(phase*.5+i*1.7)*.9,z:Math.cos(a)*2.8,visible:card.style.visibility!=='hidden'}})
     figure.current?.style.setProperty('--king-roll',roll+'rad')
     if(changed)motion.requestRender?.()
    }
@@ -246,8 +248,9 @@ export default function SiteOrbit(){
   </div>
   <aside className="ref-left-note"><span>PTS / SELECTED CLIENTS</span><div>{sites.length} <b>ПРОЄКТІВ</b></div></aside>
   <aside className="ref-featured"><p><i/> ПРОЄКТИ / {sites.length} <span className="ref-current-count">{String(focused+1).padStart(2,'0')}/{sites.length}</span></p>{sites.map((p,i)=><button type="button" key={p.slug} onMouseEnter={()=>scheduleWarm(p.url)} onMouseLeave={cancelWarm} onFocus={()=>scheduleWarm(p.url)} onBlur={cancelWarm} onClick={()=>{cancelWarm();warmProject(p.url);setSelected(i)}} className={focused===i?'is-current':''}>{p.name}</button>)}</aside>
-  <div className="ref-bottom-left">СКРОЛ / ПЕРЕТЯГУВАННЯ <span>↕ ↔</span></div>
+  <div className="ref-bottom-left">СКРОЛ / ПЕРЕТЯГУВАННЯ <span>↕ ↔</span><span className="ref-mobile-count">ПРОЄКТИ / {String(focused+1).padStart(2,'0')} / {sites.length}</span></div>
   <button type="button" className="ref-gravity" aria-pressed={floating} onClick={()=>actions.current.gravity(!floating)}>ZERO GRAVITY <span className={floating?'is-on':''}><i/></span></button>
+  <nav className="ref-accessible-links" aria-label="Усі 20 сайтів портфоліо"><ol>{sites.map((site,i)=><li key={site.slug}><a href={site.url} target="_blank" rel="noopener noreferrer" onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();setSelected(i)}}>{site.name}</a></li>)}</ol></nav>
   <dialog ref={dialog} className="ref-project-dialog" onClose={()=>setSelected(null)} onClick={e=>{if(e.target===e.currentTarget)setSelected(null)}} data-lenis-prevent aria-label={project?.name||'Проєкт'}>
    {project&&<article className="ref-project-panel">
     <div className="ref-project-info">

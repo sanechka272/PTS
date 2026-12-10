@@ -22,7 +22,7 @@ export function useKingEffects(group:RefObject<T.Group|null>,model:T.Object3D,mo
   const cards=Array.from({length:20},()=>{const mesh=new T.Mesh(new T.PlaneGeometry(2.4,1.5),new T.MeshBasicMaterial({color:0x888888,side:T.DoubleSide,toneMapped:false}));mesh.visible=false;scene.add(mesh);return {mesh,src:null,token:0,texture:null} as Card})
   const rt:Runtime={scene,cube,cams,cards,face:0,canvas,ctx,trail,pointer:new T.Vector2(),inside:false,dirty:false,last:new T.Vector2(-1,-1),ray:new T.Raycaster(),resolution:new T.Vector2(1,1),alive:true,frame:0}
   runtime.current=rt
-  const owned:{mesh:T.Mesh;original:T.Material|T.Material[];material:T.MeshPhysicalMaterial}[]=[]
+  const owned:{mesh:T.Mesh;original:T.Material|T.Material[];material:T.MeshPhysicalMaterial;originalGeometry:T.BufferGeometry;geometry:T.BufferGeometry}[]=[]
   model.traverse(o=>{
    if(!(o instanceof T.Mesh)||Array.isArray(o.material)||!(o.material instanceof T.MeshPhysicalMaterial||o.material instanceof T.MeshStandardMaterial))return
    const original=o.material
@@ -45,7 +45,8 @@ export function useKingEffects(group:RefObject<T.Group|null>,model:T.Object3D,mo
        #include <opaque_fragment>`)
    }
    material.customProgramCacheKey=()=> 'pts-king-reflection-trail-v1'
-   owned.push({mesh:o,original,material});o.material=material
+   const originalGeometry=o.geometry,geometry=originalGeometry.clone();o.geometry=geometry
+   owned.push({mesh:o,original,material,originalGeometry,geometry});o.material=material
   })
   const stage=gl.domElement.closest('.ref-orbit-stage')
   const move=(event:Event)=>{
@@ -91,7 +92,7 @@ export function useKingEffects(group:RefObject<T.Group|null>,model:T.Object3D,mo
    rt.alive=false;runtime.current=null;renderWork.current=null
    stage?.removeEventListener('pointermove',move);stage?.removeEventListener('pointerleave',leave)
    cards.forEach(c=>{c.token++;c.texture?.dispose();c.mesh.geometry.dispose();c.mesh.material.dispose();scene.remove(c.mesh)})
-   owned.forEach(({mesh,original,material})=>{mesh.material=original;material.dispose()})
+   owned.forEach(({mesh,original,material,originalGeometry,geometry})=>{mesh.material=original;mesh.geometry=originalGeometry;material.dispose();geometry.dispose()})
    trail.dispose();cube.dispose()
   }
  },[gl,model,motion,invalidate])
@@ -99,7 +100,7 @@ export function useKingEffects(group:RefObject<T.Group|null>,model:T.Object3D,mo
  useFrame(()=>{
   const rt=runtime.current;if(!rt)return
   gl.getDrawingBufferSize(rt.resolution)
-  if(++rt.frame%2===0)renderWork.current?.()
+  rt.frame++;renderWork.current?.()
   const {ctx,canvas,trail}=rt
   ctx.globalCompositeOperation='destination-in';ctx.fillStyle='rgba(0,0,0,'+TRAIL.decay+')';ctx.fillRect(0,0,canvas.width,canvas.height)
   ctx.globalCompositeOperation='source-over'

@@ -16,5 +16,15 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-audit --no-fund
+      - run: node --experimental-strip-types scripts/verify-frame-policy.mjs
       - run: npm run build
       - run: npm run typecheck
+      - run: npm install --no-save --package-lock=false --ignore-scripts playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Browser smoke and frame-time check
+        run: |
+          npm run start -- --hostname 127.0.0.1 > /tmp/pts-next.log 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER" || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3000/sites >/dev/null && break; sleep 1; done
+          node scripts/verify-sites.mjs

@@ -55,7 +55,7 @@ function King({motion,onReady,onFailure}:Props){
  const model=useMemo(()=>scene.clone(true),[scene])
  useKingEffects(group,model,motion)
  const ready=useRef(false)
- const slow=useRef(0),last=useRef(0),reduced=useRef(false)
+ const slow=useRef(0),last=useRef(0),reduced=useRef(false),samples=useRef<number[]>([])
  const {invalidate,gl,setDpr}=useThree()
  useEffect(()=>{
   motion.current.requestRender=invalidate
@@ -68,6 +68,7 @@ function King({motion,onReady,onFailure}:Props){
   if(group.current){const m=motion.current;group.current.rotation.set(m.pitch,m.yaw,m.roll,'YXZ')}
   if(!ready.current){ready.current=true;onReady()}
   const now=performance.now(),dt=now-last.current;last.current=now
+  if(dt>0&&dt<250){samples.current.push(dt);if(samples.current.length===120){const sorted=samples.current.slice().sort((a,b)=>a-b),host=gl.domElement.closest<HTMLElement>('.ref-orbit');if(host){host.dataset.kingFrameMs=(sorted.reduce((a,b)=>a+b,0)/sorted.length).toFixed(2);host.dataset.kingP95Ms=sorted[113].toFixed(2)}samples.current=[]}}
   if(dt>28&&dt<140)slow.current++;else slow.current=Math.max(0,slow.current-1)
   if(slow.current>22&&!reduced.current){reduced.current=true;setDpr(Math.min(1,gl.getPixelRatio()))}
  })

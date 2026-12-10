@@ -37,9 +37,9 @@ export default function OpeningIntro(){
     .fromTo('.pts-loader-half:last-child',{xPercent:58,skewY:13,rotation:8,scaleY:.72},{xPercent:0,skewY:0,rotation:0,scaleY:1,duration:MOTION.loaderJoin,ease:'expo.out'},0)
     .from('.pts-loader-caption',{opacity:0,y:8,duration:.45},.14)
    tl.play()
-   ready.then(()=>{if(!alive||finished)return;clearTimeout(waitTimer);tl?.to('.pts-loader-half:first-child',{xPercent:-42,skewY:12,duration:MOTION.loaderSplit,ease:MOTION.easeIn},'>').to('.pts-loader-half:last-child',{xPercent:42,skewY:-12,duration:MOTION.loaderSplit,ease:MOTION.easeIn},'<').to(el,{clipPath:'inset(0 0 100% 0)',duration:MOTION.loaderLift,ease:MOTION.easeBoth,onComplete:finish},'-=.12')})
+   ready.then(()=>{if(!alive||finished)return;clearTimeout(waitTimer);tl?.to('.pts-loader-half:first-child',{xPercent:-42,skewY:12,duration:MOTION.loaderSplit,ease:MOTION.easeIn},'>').to('.pts-loader-half:last-child',{xPercent:42,skewY:-12,duration:MOTION.loaderSplit,ease:MOTION.easeIn},'<').to(el,{clipPath:'inset(0 0 100% 0)',duration:MOTION.loaderLift,ease:MOTION.easeBoth,onComplete:finish},'-=.12').play()})
   }
-  return()=>{alive=false;controller.abort();clearTimeout(watchdog);clearTimeout(waitTimer);cancelAnimationFrame(frame);tl?.kill();html.removeAttribute('data-pts-intro');window.removeEventListener('keydown',skip);media.removeEventListener('change',changed)}
+  return()=>{alive=false;controller.abort();clearTimeout(watchdog);clearTimeout(waitTimer);cancelAnimationFrame(frame);tl?.kill();window.removeEventListener('keydown',skip);media.removeEventListener('change',changed)}
  },{scope:root})
  return <div ref={root} className="opening-intro pts-session-loader" aria-hidden="true" data-lenis-prevent><div className="pts-loader-logo"><div className="pts-loader-half"/><div className="pts-loader-half"/></div><div className="pts-loader-caption">PTS COOPERATION <span>/</span> NEXT MOVE</div></div>
 }
