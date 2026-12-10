@@ -53,34 +53,54 @@ export default function ProjectGallery({project,scrollRef}:{project:WebsitePortf
   document.addEventListener('keydown',onKey,true)
   return()=>document.removeEventListener('keydown',onKey,true)
  },[expanded])
- // A native scroll-linked perspective reveal for the photo gallery. No wheel interception.
+ // Cylindrical screen-space projection: each horizontal image slice bends
+ // according to its actual position in the viewport, not the image's center.
+ // Native scrolling remains the source of truth (including Safari).
  useEffect(()=>{
   const scroller=staticScroll.current
   if(mode!=='gallery'||!scroller)return
   const media=window.matchMedia('(prefers-reduced-motion: no-preference) and (min-width:769px)')
   const frames=Array.from(scroller.querySelectorAll<HTMLElement>('.ref-gallery-frame'))
   let raf=0
-  const clamp=(v:number,min:number,max:number)=>Math.max(min,Math.min(max,v))
-  const reset=()=>{frames.forEach(frame=>{for(const key of ['--pts-gallery-y','--pts-gallery-tilt','--pts-gallery-scale','--pts-gallery-opacity'])frame.style.removeProperty(key)})}
+  const reset=()=>frames.forEach(frame=>{delete frame.dataset.warpReady})
   const draw=()=>{
    raf=0
    if(!media.matches){reset();return}
    const bounds=scroller.getBoundingClientRect(),height=Math.max(1,scroller.clientHeight)
+   const center=bounds.top+height/2
+   const dpr=Math.min(window.devicePixelRatio||1,1.5)
    for(const frame of frames){
+    const image=frame.querySelector('img'),canvas=frame.querySelector('canvas')
+    if(!image||!canvas||!image.complete||!image.naturalWidth)continue
     const rect=frame.getBoundingClientRect()
-    const lower=clamp((rect.top-bounds.top-height*.55)/(height*.45),0,1)
-    const upper=clamp((bounds.top+height*.18-rect.bottom)/(height*.18),0,1)
-    const edge=Math.max(lower,upper)
-    frame.style.setProperty('--pts-gallery-y',String(Math.round((lower-upper)*21))+'px')
-    frame.style.setProperty('--pts-gallery-tilt',String((lower-upper)*13)+'deg')
-    frame.style.setProperty('--pts-gallery-scale',String(1-edge*.045))
-    frame.style.setProperty('--pts-gallery-opacity',String(1-edge*.22))
+    if(rect.bottom<bounds.top-40||rect.top>bounds.bottom+40)continue
+    const w=Math.round(rect.width*dpr),h=Math.round(rect.height*dpr)
+    if(w<2||h<2)continue
+    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+    const ctx=canvas.getContext('2d');if(!ctx)continue
+    ctx.clearRect(0,0,w,h)
+    ctx.imageSmoothingEnabled=true
+    ctx.imageSmoothingQuality='high'
+    const strip=Math.max(2,Math.round(3*dpr))
+    // Each row is widest at the viewport equator and smoothly contracts
+    // toward its upper/lower poles. All neighboring rows remain connected.
+    for(let y=0;y<h;y+=strip){
+     const rows=Math.min(strip,h-y)
+     const relative=(rect.top+(y+rows*.5)/dpr-center)/(height*.52)
+     const t=Math.min(1.25,Math.abs(relative))
+     const widthScale=1-.112*Math.min(1,t*t)
+     const dw=w*widthScale,dx=(w-dw)*.5
+     const sy=y/h*image.naturalHeight,sh=rows/h*image.naturalHeight
+     ctx.drawImage(image,0,sy,image.naturalWidth,sh,dx,y,dw,rows)
+    }
+    frame.dataset.warpReady='true'
    }
   }
   const schedule=()=>{if(!raf)raf=requestAnimationFrame(draw)}
   const observer=new ResizeObserver(schedule);observer.observe(scroller)
+  frames.forEach(frame=>{observer.observe(frame);frame.querySelector('img')?.addEventListener('load',schedule)})
   scroller.addEventListener('scroll',schedule,{passive:true});media.addEventListener('change',schedule);schedule()
-  return()=>{cancelAnimationFrame(raf);observer.disconnect();scroller.removeEventListener('scroll',schedule);media.removeEventListener('change',schedule);reset()}
+  return()=>{cancelAnimationFrame(raf);observer.disconnect();scroller.removeEventListener('scroll',schedule);media.removeEventListener('change',schedule);frames.forEach(frame=>frame.querySelector('img')?.removeEventListener('load',schedule));reset()}
  },[mode,project.slug])
  const reload=()=>{setLoading(true);setTimedOut(false);setRevision(v=>v+1)}
  const showLive=()=>setMode('live')
@@ -122,7 +142,7 @@ export default function ProjectGallery({project,scrollRef}:{project:WebsitePortf
     </div>
     <div className="pts-browser-footer"><span><i className={loading?'is-loading':''}/>{loading?'ПІДКЛЮЧЕННЯ':'IFRAME PREVIEW'}</span><span>Демонстрація · не вводьте персональні дані.</span><button type="button" onClick={showGallery}>Не відображається? ↗</button><a href={project.url} target="_blank" rel="noopener noreferrer">Відкрити сайт ↗</a></div>
    </div>}{(mode==='gallery'||!valid)&&<div ref={staticScroll} className="pts-browser-static"><div className="ref-gallery-content">{framePolicy==='blocked'&&<p role="status" className="ref-portfolio-gallery-note">Сайт забороняє вбудований перегляд. Доступні збережені скриншоти та оригінальний сайт.</p>}
-    {images.length?images.map((src,i)=><figure key={src} className="ref-gallery-frame"><img src={src} alt={project.name+' — '+(i===0?'головна сторінка':'секція '+(i+1))} width={1600} height={1000} decoding="async" loading={i<2?'eager':'lazy'}/></figure>):<div className="ref-portfolio-gallery-note">Прев’ю проєкту тимчасово недоступне.</div>}
+    {images.length?images.map((src,i)=><figure key={src} className="ref-gallery-frame"><img src={src} alt={project.name+' — '+(i===0?'головна сторінка':'секція '+(i+1))} width={1600} height={1000} decoding="async" loading={i<2?'eager':'lazy'}/><canvas className="pts-gallery-warp" aria-hidden="true"/></figure>):<div className="ref-portfolio-gallery-note">Прев’ю проєкту тимчасово недоступне.</div>}
     <a className="ref-gallery-visit" href={project.url} target="_blank" rel="noopener noreferrer">ВІДКРИТИ ВЕБСАЙТ ↗</a>
    </div></div>}
   </div>
