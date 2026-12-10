@@ -3,10 +3,14 @@ import {useEffect,useRef,useState} from 'react'
 import {usePathname} from 'next/navigation'
 import {TransitionLink} from './motion/PageTransition'
 import SoundToggle from './SoundToggle'
-const nav=[['/','Головна'],['/cases','Кейси'],['/sites','Наші сайти'],['/about','Про нас']]
-const extra=[['/#home-approach','Послуги'],['/about#contact','Контакти']]
+const legacyNav=[['/','Головна'],['/cases','Кейси'],['/sites','Наші сайти'],['/about','Про нас']]
+const legacyExtra=[['/#home-approach','Послуги'],['/about#contact','Контакти']]
 export default function Header(){
  const path=usePathname(),[open,setOpen]=useState(false)
+ const protectedRoute=path==='/sites'||path.startsWith('/sites/')
+ const redesigned=path==='/cases'||path.startsWith('/cases/')||path==='/services'||path==='/team'
+ const nav=protectedRoute?legacyNav:[['/about','Про нас'],['/services','Послуги'],['/cases','Кейси'],['/sites','Наші сайти'],['/team','Команда']]
+ const extra=protectedRoute?legacyExtra:[['/','Головна'],['/about#contact','Контакти']]
  const root=useRef<HTMLElement>(null),toggle=useRef<HTMLButtonElement>(null)
  useEffect(()=>{setOpen(false)},[path])
  useEffect(()=>{
@@ -17,11 +21,11 @@ export default function Header(){
   return()=>{window.removeEventListener('keydown',close);window.removeEventListener('pointerdown',outside)}
  },[open])
  const active=(href:string)=>href==='/'?path==='/':path===href||path.startsWith(href+'/')
- return <header ref={root} className="header pts-editorial-nav" data-open={open}>
+ return <header ref={root} className={`header pts-editorial-nav${redesigned?" pts-reference-nav":""}`} data-open={open}>
   <TransitionLink className="pen-brand" href="/" aria-label="PTS — головна" onClick={()=>setOpen(false)}>
    <span className="pen-logo"><img src="/art/pts-official-logo.png" width={338} height={135} alt="PTS"/><b aria-hidden="true"/></span>
    <span className="pen-brand-divider" aria-hidden="true"/>
-   <span className="pen-descriptor">РЕКЛАМНА<br/>АГЕНЦІЯ</span>
+   <span className="pen-descriptor">{redesigned?"COOPERATION":<>РЕКЛАМНА<br/>АГЕНЦІЯ</>}</span>
   </TransitionLink>
   <nav className="pen-desktop" aria-label="Основна навігація">
    {nav.map(([href,label])=><TransitionLink key={href} href={href} aria-current={active(href)?'page':undefined} onClick={()=>setOpen(false)}>{label}</TransitionLink>)}

@@ -1,12 +1,15 @@
 'use client'
 import {useRef} from 'react'
+import {usePathname} from 'next/navigation'
 import {gsap,useGSAP} from '@/lib/gsap'
 import {TransitionLink} from '@/components/motion/PageTransition'
 import CoinDot from './CoinDot'
 export default function SiteFooter(){
+ const path=usePathname()
+ const compact=path==='/cases'||path.startsWith('/cases/')||path==='/services'||path==='/team'
  const root=useRef<HTMLElement>(null)
  useGSAP(()=>{
-  const el=root.current;if(!el)return
+  const el=root.current;if(!el||compact)return
   const mm=gsap.matchMedia()
   mm.add('(prefers-reduced-motion: no-preference)',()=>{
    const tl=gsap.timeline({defaults:{ease:'power3.out'},scrollTrigger:{trigger:el,start:'top 94%',once:true}})
@@ -20,7 +23,8 @@ export default function SiteFooter(){
     .from('small',{y:6,opacity:0,duration:.4},.6)
   })
   return()=>mm.revert()
- },{scope:root})
+ },{scope:root,dependencies:[compact],revertOnUpdate:true})
+ if(compact)return <footer className="pts-reference-footer"><TransitionLink href="/" aria-label="PTS Cooperation — головна">PTS <i/> COOPERATION</TransitionLink><nav aria-label="Навігація в підвалі"><TransitionLink href="/services">Послуги</TransitionLink><TransitionLink href="/cases">Кейси</TransitionLink><TransitionLink href="/sites">Наші сайти</TransitionLink><TransitionLink href="/team">Команда</TransitionLink><TransitionLink href="/about#contact">Контакти</TransitionLink></nav><small>© PTS Cooperation</small></footer>
  return <footer ref={root} className="footer next-footer">
  <div className="nf-arrow-art" aria-hidden="true"><i/><i/></div>
  <div className="nf-title"><p className="eyebrow">PTS COOPERATION</p><h2><span className="nf-line"><span className="nf-line-inner">ЗРОБИМО</span></span><span className="nf-line"><span className="nf-line-inner">НАСТУПНИЙ ХІД<CoinDot/></span></span></h2></div>

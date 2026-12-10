@@ -1,6 +1,7 @@
 import type {Metadata} from 'next'
-import FrameSequence from '@/components/motion/FrameSequence'
-import ProjectRows from '@/components/ProjectRows'
-import {projects} from '@/lib/projects'
-export const metadata:Metadata={title:'Кейси'}
-export default function Cases(){return <><FrameSequence frames={90} mobileFrames={60} path="/frames/cases-pawn/" poster="/frames/cases-pawn/0001.webp" end="+=150%" className="sub-hero"><p className="eyebrow">PERFORMANCE<br/>КЕЙСИ</p><h1>КЕЙСИ<span className="dot">.</span></h1><p>РЕЗУЛЬТАТИ, ЩО РОЗВИВАЮТЬ БРЕНДИ<br/>В УКРАЇНІ ТА ЗА КОРДОНОМ.</p></FrameSequence><ProjectRows projects={projects} mode="cases"/></>}
+import ReferenceMotion from '@/components/reference/ReferenceMotion'
+import {ReferenceHero} from '@/components/reference/ReferenceParts'
+import CasesGrid from '@/components/reference/CasesGrid'
+import '../pts-reference.css'
+export const metadata:Metadata={title:'Кейси',description:'Реальні проєкти PTS Cooperation та результати рекламних кампаній.'}
+export default function Cases(){return <ReferenceMotion><ReferenceHero label="КЕЙСИ" title={<>Реальні проєкти<br/>та вимірювані результати</>}/><CasesGrid/></ReferenceMotion>}

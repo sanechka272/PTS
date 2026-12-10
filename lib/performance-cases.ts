@@ -1,0 +1,7 @@
+export type PerformanceCase={slug:string;name:string;category:string;geo:string;description:string;metrics:{value:string;label:string}[];art:string;illustration?:boolean;task:string;url?:string}
+export const performanceCases:PerformanceCase[]=[
+ {slug:'cyprus-real-estate',name:'Нерухомість на Кіпрі',category:'Нерухомість',geo:'Кіпр, ЄС',description:'Залучення заявок для проєкту нерухомості на Кіпрі.',metrics:[{value:'3 789',label:'лідів'},{value:'$12.8',label:'CPL'}],art:'/redesign/cyprus.webp',illustration:true,task:'Залучення потенційних покупців нерухомості на Кіпрі.'},
+ {slug:'cottage-town',name:'Котеджне містечко',category:'Будівництво',geo:'Україна',description:'Генерація заявок на купівлю будинків.',metrics:[{value:'470+',label:'лідів / міс.'}],art:'/redesign/cottages.svg',illustration:true,task:'Забезпечити потік заявок для котеджного містечка.'},
+ {slug:'renovation-usa',name:'Ремонт у США',category:'Послуги',geo:'США',description:'Залучення заявок на ремонтні послуги.',metrics:[{value:'280+',label:'лідів / міс.'}],art:'/redesign/interior.svg',illustration:true,task:'Залучення потенційних замовників ремонтних послуг.'},
+ {slug:'reset-clinic',name:'RESET CLINIC',category:'Клініки / Б’юті',geo:'Україна',description:'Комплексний digital-розвиток медичної клініки.',metrics:[],art:'/portfolio/gallery/reset-clinic-hero.jpg',task:'Digital-просування медичної клініки.',url:'https://resetclinic.org/'}
+]
