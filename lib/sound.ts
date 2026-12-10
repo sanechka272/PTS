@@ -1,0 +1,56 @@
+'use client'
+type AudioEngine={ctx:AudioContext;master:GainNode;site:GainNode;game:GainNode;filter:BiquadFilterNode;timer:number;beat:number}
+let engine:AudioEngine|null=null,enabled=false,gravity=false,peek=false,world=0,playingGame=false
+const key='pts-sound-v1'
+export function soundPreference(){try{return localStorage.getItem(key)==='on'}catch{return false}}
+function note(bus:AudioNode,frequency:number,time:number,duration:number,volume:number,type:OscillatorType='triangle'){
+ if(!engine)return
+ const ctx=engine.ctx,o=ctx.createOscillator(),g=ctx.createGain()
+ o.type=type;o.frequency.value=frequency;g.gain.setValueAtTime(.0001,time);g.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),time+.012);g.gain.exponentialRampToValueAtTime(.0001,time+duration)
+ o.connect(g);g.connect(bus);o.start(time);o.stop(time+duration+.025);o.onended=()=>{o.disconnect();g.disconnect()}
+}
+function updateMix(){
+ if(!engine)return
+ const {ctx,master,site,game,filter}=engine,t=ctx.currentTime
+ master.gain.setTargetAtTime(enabled&&!document.hidden?.65:0,t,.12)
+ site.gain.setTargetAtTime(playingGame?0:peek?.06:.25,t,.25)
+ game.gain.setTargetAtTime(playingGame?.22:peek?.20:0,t,.3)
+ filter.frequency.setTargetAtTime(playingGame?3500:peek?1900:420,t,2.2)
+}
+const bass=[55,55,65.406,49],arp=[0,7,12,7,3,10,15,10]
+function tick(){
+ if(!engine||!enabled||document.hidden||engine.ctx.state!=='running')return
+ const e=engine,t=e.ctx.currentTime+.025,n=e.beat++,rate=gravity?.6:1,root=bass[Math.floor(n/8)%bass.length]
+ if(n%4===0)note(e.site,root,t,.7/rate,.08,'sine')
+ note(e.site,root*4*Math.pow(2,arp[n%8]/12),t,.22/rate,.018,'triangle')
+ if(playingGame||peek){
+  const f=110*Math.pow(2,[0,3,7,10,7,3,12,10][n%8]/12)
+  note(e.game,f*2,t,.17/rate,.075,'square')
+  if(world>=1&&n%2===0)note(e.game,f/2,t,.26/rate,.05,'triangle')
+  if(world>=2)note(e.game,f*4,t,.075/rate,.027,'sine')
+  if(world>=3&&n%4===0)note(e.game,46,t,.09/rate,.06,'sawtooth')
+  if(world>=4&&n%2===1)note(e.game,f*1.5,t,.14/rate,.028,'square')
+ }
+}
+function restart(){if(!engine)return;window.clearInterval(engine.timer);engine.timer=window.setInterval(tick,gravity?330:198)}
+export async function activateSound(on:boolean){
+ enabled=on;try{localStorage.setItem(key,on?'on':'off')}catch{}
+ if(!on){if(engine){updateMix();window.clearInterval(engine.timer);engine.timer=0}return}
+ if(!engine){
+  const Audio=window.AudioContext??(window as Window&{webkitAudioContext?:typeof AudioContext}).webkitAudioContext
+  if(!Audio)return
+  const ctx=new Audio(),master=ctx.createGain(),site=ctx.createGain(),game=ctx.createGain(),filter=ctx.createBiquadFilter()
+  filter.type='lowpass';filter.frequency.value=420;master.gain.value=0;site.gain.value=0;game.gain.value=0
+  site.connect(master);game.connect(filter);filter.connect(master);master.connect(ctx.destination)
+  engine={ctx,master,site,game,filter,timer:0,beat:0}
+ }
+ try{await engine.ctx.resume()}catch{}
+ updateMix();restart()
+}
+export function setSoundGravity(on:boolean){gravity=on;if(engine&&enabled)restart()}
+export function setGamePeek(on:boolean){peek=on;updateMix()}
+export function setGameWorld(level:number,active=true){world=Math.max(0,Math.min(4,level));playingGame=active;updateMix()}
+export function coinSound(){if(!engine||!enabled)return;const t=engine.ctx.currentTime;note(engine.master,740,t,.095,.11,'square');note(engine.master,1110,t+.085,.13,.075,'square')}
+export function hitSound(){if(!engine||!enabled)return;note(engine.master,95,engine.ctx.currentTime,.2,.10,'triangle')}
+export function soundVisibility(){updateMix()}
+export function disposeSound(){if(!engine)return;window.clearInterval(engine.timer);void engine.ctx.close().catch(()=>{});engine=null}

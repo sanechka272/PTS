@@ -5,3 +5,16 @@
 .pts-loader-half:last-child{clip-path:inset(0 0 0 50%);transform-origin:0 50%}
 .pts-loader-caption{position:absolute;bottom:12%;font-size:11px;font-weight:700;letter-spacing:.2em}.pts-loader-caption span{color:#111}
 html[data-pts-intro=pending] .pts-session-loader{animation:pts-opening-deadline 6.5s step-end forwards}
+
+.pts-sound-slot{justify-self:center;min-width:0}
+.pts-sound-toggle{display:flex;align-items:center;gap:5px;padding:6px 2px;border:0;background:transparent;color:#111;cursor:pointer;font:700 9px/1 Inter,Arial,sans-serif;white-space:nowrap}
+.pts-sound-toggle[aria-pressed=true]{color:#c80003}
+.pts-coin-dot{position:relative;display:inline-block;width:.29em;color:#111;text-decoration:none;vertical-align:baseline}
+.pts-coin-dot i{position:absolute;bottom:0;left:0;width:.29em;height:.29em;display:none;background:url('/game/coin.svg') 0 0/400% 100%;image-rendering:pixelated}
+.pts-coin-dot:hover span,.pts-coin-dot:focus-visible span{opacity:0}
+.pts-coin-dot:hover i,.pts-coin-dot:focus-visible i{display:block;animation:pts-coin-spin .6s steps(4) infinite}
+@keyframes pts-coin-spin{to{background-position:133.333% 0}}
+@media(max-width:1120px){.header.pts-editorial-nav{grid-template-columns:auto minmax(0,1fr) auto auto auto}.pts-sound-toggle span{display:none}}
+@media(max-width:820px){.header.pts-editorial-nav{grid-template-columns:1fr auto auto auto}.pts-sound-slot{justify-self:end}.pts-sound-toggle{min-height:40px;min-width:32px;justify-content:center}}
+@media(max-width:365px){.header.pts-editorial-nav{grid-template-columns:1fr auto auto}}
+@media(prefers-reduced-motion:reduce){.pts-coin-dot:hover i,.pts-coin-dot:focus-visible i{animation:none}}

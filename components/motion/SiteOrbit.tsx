@@ -59,7 +59,8 @@ export default function SiteOrbit(){
  useEffect(()=>{
   const html=document.documentElement
   html.classList.toggle('pts-zero-gravity',floating)
-  return()=>html.classList.remove('pts-zero-gravity')
+  void import('@/lib/sound').then(m=>m.setSoundGravity(floating))
+  return()=>{html.classList.remove('pts-zero-gravity');void import('@/lib/sound').then(m=>m.setSoundGravity(false))}
  },[floating])
  useEffect(()=>{
   const d=dialog.current;if(!d)return
