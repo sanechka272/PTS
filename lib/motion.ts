@@ -1,0 +1,1 @@
+export const MOTION={exit:.24,enter:.64,stagger:.075,maskExit:.22,maskEnter:.64,loaderSplit:.46,loaderJoin:.58,loaderLift:.65,deadline:5500,textureWait:1800,easeIn:'power3.in',easeOut:'power3.out',easeBoth:'power4.inOut'} as const

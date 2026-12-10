@@ -1,29 +1,51 @@
 'use client'
 import Link from 'next/link'
-import {usePathname} from 'next/navigation'
-import {useRef,type ReactNode,type ComponentProps} from 'react'
-import {ScrollTrigger,useGSAP} from '@/lib/gsap'
+import {usePathname,useRouter} from 'next/navigation'
+import {useEffect,useRef,type ReactNode,type ComponentProps} from 'react'
+import {gsap,ScrollTrigger,useGSAP} from '@/lib/gsap'
+import {MOTION} from '@/lib/motion'
 
-// Keep native Next.js navigation, prefetching, modified clicks and history.
-// No overlay or animation callback can delay or prevent a route change.
-export function TransitionLink(props:ComponentProps<typeof Link>){
- return <Link {...props}/>
+let pending=false
+let deadline:ReturnType<typeof setTimeout>|undefined
+const reset=()=>{
+ pending=false;clearTimeout(deadline);deadline=undefined
+ const main=document.querySelector('main')
+ if(main)gsap.set(main,{clearProps:'opacity,transform,clipPath'})
 }
-
+export function TransitionLink({onClick,...props}:ComponentProps<typeof Link>){
+ const router=useRouter()
+ return <Link {...props} onClick={e=>{
+  onClick?.(e)
+  if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.currentTarget.hasAttribute('download')||(e.currentTarget.target&&e.currentTarget.target!=='_self'))return
+  const url=new URL(e.currentTarget.href)
+  if(url.origin!==window.location.origin||url.pathname===window.location.pathname||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  const main=document.querySelector('main')
+  if(!main)return
+  e.preventDefault()
+  if(pending)return
+  pending=true
+  deadline=setTimeout(reset,MOTION.deadline)
+  const navigate=()=>{try{router.push(url.pathname+url.search+url.hash,{scroll:props.scroll})}catch{reset();window.location.assign(url.href)}}
+  gsap.to(main,{y:-20,opacity:0,clipPath:'inset(0 0 100% 0)',duration:MOTION.exit,ease:MOTION.easeIn,onComplete:navigate})
+ }}/>
+}
 export default function PageTransition({children}:{children:ReactNode}){
- const pathname=usePathname()
- const scope=useRef<HTMLDivElement>(null)
- const previous=useRef(pathname)
+ const pathname=usePathname(),scope=useRef<HTMLDivElement>(null),previous=useRef(pathname)
  useGSAP(()=>{
+  let alive=true
+  const main=scope.current?.querySelector('main')
   if(previous.current!==pathname){
    previous.current=pathname
-   window.dispatchEvent(new Event('pts:route-intro'))
+   reset()
+   if(main&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    gsap.fromTo(main,{opacity:0,y:16,clipPath:'inset(100% 0 0 0)'},{opacity:1,y:0,clipPath:'inset(0% 0 0 0)',duration:MOTION.enter,ease:MOTION.easeOut,clearProps:'opacity,transform,clipPath',onComplete:()=>ScrollTrigger.refresh()})
+   }
   }
-  let alive=true
   const refresh=()=>{if(alive)ScrollTrigger.refresh()}
   const frame=requestAnimationFrame(refresh)
   document.fonts.ready.then(refresh).catch(()=>{})
   return()=>{alive=false;cancelAnimationFrame(frame)}
  },{scope,dependencies:[pathname],revertOnUpdate:true})
+ useEffect(()=>()=>{clearTimeout(deadline);pending=false;const main=scope.current?.querySelector('main');if(main)gsap.killTweensOf(main)},[])
  return <div ref={scope}>{children}</div>
 }

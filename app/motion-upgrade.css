@@ -1,0 +1,7 @@
+.opening-intro.pts-session-loader{background:#c80003;color:#f4ebdc}
+.pts-loader-logo{position:relative;width:min(66vw,620px);aspect-ratio:338/135}
+.pts-loader-half{position:absolute;inset:0;background:#f4ebdc;mask:url('/art/pts-official-logo.png') center/contain no-repeat;-webkit-mask:url('/art/pts-official-logo.png') center/contain no-repeat}
+.pts-loader-half:first-child{clip-path:inset(0 50% 0 0);transform-origin:100% 50%}
+.pts-loader-half:last-child{clip-path:inset(0 0 0 50%);transform-origin:0 50%}
+.pts-loader-caption{position:absolute;bottom:12%;font-size:11px;font-weight:700;letter-spacing:.2em}.pts-loader-caption span{color:#111}
+html[data-pts-intro=pending] .pts-session-loader{animation:pts-opening-deadline 6.5s step-end forwards}
