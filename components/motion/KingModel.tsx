@@ -62,7 +62,7 @@ function King({motion,onReady,onFailure}:Props){
   // Fit to both dimensions, with a safe margin for tilted silhouettes and narrow canvases.
   const box=new THREE.Box3().setFromObject(model),dimensions=box.getSize(new THREE.Vector3())
   const vfov=THREE.MathUtils.degToRad(camera.fov/2),aspect=Math.max(.15,size.width/Math.max(1,size.height))
-  const width=dimensions.x+dimensions.y*.22, height=dimensions.y+dimensions.x*.15
+  const width=Math.hypot(dimensions.x,dimensions.z)+dimensions.y*.20, height=dimensions.y+dimensions.x*.28
   const distance=Math.max(height/(2*Math.tan(vfov)),width/(2*Math.tan(vfov)*aspect))*1.24+dimensions.z*.55
   camera.position.set(0,.035,distance);camera.lookAt(0,0,0);camera.updateProjectionMatrix();invalidate()
  },[camera,size.width,size.height,model,invalidate])
@@ -74,7 +74,7 @@ function King({motion,onReady,onFailure}:Props){
   return()=>{if(motion.current.requestRender===invalidate)delete motion.current.requestRender;gl.domElement.removeEventListener('webglcontextlost',lost)}
  },[gl,invalidate,motion,onFailure])
  useFrame(()=>{
-  if(group.current){const m=motion.current;const r=group.current.rotation;r.order='YXZ';r.x=THREE.MathUtils.lerp(r.x,m.pitch,.12);r.y=THREE.MathUtils.lerp(r.y,m.yaw,.12);r.z=THREE.MathUtils.lerp(r.z,m.roll,.12)}
+  if(group.current){const m=motion.current;const r=group.current.rotation;r.order='YXZ';r.x=THREE.MathUtils.lerp(r.x,m.pitch,.19);r.y+=Math.atan2(Math.sin(m.yaw-r.y),Math.cos(m.yaw-r.y))*.19;r.z=THREE.MathUtils.lerp(r.z,m.roll,.19)}
   if(!ready.current){ready.current=true;onReady()}
   const now=performance.now(),dt=now-last.current;last.current=now
   if(dt>0&&dt<250){samples.current.push(dt);if(samples.current.length===120){const sorted=samples.current.slice().sort((a,b)=>a-b),host=gl.domElement.closest<HTMLElement>('.ref-orbit');if(host){host.dataset.kingFrameMs=(sorted.reduce((a,b)=>a+b,0)/sorted.length).toFixed(2);host.dataset.kingP95Ms=sorted[113].toFixed(2)}samples.current=[]}}
