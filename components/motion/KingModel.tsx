@@ -4,7 +4,7 @@ import {Component,Suspense,useEffect,useRef,useState,type ReactNode,type RefObje
 import * as THREE from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 
-export type KingMotion={yaw:number;roll:number;pitch:number;requestRender?:()=>void}
+export type KingMotion={yaw:number;roll:number;pitch:number;requestRender?:()=>void;cards?:{src:string|null;x:number;y:number;z:number;visible:boolean}[]}
 type Props={motion:RefObject<KingMotion>;onReady:()=>void;onFailure:()=>void}
 
 class ModelBoundary extends Component<{children:ReactNode;onFailure:()=>void},{failed:boolean}>{
