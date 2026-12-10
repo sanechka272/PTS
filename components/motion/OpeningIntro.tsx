@@ -1,20 +1,19 @@
 'use client'
 import {useRef} from 'react'
 import {gsap,ScrollTrigger,useGSAP} from '@/lib/gsap'
-import {MOTION} from '@/lib/motion'
+import type {CheckmateScene} from './checkmate-scene'
 export default function OpeningIntro(){
- const root=useRef<HTMLDivElement>(null)
+ const root=useRef<HTMLDivElement>(null),canvasHost=useRef<HTMLDivElement>(null)
  useGSAP(()=>{
-  const html=document.documentElement,el=root.current
-  if(!el||html.getAttribute('data-pts-intro')!=='pending')return
+  const html=document.documentElement,el=root.current,host=canvasHost.current
+  if(!el||!host||html.getAttribute('data-pts-intro')!=='pending')return
   const media=window.matchMedia('(prefers-reduced-motion: reduce)')
-  let alive=true,finished=false,watchdog=0,waitTimer=0,frame=0,tl:gsap.core.Timeline|null=null,exit:gsap.core.Timeline|null=null
-  const controller=new AbortController()
+  let alive=true,finished=false,started=false,watchdog=0,frame=0,wait=0,tl:gsap.core.Timeline|null=null,scene:CheckmateScene|null=null
   const finish=()=>{
    if(finished)return
-   finished=true;clearTimeout(watchdog);clearTimeout(waitTimer);controller.abort();tl?.kill();exit?.kill()
+   finished=true;clearTimeout(watchdog);clearTimeout(wait);tl?.kill();scene?.dispose();scene=null
    html.removeAttribute('data-pts-intro')
-   try{sessionStorage.setItem('pts-intro-v3','1')}catch{}
+   try{sessionStorage.setItem('pts-intro-checkmate-v1','1')}catch{}
    cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{if(alive)ScrollTrigger.refresh()})
   }
   const skip=(e:KeyboardEvent)=>{if(e.key==='Escape')finish()}
@@ -22,39 +21,54 @@ export default function OpeningIntro(){
   window.addEventListener('keydown',skip);media.addEventListener('change',changed)
   if(media.matches)finish()
   else{
-   watchdog=window.setTimeout(finish,MOTION.deadline)
-   const assets:Promise<unknown>[]=[]
-   const logo=new Image();logo.src='/art/pts-official-logo.png';assets.push(logo.decode().catch(()=>{}))
-   if(window.location.pathname==='/sites'){
-    Array.from(document.querySelectorAll<HTMLImageElement>('.ref-orbit-card img')).slice(0,5).forEach(img=>assets.push(img.decode().catch(()=>{})))
+   watchdog=window.setTimeout(finish,4600)
+   const start=()=>{
+    if(!alive||finished||started)return;started=true;clearTimeout(wait)
+    const p={value:0}
+    tl=gsap.timeline({onComplete:finish})
+    tl.from('.cm-scene',{opacity:0,duration:.30,ease:'power2.out'},0)
+     .from('.cm-board',{scale:1.045,duration:1.25,ease:'power2.out'},0)
+     .from('.cm-meta',{opacity:0,y:8,duration:.35},.06)
+     .to(p,{value:1,duration:1.42,ease:'none',onUpdate:()=>scene?.draw(p.value)},0)
+     .fromTo('.cm-target',{opacity:0},{opacity:1,duration:.28,ease:'power2.out'},.18)
+     .to('.cm-fallback-king',{xPercent:55,y:-35,rotation:5,duration:.40,ease:'power2.out'},.30)
+     .to('.cm-fallback-king',{xPercent:105,y:0,rotation:0,duration:.37,ease:'power3.in'},.70)
+     .fromTo('.cm-impact',{opacity:0,scale:.5},{opacity:.85,scale:1.10,duration:.12},.98)
+     .to('.cm-impact',{opacity:0,scale:1.65,duration:.40,ease:'power2.out'},1.10)
+     .call(()=>{void import('@/lib/sound').then(m=>{if(alive&&!finished)m.playEffect('checkmate')})},[],1.03)
+     .fromTo('.cm-sweep',{xPercent:-125},{xPercent:125,duration:.65,ease:'power4.inOut'},1.13)
+     .to('.cm-scene',{opacity:0,scale:1.035,duration:.36,ease:'power2.in'},1.30)
+     .fromTo('.cm-logo-inner',{yPercent:110},{yPercent:0,duration:.53,ease:'expo.out'},1.49)
+     .fromTo('.cm-dot',{scale:0},{scale:1,duration:.24,ease:'back.out(1.4)'},1.87)
+     .fromTo('.cm-caption',{opacity:0,y:8},{opacity:1,y:0,duration:.28},1.83)
+     .to('.cm-progress i',{scaleX:1,duration:2.10,ease:'none'},0)
+     .to('.cm-logo,.cm-meta,.cm-bottom',{opacity:0,y:-15,duration:.25,ease:'power2.in'},2.27)
+     .to(el,{clipPath:'inset(0 0 100% 0)',duration:.58,ease:'power4.inOut'},2.42)
    }
-   const ready=Promise.race([Promise.allSettled(assets),new Promise<void>(resolve=>{waitTimer=window.setTimeout(resolve,MOTION.textureWait)})])
-   tl=gsap.timeline()
-   tl.from('.pts-move-grid',{opacity:0,scale:1.12,duration:.65,ease:'power3.out'},0)
-    .from('.pts-move-coordinate',{y:12,opacity:0,stagger:.045,duration:.4},.05)
-    .fromTo('.pts-move-tile',{xPercent:-100,opacity:0},{xPercent:0,opacity:1,duration:.52,ease:'power4.out'},.08)
-    .from('.pts-move-logo',{yPercent:105,duration:.62,ease:'expo.out'},.24)
-    .from('.pts-move-dot',{scale:0,duration:.26,ease:'back.out(1.7)'},.62)
-    .from('.pts-move-tag',{y:10,opacity:0,duration:.36},.5)
-    .fromTo('.pts-move-progress i',{scaleX:0},{scaleX:.84,duration:1.1,ease:'power2.out'},.12)
-   const exitWhenReady=()=>{
-    if(!alive||finished||exit)return
-    clearTimeout(waitTimer)
-    exit=gsap.timeline({onComplete:finish})
-    exit.to('.pts-move-progress i',{scaleX:1,duration:.18})
-     .to('.pts-move-logo,.pts-move-tag',{y:-18,opacity:0,duration:.24,ease:'power2.in'},.12)
-     .to(el,{clipPath:'inset(0 0 100% 0)',duration:.62,ease:'power4.inOut'},.22)
-     .set(el,{visibility:'hidden'})
-   }
-   ready.then(()=>{if(!alive||finished)return;if(tl?.isActive())tl.eventCallback('onComplete',exitWhenReady);else exitWhenReady()})
+   const nav=navigator as Navigator&{deviceMemory?:number}
+   const capable=window.matchMedia('(min-width:769px)').matches&&(nav.hardwareConcurrency||8)>4&&(nav.deviceMemory||8)>4
+   if(capable){
+    // Never hold the page for a WebGL chunk. The matching CSS/SVG scene is ready first.
+    wait=window.setTimeout(start,450)
+    void import('./checkmate-scene').then(m=>{
+     if(!alive||finished||started)return
+     try{scene=m.createCheckmateScene(host);el.dataset.checkmateWebgl='true'}catch{scene=null}
+     start()
+    }).catch(start)
+   }else start()
   }
-  return()=>{alive=false;controller.abort();clearTimeout(watchdog);clearTimeout(waitTimer);cancelAnimationFrame(frame);tl?.kill();exit?.kill();window.removeEventListener('keydown',skip);media.removeEventListener('change',changed)}
+  return()=>{alive=false;clearTimeout(watchdog);clearTimeout(wait);cancelAnimationFrame(frame);tl?.kill();scene?.dispose();window.removeEventListener('keydown',skip);media.removeEventListener('change',changed)}
  },{scope:root})
- return <div ref={root} className="opening-intro pts-move-loader" aria-hidden="true" data-lenis-prevent>
-  <div className="pts-move-grid"/>
-  <div className="pts-move-corner"><span className="pts-move-coordinate">PTS COOPERATION</span><span className="pts-move-coordinate">01 / NEXT MOVE</span></div>
-  <div className="pts-move-center"><div className="pts-move-logo-mask"><div className="pts-move-logo"><img src="/art/pts-official-logo.png" alt=""/><span className="pts-move-dot"/></div></div><span className="pts-move-tag">СТРАТЕГІЯ — ДІЯ — РЕЗУЛЬТАТ</span><div className="pts-move-tile"/></div>
-  <div className="pts-move-bottom"><span className="pts-move-coordinate">E2 — E4</span><div className="pts-move-progress"><i/></div><span className="pts-move-coordinate">MAKE YOUR MOVE.</span></div>
-  <div className="pts-move-curtains"><i className="pts-move-curtain"/><i className="pts-move-curtain"/><i className="pts-move-curtain"/><i className="pts-move-curtain"/></div>
+ return <div ref={root} className="opening-intro pts-checkmate" aria-hidden="true" data-lenis-prevent>
+  <div className="cm-scene">
+   <div className="cm-architecture"/><div className="cm-haze"/>
+   <div className="cm-fallback"><div className="cm-board"/><div className="cm-target"/><img className="cm-fallback-king" src="/art/checkmate-king.svg" alt=""/><img className="cm-pawn cm-pawn-left" src="/art/checkmate-king.svg" alt=""/><img className="cm-pawn cm-pawn-right" src="/art/checkmate-king.svg" alt=""/></div>
+   <div ref={canvasHost} className="cm-webgl"/>
+   <div className="cm-impact"/><div className="cm-vignette"/>
+  </div>
+  <div className="cm-meta"><span>PTS COOPERATION</span><span>01 / CHECKMATE</span></div>
+  <div className="cm-sweep"/>
+  <div className="cm-logo"><div className="cm-logo-mask"><div className="cm-logo-inner"><img src="/art/pts-official-logo.png" alt=""/><span className="cm-dot"/></div></div><span className="cm-caption">ЗРОБИМО НАСТУПНИЙ ХІД.</span></div>
+  <div className="cm-bottom"><span>STRATEGY / ACTION / RESULT</span><div className="cm-progress"><i/></div><span>NEXT MOVE</span></div>
  </div>
 }

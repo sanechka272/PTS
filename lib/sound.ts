@@ -55,7 +55,7 @@ export function hitSound(){if(!engine||!enabled)return;note(engine.master,95,eng
 export function soundVisibility(){updateMix()}
 export function disposeSound(){if(!engine)return;window.clearInterval(engine.timer);void engine.ctx.close().catch(()=>{});engine=null}
 
-export type UIEffect='hover'|'click'|'open'|'close'|'gravity'|'navigate'|'ready'
+export type UIEffect='hover'|'click'|'open'|'close'|'gravity'|'navigate'|'ready'|'checkmate'
 let lastEffect=0
 export function playEffect(kind:UIEffect){
  if(!engine||!enabled||document.hidden||engine.ctx.state!=='running')return
@@ -63,6 +63,7 @@ export function playEffect(kind:UIEffect){
  if(kind==='hover'&&t-lastEffect<.095)return
  lastEffect=t
  const bus=engine.master
+ if(kind==='checkmate'){note(bus,58,t,.32,.12,'sine');note(bus,115,t+.02,.17,.075,'triangle');note(bus,660,t+.065,.16,.022,'sine');return}
  if(kind==='hover'){note(bus,610,t,.045,.035,'sine');return}
  if(kind==='click'){note(bus,210,t,.075,.065,'triangle');note(bus,880,t+.013,.045,.024,'sine');return}
  if(kind==='open'||kind==='navigate'){
