@@ -83,5 +83,3 @@ for(const [kind,count] of [['cases-pawn',90],['flag-wave',90]]){
  }
 }
 
-// Generate the original soundtrack alongside the existing local art assets.
-await import('./prepare-soundtrack.mjs')

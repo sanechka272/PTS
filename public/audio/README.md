@@ -1,3 +1,5 @@
-# AFTER DARK — PTS Cooperation
+# PTS background audio
 
-Original instrumental loop composed for this site, rendered to 16-bit stereo PCM at 24 kHz by `scripts/prepare-soundtrack.mjs`. 96 BPM, eight bars, 20 seconds. No third-party music, external requests, or additional packages. Replace the WAV with a licensed studio recording if desired, preserving the filename. Playback is opt-in; Zero Gravity reduces playback rate to 0.6 and the game retains its independent chip score.
+`background.mp3` is the user-supplied soundtrack served at `/audio/background.mp3`. The sound engine loops it, preserves the user's sound preference, and slows it to 0.6x during Zero Gravity. Interface and game effects remain independent. Commercial-use rights must be secured by the site owner.
+
+The previous original AFTER DARK generator is retained in `scripts/prepare-soundtrack.mjs` for optional manual use, but is no longer invoked in the art build.
