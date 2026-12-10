@@ -133,21 +133,28 @@ export default function SiteOrbit(){
      const y=vertical*h*1.16+Math.sin(a*2)*h*.023+drift*Math.cos(phase*.5+i*1.7)*h*.12
      const opacity=clamp((.76-Math.abs(vertical))/.16,0,1)
      const s=setters[i],echo=echoes[i],es=echoSetters[i]
-     // Stretch the actual preview toward the nearest wall, not a generic neon gradient.
-     const edgeY=clamp((Math.abs(y)/Math.max(1,h)-.29)/.22,0,1)
-     const edgeX=clamp((Math.abs(x)/Math.max(1,w)-.245)/.12,0,1)*.62
-     const edge=Math.max(edgeY,edgeX)
-     const echoOpacity=edge*opacity*(.32+front*.48)
+     // Project a streak from the visible card boundary into the edge of the room.
+     // Clamp its origin inside the viewport: cards can be partly offscreen.
+     const edgeY=clamp((Math.abs(y)/Math.max(1,h)-.22)/.20,0,1)
+     const edgeX=clamp((Math.abs(x)/Math.max(1,w)-.22)/.13,0,1)
+     const edge=Math.max(edgeY,edgeX*.78)
+     const echoOpacity=edge*clamp((.69-Math.abs(vertical))/.13,0,1)*(.78+front*.22)
      if(echo&&es){
-      if(echoOpacity>.025&&slides[i].image){
+      if(echoOpacity>.015&&slides[i].image){
        echo.style.visibility='visible'
-       const dx=edgeY>=edgeX?(side<0?-1:1)*w*.14:Math.sign(x)*w*.30
-       const dy=edgeY>=edgeX?Math.sign(y)*h*.26:y*.23
+       const pole=edgeY>=edgeX*.78
+       const signX=x<0?-1:1,signY=y<0?-1:1
+       const originX=clamp(x+signX*w*(pole?.035:.045),-w*.43,w*.43)
+       const originY=clamp(y+signY*h*(pole?.075:.015),-h*.445,h*.445)
+       // The streak runs tangentially along the floor/ceiling, rather than
+       // disappearing vertically offscreen with its source card.
+       const dx=signX*w*(pole?.34:.25)
+       const dy=pole?signY*h*.055:signY*h*.20
        const angle=Math.atan2(dy,dx)*180/Math.PI
-       const len=Math.min(w*.4,Math.hypot(dx,dy)*1.8)
+       const len=Math.min(w*.53,Math.max(180,Math.hypot(dx,dy)*1.6))
        echo.style.setProperty('--echo-length',Math.round(len)+'px')
-       echo.style.setProperty('--echo-height',Math.round(clamp(w*.064,42,125))+'px')
-       es.x(x);es.y(y);es.r(angle);es.opacity(echoOpacity)
+       echo.style.setProperty('--echo-height',Math.round(clamp(h*.135,64,180))+'px')
+       es.x(originX);es.y(originY);es.r(angle);es.opacity(echoOpacity)
       }else if(echo.style.visibility!=='hidden'){echo.style.visibility='hidden';es.opacity(0)}
      }
      if(opacity===0){if(card.style.visibility!=='hidden'){card.style.visibility='hidden';card.style.pointerEvents='none';card.tabIndex=-1}return}
