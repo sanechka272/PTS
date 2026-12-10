@@ -1,5 +1,5 @@
 'use client'
-import {useRef,useState,useEffect,useCallback} from 'react'
+import {useRef,useState,useEffect,useCallback,type CSSProperties} from 'react'
 import dynamic from 'next/dynamic'
 import type {KingMotion} from './KingModel'
 const KingModel=dynamic(()=>import('./KingModel'),{ssr:false})
@@ -319,7 +319,7 @@ export default function SiteOrbit(){
     returnAt=performance.now()+1500
    }
    control?.addEventListener('pointerdown',inspectDown);control?.addEventListener('pointermove',inspectMove,{passive:false});control?.addEventListener('pointerup',inspectEnd);control?.addEventListener('pointercancel',inspectEnd);control?.addEventListener('lostpointercapture',inspectEnd);control?.addEventListener('pointerenter',inspectEnter);control?.addEventListener('pointerleave',inspectLeave);control?.addEventListener('keydown',inspectKey)
-   actions.current={choose:i=>setSelected(i),gravity:v=>{free=v;setFloating(v)},step:dir=>{target+=dir*step;lastInteraction=performance.now()}}
+   actions.current={choose:i=>setSelected(i),gravity:v=>{free=v;setFloating(v)},step:dir=>{const next=wrap((active<0?0:active)+dir,slides.length);target=position+wrap(next*step-position+span/2,span)-span/2;const azimuth=next*angleStep-target*angleStep/step+twist;twistTarget=twist+Math.atan2(Math.sin(-azimuth),Math.cos(-azimuth));lastInteraction=performance.now()}}
    let lastDraw=0
    const tick=(_t:number,delta:number)=>{
     if(disposed||!visible||document.hidden||modal.current||dialog.current?.open)return
@@ -357,7 +357,7 @@ export default function SiteOrbit(){
  return <section ref={root} className="ref-orbit" aria-label="Портфоліо сайтів" data-lenis-prevent>
   <h1 className="ref-sr-only">Наші сайти — PTS Cooperation</h1>
   <div className="ref-orbit-stage" ref={stage}>
-   <div className="ref-orbit-trails" aria-hidden="true">{slides.map(slide=><div key={slide.id} className="ref-orbit-echo" style={slide.image?{backgroundImage:`url(${JSON.stringify(slide.image)})`}:undefined}/>)}</div>
+   <div className="ref-orbit-trails" aria-hidden="true">{slides.map(slide=><div key={slide.id} className="ref-orbit-echo" style={slide.image?({backgroundImage:`url(${JSON.stringify(slide.image)})`,'--echo-image':`url(${JSON.stringify(slide.image)})`} as CSSProperties):undefined}/>)}</div>
    <div className="ref-figure" ref={figure}>
     <div className={'ref-king-fallback'+(modelReady?' is-hidden':'')}><img className="ref-brand-king" src="/art/checkmate-king.svg" alt="" decoding="async"/></div>
     {modelEnabled&&!modelFailed&&<div className={"ref-king-canvas"+(modelReady?" is-ready":"")} aria-hidden="true"><KingModel motion={kingMotion} onReady={onModelReady} onFailure={onModelFailure}/></div>}
