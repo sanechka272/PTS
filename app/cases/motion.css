@@ -1,0 +1,19 @@
+/* Motion restricted to the catalogue and case detail pages. */
+.pr-case-motion .pr-case-card,.pr-case-motion .pr-case-picture img,.pr-case-motion .pr-case-card .pr-card-link,.pr-case-motion .pr-case-card .pr-card-arrow{transition:transform .35s cubic-bezier(.22,1,.36,1),background-color .25s,border-color .25s,box-shadow .25s}
+@media(hover:hover) and (pointer:fine){
+ .pr-case-motion .pr-case-card:hover{transform:translateY(-4px);border-color:#aaa;box-shadow:0 12px 28px #00000012}
+ .pr-case-motion .pr-case-card:hover .pr-case-picture img{transform:scale(1.055)}
+ .pr-case-motion .pr-case-card:hover .pr-card-arrow{transform:translate(4px,-4px);color:#c80003}
+ .pr-case-motion .pr-featured:hover .pr-card-link{background:#a90003}
+ .pr-case-motion .pr-case-pagination>a:not(.pr-button)>span{transition:transform .25s}
+ .pr-case-motion .pr-case-pagination>a:first-child:hover>span{transform:translateX(-6px)}
+ .pr-case-motion .pr-case-pagination>a:last-child:hover>span{transform:translateX(6px)}
+}
+.pr-case-motion .pr-detail-visual{min-height:0}
+.pr-case-motion .pr-detail-visual img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pr-case-motion .pr-detail-copy{grid-row:1;grid-column:1}
+.pr-case-motion .pr-detail-hero{min-height:clamp(340px,29vw,550px)}
+.pr-case-motion .pr-detail-visual:after{animation:pr-diagonal-enter .95s cubic-bezier(.22,1,.36,1) both}
+@keyframes pr-diagonal-enter{from{transform:translateX(40%);opacity:0}to{transform:translateX(0);opacity:1}}
+@media(max-width:600px){.pr-case-motion .pr-detail-hero{min-height:0}.pr-case-motion .pr-detail-visual{flex:none;height:240px}}
+@media(prefers-reduced-motion:reduce){.pr-case-motion *,.pr-case-motion *:before,.pr-case-motion *:after{animation:none!important;transition:none!important}.pr-case-motion .pr-case-card:hover{transform:none}.pr-case-motion .pr-case-card:hover .pr-case-picture img{transform:none}}
