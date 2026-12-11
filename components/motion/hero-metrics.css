@@ -1,4 +1,5 @@
 .pts-general-metrics>div{flex:1 1 0}
-.pts-general-metrics>div:first-child{flex:1.3 1 0}
 .pts-general-metrics>div>span{overflow-wrap:normal}
-@media(max-width:768px){.pts-general-metrics>div{padding-inline:8px}.pts-general-metrics>div:first-child{flex:1.35 1 0}}
+.pts-general-metrics strong{font-variant-numeric:tabular-nums;font-feature-settings:'tnum';letter-spacing:-.025em}
+.pts-metric-demo{display:block;margin:8px 0 0 1.25vw;font-size:clamp(9px,.68vw,12px);line-height:1.3;color:#e1d7d1;opacity:.86}
+@media(max-width:768px){.pts-general-metrics>div{padding-inline:8px}.pts-general-metrics strong{font-size:clamp(17px,4.75vw,23px)}.pts-metric-demo{margin:6px 8px 0}}
