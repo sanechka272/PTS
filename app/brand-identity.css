@@ -25,3 +25,10 @@
 @media(max-width:600px){.pts-reference .pr-hero.pr-services-hero{min-height:360px;align-items:flex-start}.pr-services-hero .pr-hero-visual{inset:40% 0 0 38%}.pr-services-hero:after{background:linear-gradient(180deg,#f8f8f8 5%,#f8f8f8e0 45%,transparent 78%)}}
 
 .pr-services-hero .pr-hero-visual{background:transparent}.pr-services-hero .pr-hero-visual img{object-position:65% center}.pr-services-hero:before{z-index:-3}
+
+/* Restore the photographic knight and red satin composition on services only. */
+.pr-services-hero .pr-hero-visual{inset:0 0 0 40%;background:transparent}
+.pr-services-hero .pr-hero-visual img{object-fit:cover;object-position:right center}
+.pr-services-hero:before{display:none}
+.pr-services-hero:after{background:linear-gradient(90deg,#f8f8f8 0%,#f8f8f8 39%,#f8f8f8e0 44%,transparent 61%)}
+@media(max-width:600px){.pr-services-hero .pr-hero-visual{inset:40% 0 0 18%}.pr-services-hero .pr-hero-visual img{object-fit:cover;object-position:right center}.pr-services-hero:after{background:linear-gradient(180deg,#f8f8f8 5%,#f8f8f8e0 39%,transparent 76%)}}
