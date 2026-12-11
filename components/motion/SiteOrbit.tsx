@@ -246,13 +246,13 @@ export default function SiteOrbit(){
     const desiredZoom=.84+travel+focus*.32
     const desiredAzimuth=.07+Math.sin(position*1.4+twist*.35)*.21
     const desiredElevation=.02+Math.sin(position*.85)*.05
-    const desiredOffset=w>820?focus*1.55:0
+    const desiredOffset=w>820?focus*2.35:0
     const before=[motion.azimuth,motion.elevation,motion.zoom,motion.offset]
     motion.azimuth+=(desiredAzimuth-motion.azimuth)*.095
     motion.elevation+=(desiredElevation-motion.elevation)*.095
     motion.zoom+=(desiredZoom-motion.zoom)*.12
     motion.offset+=(desiredOffset-motion.offset)*.12
-    if(figure.current){figure.current.style.setProperty('--camera-scale',String(motion.zoom/.84));figure.current.style.setProperty('--camera-shift',String(-motion.offset*19)+'%')}
+    if(figure.current){figure.current.style.setProperty('--camera-scale',String(motion.zoom/.84));figure.current.style.setProperty('--camera-shift',String(-motion.offset*h*.76*motion.zoom/4.35)+'px')}
     if(Math.abs(motion.azimuth-before[0])+Math.abs(motion.elevation-before[1])+Math.abs(motion.zoom-before[2])+Math.abs(motion.offset-before[3])>.00008)motion.requestRender?.()
 
    }

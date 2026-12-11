@@ -135,7 +135,7 @@ export default function ProjectGallery({project,scrollRef}:{project:WebsitePortf
      </div>
      {loading&&<div className="pts-browser-loading">
       {poster?<img className="pts-browser-poster" src={poster} alt={'Збережене прев’ю '+project.name} decoding="async" loading="eager" fetchPriority="high"/>:<div className="pts-browser-empty"><strong>{project.name}</strong><span>PTS / WEBSITE PREVIEW</span></div>}
-      <div className="pts-browser-connect" aria-hidden="true"><div className="pts-browser-connect-mark"><img src="/art/pts-official-logo.png" alt=""/><b/></div><span>ESTABLISHING CONNECTION</span><div className="pts-browser-connect-track"><i/></div></div>
+      <div className="pts-browser-connect" aria-hidden="true"><div className="pts-browser-connect-mark"><img src="/brand/mark-black.svg" alt=""/></div><span>ESTABLISHING CONNECTION</span><div className="pts-browser-connect-track"><i/></div></div>
       <div className="pts-browser-load-chip" role="status"><span className="pts-browser-spinner" aria-hidden="true"/><span>{timedOut?'Сайт ще завантажується':'Підключаємо живий сайт'}</span></div>
       {timedOut&&<button type="button" className="pts-browser-load-fallback" onClick={showGallery}>Дивитися фото ↗</button>}
      </div>}
