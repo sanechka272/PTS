@@ -59,3 +59,25 @@
 .next-move .nm-top{z-index:4}
 @media(min-width:769px){.next-move .nm-art{inset:0;mask-image:linear-gradient(90deg,transparent 0%,#000 39%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 39%)}}
 @media(max-width:768px){.nm-orbit-spark{display:none}}
+
+/* Next move: stable copy and king, with independently paused ambient effects.
+   No layout-affecting animations and no replay after ScrollTrigger.refresh(). */
+.next-move{--nm-travel:0px}
+.next-move .nm-line-inner,.next-move .nm-period,.next-move .nm-copy p,.next-move .nm-cta{opacity:1}
+.next-move .nm-art{transform:none}
+.next-move .nm-art img{transform:none;opacity:1}
+.next-move .nm-visual{transform:none}
+.next-move .nm-orbit{opacity:1;transform:none}
+.next-move .nm-orbit-spark{stroke-dashoffset:0;animation:nm-stable-orbit 6s linear infinite;animation-play-state:paused}
+.next-move .nm-chip{opacity:1;transform:none;filter:none}
+.next-move .nm-chip:after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:0 0 17px #ff383d88,inset 0 0 12px #ff544f66;opacity:0;animation:nm-stable-pulse 6s ease-in-out infinite;animation-play-state:paused}
+.next-move .nm-action:after{animation-delay:-4s}
+.next-move .nm-result:after{animation-delay:-2s}
+.next-move[data-motion-active=true] .nm-orbit-spark,.next-move[data-motion-active=true] .nm-chip:after{animation-play-state:running}
+@keyframes nm-stable-orbit{from{stroke-dashoffset:0}to{stroke-dashoffset:-1}}
+@keyframes nm-stable-pulse{0%,30%,100%{opacity:0}10%,17%{opacity:.8}}
+@media(min-width:769px) and (prefers-reduced-motion:no-preference){
+ .next-move .nm-art{transform:translate3d(0,var(--nm-travel),0) scale(1.018)}
+ .next-move .nm-art img{transform:none}
+}
+@media(prefers-reduced-motion:reduce){.next-move .nm-art{transform:none!important}.next-move .nm-orbit-spark,.next-move .nm-chip:after{animation:none!important}}

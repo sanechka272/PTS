@@ -1,51 +1,69 @@
 'use client'
-import {useRef} from 'react'
-import {gsap,useGSAP} from '@/lib/gsap'
+import {useEffect,useRef} from 'react'
 import {TransitionLink} from '@/components/motion/PageTransition'
 
 export default function NextMove(){
  const root=useRef<HTMLElement>(null)
- useGSAP(()=>{
-  const el=root.current;if(!el)return
-  const mm=gsap.matchMedia()
-  mm.add({motion:'(prefers-reduced-motion: no-preference)',desktop:'(min-width: 769px)'},context=>{
-   if(!context.conditions?.motion)return
-   const desktop=Boolean(context.conditions.desktop)
-   const reveal=gsap.timeline({defaults:{ease:'power3.out'},scrollTrigger:{trigger:el,start:'top 88%',once:true}})
-   reveal.from('.nm-top > span',{y:12,opacity:.15,duration:.55,stagger:.09},0)
-    .from('.nm-index',{x:-18,opacity:.1,duration:.6},.1)
-    .from('.nm-index i',{scaleX:0,transformOrigin:'left center',duration:.7},.18)
-    .from('.nm-line-inner',{yPercent:108,duration:.92,stagger:.13},.18)
-    .from('.nm-period',{scale:0,transformOrigin:'center bottom',duration:.4,ease:'back.out(1.7)'},.83)
-    .from('.nm-copy p',{y:22,opacity:0,duration:.65},.54)
-    .from('.nm-cta',{y:18,opacity:0,duration:.65},.7)
-   const visual=el.querySelector('.nm-visual')
-   if(visual){
-    const scene=gsap.timeline({defaults:{ease:'power3.out'},scrollTrigger:{trigger:desktop?el:visual,start:'top 86%',once:true}})
-    scene.from('.nm-bg-layer',{opacity:.55,scale:1.025,duration:1.2},0)
-     .from('.nm-king-layer',{y:desktop?74:38,x:desktop?-18:0,rotation:-5,scale:.92,opacity:.04,transformOrigin:'67% 55%',duration:1.45,ease:'power4.out'},.07)
-     .from('.nm-cloth-layer',{y:desktop?34:20,opacity:.2,duration:1.2},.18)
-     .from('.nm-orbit',{rotation:-24,opacity:0,duration:1.3},.28)
-     .from('.nm-orbit circle:not(.nm-orbit-spark)',{strokeDashoffset:120,duration:1.5},.35)
-     .from('.nm-chip',{y:22,scale:.84,opacity:0,duration:.62,stagger:.17,ease:'back.out(1.35)'},.68)
-     .to('.nm-chip',{keyframes:[{filter:'brightness(1.35)',duration:.22},{filter:'brightness(1)',duration:.45}],stagger:.16},1.15)
-   }
-   if(desktop){
-    // Independent parallax, no rotation of the whole section or movement of the copy.
-    const travel=gsap.timeline({defaults:{ease:'none'},scrollTrigger:{trigger:el,start:'top bottom',end:'bottom top',scrub:1.2,invalidateOnRefresh:true}})
-    travel.fromTo('.nm-art',{scale:1.01},{scale:1.045,y:-9},0)
-     .fromTo('.nm-visual',{y:7},{y:-7},0)
-    const cycle=gsap.timeline({paused:true,repeat:-1,repeatDelay:1.4})
-    cycle.to('.nm-orbit-spark',{attr:{strokeDashoffset:-1},duration:3.4,ease:'none'},0)
-     .to('.nm-strategy',{boxShadow:'0 0 26px #ef171773,inset 0 0 12px #ff544f45',duration:.42,yoyo:true,repeat:1},.1)
-     .to('.nm-action',{boxShadow:'0 0 26px #ef171773,inset 0 0 12px #ff544f45',duration:.42,yoyo:true,repeat:1},1.15)
-     .to('.nm-result',{boxShadow:'0 0 26px #ef171773,inset 0 0 12px #ff544f45',duration:.42,yoyo:true,repeat:1},2.2)
-    gsap.to({}, {scrollTrigger:{trigger:el,start:'top bottom',end:'bottom top',onEnter:()=>cycle.play(),onEnterBack:()=>cycle.play(),onLeave:()=>cycle.pause(),onLeaveBack:()=>cycle.pause()}})
-    return()=>cycle.kill()
-   }
-  })
-  return()=>mm.revert()
- },{scope:root})
+ useEffect(()=>{
+  const el=root.current
+  if(!el)return
+  const media=window.matchMedia('(prefers-reduced-motion: reduce)')
+  const desktop=window.matchMedia('(min-width: 769px)')
+  let visible=false,frame=0,initialized=false,current=0,target=0
+  let previousScroll=window.scrollY
+  // No from-tweens on visible copy, no ScrollTrigger refresh or replay.
+  // The art alone has a bounded scroll offset, independent from the ambient effects.
+  const apply=()=>el.style.setProperty('--nm-travel',current.toFixed(3)+'px')
+  const tick=()=>{
+   frame=0
+   if(!visible||media.matches||!desktop.matches)return
+   current+=(target-current)*.12
+   if(Math.abs(target-current)<.025)current=target
+   apply()
+   if(current!==target)frame=requestAnimationFrame(tick)
+  }
+  const cancel=()=>{if(frame)cancelAnimationFrame(frame);frame=0}
+  const update=(snap=false)=>{
+   if(!visible||media.matches||!desktop.matches)return
+   const rect=el.getBoundingClientRect()
+   const progress=Math.max(0,Math.min(1,(window.innerHeight-rect.top)/Math.max(1,window.innerHeight+rect.height)))
+   target=5-progress*10
+   if(snap||!initialized){current=target;initialized=true;apply();return}
+   if(!frame&&Math.abs(target-current)>.025)frame=requestAnimationFrame(tick)
+  }
+  const scroll=()=>{
+   if(window.scrollY===previousScroll)return
+   previousScroll=window.scrollY
+   update()
+  }
+  const setVisible=(value:boolean)=>{
+   if(visible===value)return
+   visible=value
+   el.dataset.motionActive=value&&!media.matches?'true':'false'
+   if(value){previousScroll=window.scrollY;update(true)}else cancel()
+  }
+  const observer=new IntersectionObserver(entries=>setVisible(entries.some(entry=>entry.isIntersecting)),{threshold:0})
+  const rect=el.getBoundingClientRect()
+  setVisible(rect.bottom>0&&rect.top<window.innerHeight)
+  observer.observe(el)
+  const preference=()=>{
+   cancel()
+   el.dataset.motionActive=visible&&!media.matches?'true':'false'
+   if(media.matches||!desktop.matches){current=target=0;initialized=false;apply()}
+   else update(true)
+  }
+  window.addEventListener('scroll',scroll,{passive:true})
+  media.addEventListener('change',preference)
+  desktop.addEventListener('change',preference)
+  return()=>{
+   cancel();observer.disconnect()
+   window.removeEventListener('scroll',scroll)
+   media.removeEventListener('change',preference)
+   desktop.removeEventListener('change',preference)
+   delete el.dataset.motionActive
+   el.style.removeProperty('--nm-travel')
+  }
+ },[])
  return <section ref={root} className="next-move" aria-labelledby="next-move-title">
   <div className="nm-art" aria-hidden="true"><img className="nm-bg-layer" src="/art/next-move-bg.svg" alt="" width={1694} height={617} loading="lazy" decoding="async"/><img className="nm-king-layer" src="/art/next-move-king.svg" alt="" width={1694} height={617} loading="lazy" decoding="async"/><img className="nm-cloth-layer" src="/art/next-move-cloth.svg" alt="" width={1694} height={617} loading="lazy" decoding="async"/></div>
   <div className="nm-top"><span>PTS COOPERATION / NEXT MOVE <i/></span><span className="nm-brand">PTS<span>.</span></span><span>СТРАТЕГІЯ — ДІЯ — РЕЗУЛЬТАТ</span></div>
