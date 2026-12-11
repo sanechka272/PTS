@@ -6,11 +6,11 @@ import {gsap,ScrollTrigger,useGSAP} from '@/lib/gsap'
 import {TransitionLink} from '@/components/motion/PageTransition'
 
 const cases=[
- {slug:'the-camp',name:'THE CAMP',category:'Освіта',art:'/portfolio/thumb-1.webp'},
- {slug:'aqua-crystal',name:'AQUA CRYSTAL',category:'Послуги',art:'/portfolio/thumb-2.webp'},
- {slug:'mk-invest',name:'MK-INVEST',category:'E-commerce',art:'/portfolio/thumb-3.webp'},
- {slug:'reset-clinic',name:'RESET CLINIC',category:'Клініки',art:'/portfolio/thumb-4.webp'},
- {slug:'cyprus-real-estate',name:'Нерухомість на Кіпрі',category:'Нерухомість',art:'/redesign/catalog-villa.webp'},
+ {slug:'cyprus-real-estate',name:'Нерухомість на Кіпрі',category:'Нерухомість',art:'/portfolio/cases-mountain.webp'},
+ {slug:'mk-invest',name:'MK-INVEST',category:'E-commerce',art:'/portfolio/cases-wave.webp'},
+ {slug:'reset-clinic',name:'RESET CLINIC',category:'Клініки',art:'/portfolio/cases-building.webp'},
+ {slug:'aqua-crystal',name:'AQUA CRYSTAL',category:'Послуги',art:'/portfolio/cases-fabric.webp'},
+ {slug:'the-camp',name:'THE CAMP',category:'Освіта',art:'/redesign/detail-mountain.webp'},
  {slug:'cottage-town',name:'Котеджне містечко',category:'Будівництво',art:'/redesign/catalog-houses.webp'},
  {slug:'renovation-usa',name:'Ремонт у США',category:'Послуги / США',art:'/redesign/catalog-renovation.webp'}
 ]
@@ -72,7 +72,7 @@ export default function PortfolioDiptych(){
  },{scope:root})
  return <section ref={root} className="pts-portfolio" aria-label="Портфоліо PTS">
   <section id="home-cases" className="pts-case-showcase pts-case-cinematic" aria-labelledby="pts-case-title">
-   <div className="pts-case-art" aria-hidden="true"><img src="/portfolio/statue-mobile.webp" alt="" width={1040} height={610} loading="lazy" decoding="async"/></div>
+   <div className="pts-case-art" aria-hidden="true"><img src="/portfolio/cases-statue.webp" alt="" width={825} height={800} loading="lazy" decoding="async"/></div>
    <div className="pts-case-shade" aria-hidden="true"/>
    <div className="pts-case-geometry" aria-hidden="true"/>
    <p className="pts-case-kicker"><i aria-hidden="true"/>КЕЙСИ</p>
@@ -83,7 +83,7 @@ export default function PortfolioDiptych(){
     </header>
     <div className="pts-case-carousel" aria-label="Галерея кейсів">
      <button type="button" className="pts-case-nav pts-case-prev" aria-label="Попередні кейси" onClick={()=>move(-1)}>‹</button>
-     <div ref={track} className="pts-case-cards" onScroll={sync}>
+     <div ref={track} className="pts-case-cards" onScroll={sync} tabIndex={0} aria-label="Кейси — гортайте горизонтально" onKeyDown={e=>{if(e.target!==e.currentTarget)return;if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();move(e.key==="ArrowLeft"?-1:1)}}}>
       {cases.map((p,i)=><TransitionLink href={'/cases/'+p.slug} key={p.slug} aria-label={p.category+': '+p.name} className={'pts-case-card'+(i===active?' is-active':'')}><img src={p.art} alt="" width={246} height={264} loading="lazy" decoding="async"/><span className="pts-case-category"><i aria-hidden="true"/>{p.category}</span><span className="pts-case-card-label">{p.name}</span><span className="pts-case-arrow" aria-hidden="true">↗</span></TransitionLink>)}
      </div>
      <button type="button" className="pts-case-nav pts-case-next" aria-label="Наступні кейси" onClick={()=>move(1)}>›</button>
