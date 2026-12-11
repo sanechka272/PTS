@@ -1,4 +1,5 @@
 'use client'
+import ArrowIcon from '@/components/ArrowIcon'
 import {useRef} from 'react'
 import {gsap,useGSAP} from '@/lib/gsap'
 import {TransitionLink} from '@/components/motion/PageTransition'
@@ -68,7 +69,7 @@ export default function Storytelling(){
    <p className="al-kicker"><b>[ 02 ]</b> НАШ ПІДХІД <i/></p>
    <h2 id="story-heading"><span className="al-line"><span className="al-line-inner">НЕ ПРОСТО</span></span><span className="al-line al-red"><span className="al-line-inner">РЕКЛАМА.</span></span></h2>
    <p className="al-description">Будуємо повну digital-систему та ведемо бізнес до масштабування: від стратегії до стабільного потоку клієнтів.</p>
-   <TransitionLink href="/about#contact" className="al-cta">ОБГОВОРИТИ ПРОЄКТ <span aria-hidden="true">↗</span></TransitionLink>
+   <TransitionLink href="/about#contact" className="al-cta">ОБГОВОРИТИ ПРОЄКТ <span aria-hidden="true"><ArrowIcon/></span></TransitionLink>
   </div>
   <ol className="al-services">
    {steps.map((step,i)=><li key={step.number} className={'al-service al-service-'+(i+1)}>
@@ -77,7 +78,7 @@ export default function Storytelling(){
      <span className="al-number">[ {step.number} ]</span>
      <h3>{step.title}</h3>
      <p className="al-detail" id={'approach-detail-'+step.number}>{step.description}</p>
-     <span className="al-card-arrow" aria-hidden="true">↗</span>
+     <span className="al-card-arrow" aria-hidden="true"><ArrowIcon/></span>
      <div className={'al-object al-object-'+(i+1)} aria-hidden="true">{i===2?<img src="/story/light-crystal.svg" alt="" width={320} height={280} loading="lazy" decoding="async"/>:null}</div>
     </TransitionLink>
    </li>)}

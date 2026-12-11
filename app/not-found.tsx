@@ -1,4 +1,5 @@
 'use client'
+import ArrowIcon from '@/components/ArrowIcon'
 import {useEffect,useRef,useState} from 'react'
 import {TransitionLink} from '@/components/motion/PageTransition'
 
@@ -98,9 +99,9 @@ export default function NotFound(){
  },[])
  return <section ref={root} className={'pts-game404 pts-game-'+phase} aria-label="Секретна гра PTS" data-lenis-prevent>
   <canvas ref={canvas} className="pts-game-canvas" aria-hidden="true" onClick={()=>game.current.start()}/>
-  {phase==='idle'&&<div className="pts-game-intro"><p>PTS COOPERATION / NEXT MOVE</p><h1>404<span>.</span></h1><h2>ХІД ЗА МЕЖІ ДОШКИ.</h2><p>Проведи курсором, щоб знайти прихований світ.</p><button type="button" onClick={()=>game.current.start()}>ПОЧАТИ ПАДІННЯ ↗</button><small>Керування: ← → або рух курсора / пальця</small></div>}
+  {phase==='idle'&&<div className="pts-game-intro"><p>PTS COOPERATION / NEXT MOVE</p><h1>404<span>.</span></h1><h2>ХІД ЗА МЕЖІ ДОШКИ.</h2><p>Проведи курсором, щоб знайти прихований світ.</p><button type="button" onClick={()=>game.current.start()}>ПОЧАТИ ПАДІННЯ <ArrowIcon/></button><small>Керування: ← → або рух курсора / пальця</small></div>}
   {phase!=='idle'&&<div className="pts-game-hud"><span>{worlds[world].name}</span><span>РАХУНОК / {score}</span><span>РЕКОРД / {best}</span></div>}
-  {phase==='end'&&<div className="pts-game-end"><p>{won?'CHECKMATE / 05':'GAME OVER'}</p><h2>{won?'ХІД ЗРОБЛЕНО.':'ЩЕ ОДИН ХІД?'}</h2><p>Рахунок: {score} · Рекорд: {best}</p><button type="button" onClick={()=>game.current.start()}>ГРАТИ ЩЕ ↗</button></div>}
+  {phase==='end'&&<div className="pts-game-end"><p>{won?'CHECKMATE / 05':'GAME OVER'}</p><h2>{won?'ХІД ЗРОБЛЕНО.':'ЩЕ ОДИН ХІД?'}</h2><p>Рахунок: {score} · Рекорд: {best}</p><button type="button" onClick={()=>game.current.start()}>ГРАТИ ЩЕ <ArrowIcon/></button></div>}
   <TransitionLink href="/" className="pts-game-home">← НА ГОЛОВНУ</TransitionLink>
  </section>
 }

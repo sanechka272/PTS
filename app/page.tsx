@@ -1,3 +1,4 @@
+import ArrowIcon from '@/components/ArrowIcon'
 import HeroMetrics from '@/components/motion/HeroMetrics'
 import HomeHero from '@/components/motion/HomeHero'
 import SplitHeading from '@/components/motion/SplitHeading'
@@ -11,7 +12,7 @@ export default function Home(){return <>
  <p className="pts-hero-kicker"><span aria-hidden="true"/>PERFORMANCE-МАРКЕТИНГОВА КОМАНДА / PTS COOPERATION</p>
  <h1 className="pts-hero-heading"><span>СТРАТЕГІЯ,</span><span>ЩО ПРИНОСИТЬ</span><span className="pts-hero-red">РЕЗУЛЬТАТ<span className="pts-hero-period">.</span></span></h1>
  <p className="pts-hero-description">Запускаємо, масштабуємо та оптимізуємо digital-кампанії, що конвертують у реальний бізнес.</p>
- <div className="pts-hero-actions"><TransitionLink href="/about#contact" className="pts-hero-primary">ОБГОВОРИТИ ПРОЄКТ <span aria-hidden="true">↗</span></TransitionLink></div>
+ <div className="pts-hero-actions"><TransitionLink href="/about#contact" className="pts-hero-primary">ОБГОВОРИТИ ПРОЄКТ <span aria-hidden="true"><ArrowIcon/></span></TransitionLink></div>
  <HeroMetrics/>
 </HomeHero>
 <section id="intro" className="pts-home-opening" aria-labelledby="pts-opening-title">
@@ -21,10 +22,10 @@ export default function Home(){return <>
   <div className="pts-opening-side"><span aria-hidden="true" className="pts-opening-notation">01<span>.</span></span><p>Стратегія, креатив, реклама та аналітика. Об'єднуємо їх в одну систему з вимірним результатом.</p></div>
  </div>
  <nav className="pts-opening-index" aria-label="Розділи головної сторінки">
-  <a href="#home-cases"><span>01 / РЕЗУЛЬТАТ</span><strong>Кейси</strong><b aria-hidden="true">↘</b></a>
-  <a href="#home-sites"><span>02 / ПРОДУКТ</span><strong>Наші сайти</strong><b aria-hidden="true">↘</b></a>
-  <a href="#home-approach"><span>03 / СТРАТЕГІЯ</span><strong>Наш підхід</strong><b aria-hidden="true">↘</b></a>
-  <TransitionLink href="/about"><span>04 / КОМАНДА</span><strong>Про PTS</strong><b aria-hidden="true">↗</b></TransitionLink>
+  <a href="#home-cases"><span>01 / РЕЗУЛЬТАТ</span><strong>Кейси</strong><b aria-hidden="true"><ArrowIcon down/></b></a>
+  <a href="#home-sites"><span>02 / ПРОДУКТ</span><strong>Наші сайти</strong><b aria-hidden="true"><ArrowIcon down/></b></a>
+  <a href="#home-approach"><span>03 / СТРАТЕГІЯ</span><strong>Наш підхід</strong><b aria-hidden="true"><ArrowIcon down/></b></a>
+  <TransitionLink href="/about"><span>04 / КОМАНДА</span><strong>Про PTS</strong><b aria-hidden="true"><ArrowIcon/></b></TransitionLink>
  </nav>
 </section>
 <PortfolioDiptych/>

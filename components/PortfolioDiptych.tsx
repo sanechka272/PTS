@@ -1,4 +1,5 @@
 'use client'
+import ArrowIcon from '@/components/ArrowIcon'
 import {useRef,useState} from 'react'
 import './home-cases.css'
 import AnimatedMetric from '@/components/motion/AnimatedMetric'
@@ -85,7 +86,7 @@ export default function PortfolioDiptych(){
     <div className="pts-case-carousel" aria-label="Галерея кейсів">
      <button type="button" className="pts-case-nav pts-case-prev" aria-label="Попередні кейси" onClick={()=>move(-1)}>‹</button>
      <div ref={track} className="pts-case-cards" onScroll={sync} tabIndex={0} aria-label="Кейси — гортайте горизонтально" onKeyDown={e=>{if(e.target!==e.currentTarget)return;if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();move(e.key==="ArrowLeft"?-1:1)}}}>
-      {cases.map((p,i)=><TransitionLink href={'/cases/'+p.slug} key={p.slug} aria-label={p.category+': '+p.name} className={'pts-case-card'+(i===active?' is-active':'')}><img src={p.art} alt="" width={246} height={264} loading="lazy" decoding="async"/><span className="pts-case-category"><i aria-hidden="true"/>{p.category}</span><span className="pts-case-card-label">{p.name}</span><span className="pts-case-arrow" aria-hidden="true">↗</span></TransitionLink>)}
+      {cases.map((p,i)=><TransitionLink href={'/cases/'+p.slug} key={p.slug} aria-label={p.category+': '+p.name} className={'pts-case-card'+(i===active?' is-active':'')}><img src={p.art} alt="" width={246} height={264} loading="lazy" decoding="async"/><span className="pts-case-category"><i aria-hidden="true"/>{p.category}</span><span className="pts-case-card-label">{p.name}</span><span className="pts-case-arrow" aria-hidden="true"><ArrowIcon/></span></TransitionLink>)}
      </div>
      <button type="button" className="pts-case-nav pts-case-next" aria-label="Наступні кейси" onClick={()=>move(1)}>›</button>
     </div>
@@ -93,7 +94,7 @@ export default function PortfolioDiptych(){
      <div className="pts-case-results" aria-label="Результати рекламних кампаній">
       {results.map(r=><div key={r.value} className="pts-case-stat"><AnimatedMetric value={r.value}/><span>{r.label}</span><small>{r.project}</small></div>)}
      </div>
-     <TransitionLink href="/cases" className="pts-case-cta">ПЕРЕГЛЯНУТИ ВСІ КЕЙСИ <span aria-hidden="true">↗</span></TransitionLink>
+     <TransitionLink href="/cases" className="pts-case-cta">ПЕРЕГЛЯНУТИ ВСІ КЕЙСИ <span aria-hidden="true"><ArrowIcon/></span></TransitionLink>
     </div>
    </div>
   </section>
@@ -104,7 +105,7 @@ export default function PortfolioDiptych(){
     <div className="pts-sites-kicker"><span aria-hidden="true"/>ПОРТФОЛІО<br/>ВЕБСАЙТІВ</div>
     <h2 id="pts-sites-title"><span>НАШІ</span><span>САЙТИ<span className="pts-sites-period">.</span></span></h2>
     <p>Відкривайте та тестуйте наші сайти прямо у портфоліо. Без переходів на інші вкладки.</p>
-    <TransitionLink href="/sites" className="pts-sites-editorial-cta">ВІДКРИТИ ПОРТФОЛІО <span aria-hidden="true">↗</span></TransitionLink>
+    <TransitionLink href="/sites" className="pts-sites-editorial-cta">ВІДКРИТИ ПОРТФОЛІО <span aria-hidden="true"><ArrowIcon/></span></TransitionLink>
    </div>
   </section>
  </section>

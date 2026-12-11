@@ -1,3 +1,4 @@
+import ArrowIcon from '@/components/ArrowIcon'
 import {notFound} from 'next/navigation'
 import {projects} from '@/lib/projects'
 import {performanceCases} from '@/lib/performance-cases'
@@ -27,7 +28,7 @@ export default async function Case({params}:{params:Promise<{slug:string}>}){
   <div className="pr-detail-content pr-editorial-solutions" data-case-reveal><section><h2>Завдання</h2><p>{e?.task||p.task}</p></section><section><h2>Рішення</h2><ul>{(e?.solutions||[p.description]).map(s=><li key={s}>{s}</li>)}</ul></section><div className="pr-solution-art" aria-hidden="true"/></div>
   {results.length>0&&<section className="pr-detail-results pr-editorial-results" data-case-reveal><h2>{p.metrics.length?'Результати':'Результат роботи'}</h2><MetricSet metrics={results}/><div className="pr-result-accent" aria-hidden="true"/>{p.metrics.some(m=>m.label==='CPL')&&<p className="pr-result-note">CPL — середня вартість одного ліда.</p>}</section>}
 
-  {gallery.length>0&&<CaseGallery images={gallery}>{url&&<a className="pr-gallery-site-link" href={url} target="_blank" rel="noopener noreferrer">Відкрити сайт ↗</a>}</CaseGallery>}
+  {gallery.length>0&&<CaseGallery images={gallery}>{url&&<a className="pr-gallery-site-link" href={url} target="_blank" rel="noopener noreferrer">Відкрити сайт <ArrowIcon/></a>}</CaseGallery>}
   <nav className="pr-case-pagination" aria-label="Інші кейси"><TransitionLink href={'/cases/'+prev.slug}><span>←</span><div><small>Попередній кейс</small><strong>{prev.name}</strong></div></TransitionLink><ReferenceButton href="/about#contact">Обговорити проєкт</ReferenceButton><TransitionLink href={'/cases/'+next.slug}><div><small>Наступний кейс</small><strong>{next.name}</strong></div><span>→</span></TransitionLink></nav>
  </article></CaseMotion>
 }

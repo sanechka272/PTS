@@ -1,4 +1,5 @@
 'use client'
+import ArrowIcon from '@/components/ArrowIcon'
 import {useEffect,useRef,useState,type RefObject} from 'react'
 import {galleryExtras} from '@/lib/gallery-extras'
 import type {WebsitePortfolioProject} from '@/lib/website-portfolio'
@@ -137,13 +138,13 @@ export default function ProjectGallery({project,scrollRef}:{project:WebsitePortf
       {poster?<img className="pts-browser-poster" src={poster} alt={'Збережене прев’ю '+project.name} decoding="async" loading="eager" fetchPriority="high"/>:<div className="pts-browser-empty"><strong>{project.name}</strong><span>PTS / WEBSITE PREVIEW</span></div>}
       <div className="pts-browser-connect" aria-hidden="true"><div className="pts-browser-connect-mark"><img src="/brand/mark-black.svg" alt=""/></div><span>ESTABLISHING CONNECTION</span><div className="pts-browser-connect-track"><i/></div></div>
       <div className="pts-browser-load-chip" role="status"><span className="pts-browser-spinner" aria-hidden="true"/><span>{timedOut?'Сайт ще завантажується':'Підключаємо живий сайт'}</span></div>
-      {timedOut&&<button type="button" className="pts-browser-load-fallback" onClick={showGallery}>Дивитися фото ↗</button>}
+      {timedOut&&<button type="button" className="pts-browser-load-fallback" onClick={showGallery}>Дивитися фото <ArrowIcon/></button>}
      </div>}
     </div>
-    <div className="pts-browser-footer"><span><i className={loading?'is-loading':''}/>{loading?'ПІДКЛЮЧЕННЯ':'IFRAME PREVIEW'}</span><span>Демонстрація · не вводьте персональні дані.</span><button type="button" onClick={showGallery}>Не відображається? ↗</button><a href={project.url} target="_blank" rel="noopener noreferrer">Відкрити сайт ↗</a></div>
+    <div className="pts-browser-footer"><span><i className={loading?'is-loading':''}/>{loading?'ПІДКЛЮЧЕННЯ':'IFRAME PREVIEW'}</span><span>Демонстрація · не вводьте персональні дані.</span><button type="button" onClick={showGallery}>Не відображається? <ArrowIcon/></button><a href={project.url} target="_blank" rel="noopener noreferrer">Відкрити сайт <ArrowIcon/></a></div>
    </div>}{(mode==='gallery'||!valid)&&<div ref={staticScroll} className="pts-browser-static"><div className="ref-gallery-content">{framePolicy==='blocked'&&<p role="status" className="ref-portfolio-gallery-note">Сайт забороняє вбудований перегляд. Доступні збережені скриншоти та оригінальний сайт.</p>}
     {images.length?images.map((src,i)=><figure key={src} className="ref-gallery-frame"><img src={src} alt={project.name+' — '+(i===0?'головна сторінка':'секція '+(i+1))} width={1600} height={1000} decoding="async" loading={i<2?'eager':'lazy'}/><canvas className="pts-gallery-warp" aria-hidden="true"/></figure>):<div className="ref-portfolio-gallery-note">Прев’ю проєкту тимчасово недоступне.</div>}
-    <a className="ref-gallery-visit" href={project.url} target="_blank" rel="noopener noreferrer">ВІДКРИТИ ВЕБСАЙТ ↗</a>
+    <a className="ref-gallery-visit" href={project.url} target="_blank" rel="noopener noreferrer">ВІДКРИТИ ВЕБСАЙТ <ArrowIcon/></a>
    </div></div>}
   </div>
   <style jsx global>{`

@@ -1,4 +1,5 @@
 'use client'
+import ArrowIcon from '@/components/ArrowIcon'
 import {useRef,useState} from 'react'
 import {gsap,ScrollTrigger,useGSAP} from '@/lib/gsap'
 import {performanceCases} from '@/lib/performance-cases'
@@ -33,7 +34,7 @@ export default function CasesGrid(){
     const art=cardArt[p.slug]||p.art
     return <TransitionLink key={p.slug} href={'/cases/'+p.slug} className={'pr-case-card'+(featured?' pr-featured':'')} aria-label={'Детальніше: '+p.name}>
      <div className="pr-case-picture"><img src={art} alt="" loading={i<4?'eager':'lazy'} decoding="async"/><span className="pr-case-tag"><i/>{p.category}{p.geo==='США'||p.geo==='Кіпр, ЄС'?' / '+p.geo.replace(', ЄС',''):''}</span>{(cardArt[p.slug]||p.illustration)&&<span className="pr-art-label">Ілюстрація</span>}</div>
-     <div className="pr-card-content"><h2>{featured?<>Нерухомість<br/>на Кіпрі</>:p.name}</h2><p>{p.description}</p>{featured?<><MetricSet metrics={p.metrics}/><span className="pr-card-link">Детальніше про кейс <b aria-hidden="true">↗</b></span></>:<div className="pr-card-bottom">{p.metrics.length>0?<MetricSet metrics={p.metrics}/>:<span className="pr-project-label">Digital-проєкт</span>}<span className="pr-card-arrow" aria-hidden="true">↗</span></div>}</div>
+     <div className="pr-card-content"><h2>{featured?<>Нерухомість<br/>на Кіпрі</>:p.name}</h2><p>{p.description}</p>{featured?<><MetricSet metrics={p.metrics}/><span className="pr-card-link">Детальніше про кейс <b aria-hidden="true"><ArrowIcon/></b></span></>:<div className="pr-card-bottom">{p.metrics.length>0?<MetricSet metrics={p.metrics}/>:<span className="pr-project-label">Digital-проєкт</span>}<span className="pr-card-arrow" aria-hidden="true"><ArrowIcon/></span></div>}</div>
     </TransitionLink>
   })}</div>
  </section>

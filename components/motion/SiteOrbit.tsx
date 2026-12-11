@@ -1,4 +1,5 @@
 'use client'
+import ArrowIcon from '@/components/ArrowIcon'
 import {useRef,useState,useEffect,useCallback} from 'react'
 import dynamic from 'next/dynamic'
 import type {RibbonMotion} from './RibbonModel'
@@ -389,14 +390,14 @@ export default function SiteOrbit(){
     <div className={'ref-king-fallback'+(modelReady?' is-hidden':'')} aria-hidden="true"><img className="ref-brand-king" src="/brand/glass-ribbon.svg" alt="" decoding="async"/></div>
     {modelEnabled&&!modelFailed&&<div className={'ref-king-canvas'+(modelReady?' is-ready':'')} aria-hidden="true"><RibbonModel motion={kingMotion} onReady={onModelReady} onFailure={onModelFailure}/></div>}
    </div>
-   {slides.map((slide,i)=>{const p=sites[slide.project];return <a key={slide.id} className="ref-orbit-card" href={p.url} target="_blank" rel="noopener noreferrer" aria-label={'Переглянути '+p.name} onPointerEnter={e=>{if(e.pointerType==='mouse')scheduleWarm(p.url)}} onPointerLeave={cancelWarm} onFocus={()=>scheduleWarm(p.url)} onBlur={cancelWarm} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();if(blocked.current){blocked.current=false;return}cancelWarm();warmProject(p.url);clickRect.current=e.currentTarget.getBoundingClientRect();chooseProject(slide.project)}}>{slide.image?<img src={slide.image} alt={'Сайт '+p.name} width={640} height={400} draggable={false} decoding="async" loading="lazy"/>:<div className="ref-portfolio-no-preview"><strong>{p.name}</strong><span>ВЕБСАЙТ ↗</span></div>}<span className="ref-card-label"><span>{p.name} ↗</span></span></a>})}
+   {slides.map((slide,i)=>{const p=sites[slide.project];return <a key={slide.id} className="ref-orbit-card" href={p.url} target="_blank" rel="noopener noreferrer" aria-label={'Переглянути '+p.name} onPointerEnter={e=>{if(e.pointerType==='mouse')scheduleWarm(p.url)}} onPointerLeave={cancelWarm} onFocus={()=>scheduleWarm(p.url)} onBlur={cancelWarm} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();if(blocked.current){blocked.current=false;return}cancelWarm();warmProject(p.url);clickRect.current=e.currentTarget.getBoundingClientRect();chooseProject(slide.project)}}>{slide.image?<img src={slide.image} alt={'Сайт '+p.name} width={640} height={400} draggable={false} decoding="async" loading="lazy"/>:<div className="ref-portfolio-no-preview"><strong>{p.name}</strong><span>ВЕБСАЙТ <ArrowIcon/></span></div>}<span className="ref-card-label"><span>{p.name} <ArrowIcon/></span></span></a>})}
   </div>
   <aside className="ref-left-note"><span>PTS / SELECTED CLIENTS</span><div>{sites.length} <b>ПРОЄКТІВ</b></div></aside>
   <aside className="ref-featured"><p><i/> ПРОЄКТИ / {sites.length} <span className="ref-current-count">{String(focused+1).padStart(2,'0')}/{sites.length}</span></p>{sites.map((p,i)=><button type="button" key={p.slug} onMouseEnter={()=>scheduleWarm(p.url)} onMouseLeave={cancelWarm} onFocus={()=>scheduleWarm(p.url)} onBlur={cancelWarm} onClick={()=>{cancelWarm();warmProject(p.url);chooseProject(i)}} className={focused===i?'is-current':''}>{p.name}</button>)}</aside>
   <div className="ref-bottom-left">СКРОЛ / ПЕРЕТЯГУВАННЯ <span>↕ ↔</span><span className="ref-mobile-count">ПРОЄКТИ / {String(focused+1).padStart(2,'0')} / {sites.length}</span></div>
   <div className="ref-mobile-project-nav" aria-label="Навігація портфоліо">
    <button type="button" className="ref-mobile-arrow" aria-label="Попередній проєкт" onClick={()=>actions.current.step(-1)}>←</button>
-   <button type="button" className="ref-mobile-project-open" onClick={()=>{cancelWarm();warmProject(sites[focused].url);chooseProject(focused)}}><span>{String(focused+1).padStart(2,'0')} / {sites.length}</span><strong>{sites[focused].name} ↗</strong></button>
+   <button type="button" className="ref-mobile-project-open" onClick={()=>{cancelWarm();warmProject(sites[focused].url);chooseProject(focused)}}><span>{String(focused+1).padStart(2,'0')} / {sites.length}</span><strong>{sites[focused].name} <ArrowIcon/></strong></button>
    <button type="button" className="ref-mobile-arrow" aria-label="Наступний проєкт" onClick={()=>actions.current.step(1)}>→</button>
   </div>
   <button type="button" className="ref-gravity" aria-pressed={floating} onClick={()=>actions.current.gravity(!floating)}>ZERO GRAVITY <span className={floating?'is-on':''}><i/></span></button>
@@ -406,7 +407,7 @@ export default function SiteOrbit(){
     <div className="ref-project-info">
      <button type="button" className="ref-close" aria-label="Закрити проєкт" onClick={closeProject}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/></svg></button>
      <h2 className="ref-project-heading" tabIndex={-1}>{project.name}</h2><p>{project.description}</p>
-     <div className="ref-project-meta"><span>ПРОЄКТ</span><b>{project.name}</b><span>НАПРЯМ</span><b>ВЕБРОЗРОБКА</b><span>САЙТ</span><a href={project.url} target="_blank" rel="noopener noreferrer">{new URL(project.url).hostname} ↗</a></div>
+     <div className="ref-project-meta"><span>ПРОЄКТ</span><b>{project.name}</b><span>НАПРЯМ</span><b>ВЕБРОЗРОБКА</b><span>САЙТ</span><a href={project.url} target="_blank" rel="noopener noreferrer">{new URL(project.url).hostname} <ArrowIcon/></a></div>
      <a className="ref-project-logo" href={project.url} target="_blank" rel="noopener noreferrer" aria-label="Відкрити сайт"><img src="/intro/logo-mark.svg" alt="PTS"/></a>
     </div>
     <ProjectGallery key={project.slug} project={project} scrollRef={gallery}/>

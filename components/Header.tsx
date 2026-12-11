@@ -1,4 +1,5 @@
 'use client'
+import ArrowIcon from '@/components/ArrowIcon'
 import {useEffect,useRef,useState} from 'react'
 import {usePathname} from 'next/navigation'
 import {TransitionLink} from './motion/PageTransition'
@@ -26,12 +27,12 @@ export default function Header(){
    {nav.map(([href,label])=><TransitionLink key={href} href={href} aria-current={active(href)?'page':undefined} onClick={()=>setOpen(false)}>{label}</TransitionLink>)}
   </nav>
   <div className="pts-sound-slot"><SoundToggle/></div>
-  <TransitionLink className="pen-contact" href="/about#contact" onClick={()=>setOpen(false)}>ОБГОВОРИТИ ПРОЄКТ <span aria-hidden="true">↗</span></TransitionLink>
+  <TransitionLink className="pen-contact" href="/about#contact" onClick={()=>setOpen(false)}>ОБГОВОРИТИ ПРОЄКТ <span aria-hidden="true"><ArrowIcon/></span></TransitionLink>
   <button ref={toggle} type="button" className="pen-toggle" aria-label={open?'Закрити меню':'Відкрити меню'} aria-expanded={open} aria-controls="pen-menu" onClick={()=>setOpen(v=>!v)}><span aria-hidden="true"><i/><i/><i/></span></button>
   <nav id="pen-menu" className="pen-menu" aria-label="Додаткова навігація" hidden={!open}>
    <div className="pen-menu-caption"><span>PTS COOPERATION</span><span>МЕНЮ</span></div>
-   {menuNav.map(([href,label],i)=><TransitionLink key={href} href={href} aria-current={active(href)?'page':undefined} onClick={()=>setOpen(false)}><small>0{i+1}</small><strong>{label}</strong><span aria-hidden="true">↗</span></TransitionLink>)}
-   <TransitionLink href="/about#contact" className="pen-menu-cta" onClick={()=>setOpen(false)}>ОБГОВОРИТИ ПРОЄКТ <span aria-hidden="true">↗</span></TransitionLink>
+   {menuNav.map(([href,label],i)=><TransitionLink key={href} href={href} aria-current={active(href)?'page':undefined} onClick={()=>setOpen(false)}><small>0{i+1}</small><strong>{label}</strong><span aria-hidden="true"><ArrowIcon/></span></TransitionLink>)}
+   <TransitionLink href="/about#contact" className="pen-menu-cta" onClick={()=>setOpen(false)}>ОБГОВОРИТИ ПРОЄКТ <span aria-hidden="true"><ArrowIcon/></span></TransitionLink>
   </nav>
  </header>
 }

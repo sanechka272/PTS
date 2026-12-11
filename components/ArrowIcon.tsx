@@ -1,0 +1,1 @@
+export default function ArrowIcon({down=false}:{down?:boolean}){return <svg className="pts-vector-arrow" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d={down?'M5 5l14 14M8 19h11V8':'M5 19 19 5M8 5h11v11'}/></svg>}
