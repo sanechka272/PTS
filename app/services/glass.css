@@ -1,0 +1,36 @@
+/* Services only: real translucent surfaces and pointer-driven specular lighting.
+   Content remains in normal flow; all animated decoration is pointer-transparent. */
+.pr-glass-panels{position:relative;isolation:isolate;gap:8px}
+.pr-glass-panels:before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:
+ radial-gradient(ellipse at 72% 0%,#c8000321,transparent 46%),
+ linear-gradient(148deg,transparent 12%,#bcbcbc36 36%,transparent 51%,#e4000815 74%,transparent 93%),
+ #f8f8f8}
+.pr-glass-panels .pr-glass-panel{--glass-x:50%;--glass-y:25%;--glass-rim:#ffffffc9;--glass-shine:#ffffffa1;--glass-halo:#c8000318;--glass-tint:#ecececb0;position:relative;min-width:0;background:none;isolation:isolate;overflow:hidden;transform:translate3d(0,0,0);transition:transform .48s cubic-bezier(.22,1,.36,1);color:#151515}
+.pr-glass-panels .pr-glass-panel[data-glass-tone=dark]{--glass-rim:#ffffff4d;--glass-shine:#ffffff29;--glass-halo:#ff24242b;--glass-tint:#101010ed;background:none;color:#fff}
+.pr-glass-surface,.pr-glass-light,.pr-glass-sweep,.pr-glass-rim{position:absolute;inset:0;pointer-events:none}
+.pr-glass-surface{z-index:-3;background:linear-gradient(145deg,#ffffff9e,transparent 45%,#ffffff38),var(--glass-tint);backdrop-filter:blur(15px) saturate(125%);-webkit-backdrop-filter:blur(15px) saturate(125%);box-shadow:inset 0 1px 1px #ffffffb3,inset 0 -12px 28px #ffffff23}
+.pr-glass-panel[data-glass-tone=dark] .pr-glass-surface{background:linear-gradient(145deg,#ffffff1e,transparent 46%,#ffffff0c),var(--glass-tint);box-shadow:inset 0 1px 1px #ffffff42,inset 0 -12px 28px #0004}
+.pr-glass-light{z-index:-2;background:radial-gradient(ellipse at var(--glass-x) var(--glass-y),var(--glass-shine),transparent 56%),radial-gradient(ellipse at var(--glass-x) var(--glass-y),var(--glass-halo),transparent 78%);opacity:.48;transition:opacity .4s}
+.pr-glass-rim{z-index:3;width:100%;height:100%;fill:none;stroke:var(--glass-rim);stroke-width:1.5px;opacity:.95;transition:stroke .35s,opacity .35s}
+.pr-glass-rim-mobile{display:none}
+.pr-glass-sweep{z-index:-2;inset:-10% -45%;background:linear-gradient(115deg,transparent 34%,#ffffff00 42%,#ffffff57 49%,#ffffff00 57%,transparent 65%);transform:translateX(-90%);opacity:0}
+.pr-glass-panel[data-glass-entered=true] .pr-glass-sweep{animation:pr-glass-enter 1.25s cubic-bezier(.2,.7,.2,1) var(--glass-delay,0ms) both}
+.pr-glass-panel[data-glass-entered=true] .pr-glass-rim{animation:pr-glass-edge .9s ease-out var(--glass-delay,0ms) both}
+.pr-glass-panels .pr-glass-panel .pr-service-symbol{z-index:-1;opacity:.12;filter:none;transition:transform .65s cubic-bezier(.22,1,.36,1),opacity .4s}
+.pr-glass-panels .pr-glass-panel .pr-panel-number,.pr-glass-panels .pr-glass-panel h2,.pr-glass-panels .pr-glass-panel .pr-button{position:relative;z-index:1}
+.pr-glass-panels .pr-glass-panel .pr-button{transition:color .3s,border-color .3s}
+.pr-glass-panels .pr-glass-panel .pr-button span{transition:transform .35s cubic-bezier(.22,1,.36,1)}
+.pr-glass-panels .pr-glass-panel .pr-button:hover span{transform:translate(3px,-3px)}
+.pr-glass-panels .pr-glass-panel[data-glass-tone=dark] .pr-button:hover{color:#ff7777}
+.pr-glass-panel:focus-within .pr-glass-rim{stroke:#e51b20}
+@keyframes pr-glass-enter{0%{transform:translateX(-90%);opacity:0}20%{opacity:.85}85%{opacity:.7}100%{transform:translateX(90%);opacity:0}}
+@keyframes pr-glass-edge{0%{opacity:.38}48%{opacity:1}100%{opacity:.95}}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .pr-glass-panels .pr-glass-panel:hover{transform:translate3d(0,-5px,0)}
+ .pr-glass-panel:hover .pr-glass-light{opacity:.95}
+ .pr-glass-panel:hover .pr-glass-rim{stroke:#f03636b0;opacity:1}
+ .pr-glass-panels .pr-glass-panel:hover .pr-service-symbol{transform:translate3d(-8px,-15px,0) rotate(-4deg) scale(1.045);opacity:.2}
+}
+@media(max-width:1150px){.pr-glass-panels{gap:10px}}
+@media(max-width:600px){.pr-glass-panels{gap:10px}.pr-glass-panels .pr-glass-panel{border-radius:12px;transform:none}.pr-glass-rim-desktop{display:none}.pr-glass-rim-mobile{display:block}.pr-glass-surface{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}}
+@media(prefers-reduced-motion:reduce){.pr-glass-panels .pr-glass-panel,.pr-glass-panels .pr-glass-panel *{animation:none!important;transition:none!important;transform:none!important}.pr-glass-sweep{display:none}}
