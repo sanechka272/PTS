@@ -1,4 +1,4 @@
-import AnimatedMetric from '@/components/motion/AnimatedMetric'
+import HeroMetrics from '@/components/motion/HeroMetrics'
 import HomeHero from '@/components/motion/HomeHero'
 import SplitHeading from '@/components/motion/SplitHeading'
 import {TransitionLink} from '@/components/motion/PageTransition'
@@ -12,7 +12,7 @@ export default function Home(){return <>
  <h1 className="pts-hero-heading"><span>СТРАТЕГІЯ,</span><span>ЩО ПРИНОСИТЬ</span><span className="pts-hero-red">РЕЗУЛЬТАТ<span className="pts-hero-period">.</span></span></h1>
  <p className="pts-hero-description">Запускаємо, масштабуємо та оптимізуємо digital-кампанії, що конвертують у реальний бізнес.</p>
  <div className="pts-hero-actions"><TransitionLink href="/about#contact" className="pts-hero-primary">ОБГОВОРИТИ ПРОЄКТ <span aria-hidden="true">↗</span></TransitionLink></div>
- <div className="pts-hero-metrics" aria-label="Результати рекламних кампаній"><div><AnimatedMetric value="3 789"/><span>лідів · нерухомість<br/>Кіпр</span></div><div><AnimatedMetric value="$12.8"/><span>CPL<br/>нерухомість · Кіпр</span></div><div><AnimatedMetric value="470+"/><span>лідів / міс.<br/>котеджне містечко</span></div></div>
+ <HeroMetrics/>
 </HomeHero>
 <section id="intro" className="pts-home-opening" aria-labelledby="pts-opening-title">
  <div className="pts-opening-top"><p><i/> PTS / DIGITAL PARTNER</p><span>01 — 04 / SELECT YOUR NEXT MOVE</span></div>
