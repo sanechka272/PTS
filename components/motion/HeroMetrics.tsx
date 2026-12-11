@@ -49,9 +49,9 @@ export default function HeroMetrics(){
   sync()
   return()=>{stop();document.removeEventListener('visibilitychange',sync);reduced.removeEventListener('change',sync)}
  },[])
- return <div className="pts-hero-metrics pts-general-metrics" aria-label="Демонстраційна симуляція динаміки показників">
-  <div><strong aria-live="off">{format(numbers.leads)}+</strong><span>Ліди · демо</span></div>
-  <div><strong aria-live="off">{format(numbers.monthly)}+</strong><span>Лідів / міс. · демо</span></div>
-  <div><strong aria-live="off">≈ ${format(numbers.budget)}</strong><span>Бюджет · демо</span></div>
+ return <div className="pts-hero-metrics pts-general-metrics" aria-label="Демонстраційна симуляція динаміки показників" title="Анімована симуляція показників, не дані рекламних кабінетів.">
+  <div><strong aria-live="off">{format(numbers.leads)}+</strong><span>Ліди</span></div>
+  <div><strong aria-live="off">{format(numbers.monthly)}+</strong><span>Лідів / міс.</span></div>
+  <div><strong aria-live="off">≈ ${format(numbers.budget)}</strong><span>Бюджет</span></div>
  </div>
 }
