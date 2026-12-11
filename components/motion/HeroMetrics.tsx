@@ -1,4 +1,5 @@
-import AnimatedMetric from '@/components/motion/AnimatedMetric'
+'use client'
+import {useEffect,useState} from 'react'
 import {performanceCases} from '@/lib/performance-cases'
 import './hero-metrics.css'
 
@@ -12,10 +13,45 @@ const budget=performanceCases.reduce((sum,c)=>{
  return sum+(total&&cpl?count(total.value)*count(cpl.value):0)
 },0)
 const format=(n:number)=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,' ')
+
+const initial={leads,monthly,budget:Math.round(budget)}
+const sessionKey='pts.hero.metric.motion.v2'
+// Illustrative animation only. Never presented as live advertising-account data.
+function sample(elapsedSeconds:number){
+ const t=Math.max(0,elapsedSeconds)
+ return {leads:initial.leads+Math.floor(t/2),monthly:initial.monthly+Math.floor(t/5),budget:initial.budget+Math.floor(t*5)}
+}
 export default function HeroMetrics(){
- return <div className="pts-hero-metrics pts-general-metrics" aria-label="Показники PTS Cooperation">
-  <div><AnimatedMetric value={format(leads)+'+'} durationMs={3500}/><span>Ліди</span></div>
-  <div><AnimatedMetric value={format(monthly)+'+'} durationMs={3500}/><span>Лідів / міс.</span></div>
-  <div><AnimatedMetric value={'≈ $'+format(budget)} durationMs={3500}/><span>Бюджет</span></div>
+ const [numbers,setNumbers]=useState(initial)
+ useEffect(()=>{
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)')
+  let started=Date.now()
+  try{
+   const saved=Number(sessionStorage.getItem(sessionKey))
+   if(Number.isFinite(saved)&&saved>0&&saved<=started)started=saved
+   else sessionStorage.setItem(sessionKey,String(started))
+  }catch{}
+  let timer:ReturnType<typeof setInterval>|undefined
+  let elapsed=0
+  const tick=()=>{
+   elapsed=Math.max(elapsed,(Date.now()-started)/1000)
+   setNumbers(sample(elapsed))
+  }
+  const stop=()=>{if(timer!==undefined){clearInterval(timer);timer=undefined}}
+  const sync=()=>{
+   stop()
+   if(reduced.matches||document.hidden)return
+   tick()
+   timer=setInterval(tick,200)
+  }
+  document.addEventListener('visibilitychange',sync)
+  reduced.addEventListener('change',sync)
+  sync()
+  return()=>{stop();document.removeEventListener('visibilitychange',sync);reduced.removeEventListener('change',sync)}
+ },[])
+ return <div className="pts-hero-metrics pts-general-metrics" aria-label="Демонстраційна симуляція динаміки показників">
+  <div><strong aria-live="off">{format(numbers.leads)}+</strong><span>Ліди · демо</span></div>
+  <div><strong aria-live="off">{format(numbers.monthly)}+</strong><span>Лідів / міс. · демо</span></div>
+  <div><strong aria-live="off">≈ ${format(numbers.budget)}</strong><span>Бюджет · демо</span></div>
  </div>
 }
