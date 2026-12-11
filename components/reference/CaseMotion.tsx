@@ -23,7 +23,7 @@ export default function CaseMotion({children}:{children:ReactNode}){
       gsap.fromTo(node,{y:26,opacity:.45},{y:0,opacity:1,duration:.72,ease:'power3.out',clearProps:'transform,opacity',scrollTrigger:{trigger:node,start:'top 96%',once:true}})
     })
     el.querySelectorAll<HTMLElement>('[data-case-reveal]').forEach(node=>{
-      const items=node.querySelectorAll<HTMLElement>('.pr-editorial-solutions li,.pr-editorial-process li,.pr-gallery-track>button')
+      const items=node.querySelectorAll<HTMLElement>('.pr-editorial-solutions li,.pr-gallery-track>button')
       if(items.length)gsap.fromTo(items,{y:16,opacity:.55},{y:0,opacity:1,duration:.6,stagger:.075,ease:'power3.out',clearProps:'transform,opacity',scrollTrigger:{trigger:node,start:'top 92%',once:true}})
     })
     el.querySelectorAll<HTMLElement>('.pr-result-accent').forEach(line=>gsap.fromTo(line,{scaleX:0},{scaleX:1,duration:1.1,ease:'power2.out',scrollTrigger:{trigger:line.parentElement,start:'top 92%',once:true}}))

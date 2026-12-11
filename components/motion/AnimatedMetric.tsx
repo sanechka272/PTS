@@ -3,7 +3,7 @@ import {useEffect,useRef,useState,type CSSProperties} from 'react'
 
 // Only actual numeric metrics count up; keep prefixes, grouping and decimal precision.
 function parseMetric(value:string){
- const match=value.match(/^([$€£+−×-]?)(\d+(?:[ \u00a0\u202f]\d{3})*)(?:([.,])(\d+))?([+%×]?)$/)
+ const match=value.match(/^((?:≈ )?[$€£+−×-]?)(\d+(?:[ \u00a0\u202f]\d{3})*)(?:([.,])(\d+))?([+%×]?)$/)
  if(!match)return null
  const [,prefix,whole,separator,fraction,suffix]=match
  const target=Number(whole.replace(/\s/g,'')+(fraction?'.'+fraction:''))

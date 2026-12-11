@@ -23,7 +23,7 @@ function createStudioHDR(){
  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
   const theta=Math.PI*(y+.5)/height,phi=2*Math.PI*(x+.5)/width
   d.set(-Math.sin(theta)*Math.cos(phi),Math.cos(theta),Math.sin(theta)*Math.sin(phi))
-  const floor=.11+Math.max(0,d.y)*.23
+  const floor=.24+Math.max(0,d.y)*.32
   const rgb=[floor,floor,floor]
   for(const p of panels){const intensity=p.power*Math.pow(Math.max(0,d.dot(p.v)),p.sharp);for(let c=0;c<3;c++)rgb[c]+=intensity*p.color[c]}
   const i=(y*width+x)*4
@@ -42,11 +42,11 @@ function Studio(){
   const pmrem=new THREE.PMREMGenerator(gl)
   const target=pmrem.fromEquirectangular(source)
   const old=scene.environment
-  scene.environment=target.texture;scene.environmentIntensity=.28
+  scene.environment=target.texture;scene.environmentIntensity=.85
   source.dispose();pmrem.dispose();invalidate()
   return()=>{scene.environment=old;target.dispose()}
  },[gl,scene,invalidate])
- return <><ambientLight intensity={.55}/><directionalLight position={[-4,5,4]} intensity={1.7} color="#fff3e8"/><directionalLight position={[4,2,-3]} intensity={1.1} color="#e8efff"/><pointLight position={[1,2.6,2]} color="#ef281c" intensity={1.5} distance={7} decay={2}/></>
+ return <><hemisphereLight args={["#ffffff","#757575",1.25]}/><directionalLight position={[-4,5,4]} intensity={2.6} color="#fff7ee"/><directionalLight position={[4,2,5]} intensity={1.1} color="#e8efff"/><directionalLight position={[2,4,-3]} intensity={2.3} color="#ffffff"/><pointLight position={[1,2.6,2]} color="#ef281c" intensity={1.0} distance={7} decay={2}/></>
 }
 function King({motion,onReady,onFailure}:Props){
  const group=useRef<THREE.Group>(null)
@@ -88,10 +88,10 @@ export default function KingModel(props:Props){
   const nav=navigator as Navigator&{deviceMemory?:number}
   const mobile=window.matchMedia('(max-width:768px)').matches
   const low=(nav.hardwareConcurrency||4)<=4||(nav.deviceMemory||8)<=4
-  return Math.min(window.devicePixelRatio||1,low?1:mobile?1.15:1.4)
+  return Math.min(window.devicePixelRatio||1,low?1:mobile?1.25:1.75)
  })
  return <ModelBoundary onFailure={props.onFailure}>
-  <Canvas frameloop="demand" dpr={dpr} gl={{alpha:true,antialias:true,powerPreference:'high-performance'}} camera={{position:[0,.05,10.5],fov:28,near:.1,far:50}} onCreated={({gl})=>{gl.setClearColor(0x000000,0);gl.toneMappingExposure=1.16}} fallback={null}>
+  <Canvas frameloop="demand" dpr={dpr} gl={{alpha:true,antialias:true,powerPreference:'high-performance'}} camera={{position:[0,.05,10.5],fov:28,near:.1,far:50}} onCreated={({gl})=>{gl.setClearColor(0x000000,0);gl.toneMappingExposure=1.22}} fallback={null}>
    <Suspense fallback={null}><Studio/><King {...props}/></Suspense>
   </Canvas>
  </ModelBoundary>
