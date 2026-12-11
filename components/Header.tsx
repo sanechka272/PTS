@@ -23,9 +23,8 @@ export default function Header(){
  const active=(href:string)=>href==='/'?path==='/':path===href||path.startsWith(href+'/')
  return <header ref={root} className={`header pts-editorial-nav${redesigned?" pts-reference-nav":""}`} data-open={open}>
   <TransitionLink className="pen-brand" href="/" aria-label="PTS Cooperation — performance-маркетингова команда, головна" onClick={()=>setOpen(false)}>
-   <span className="pen-logo"><img src="/art/pts-official-logo.png" width={338} height={135} alt="PTS"/><b aria-hidden="true"/></span>
-   <span className="pen-brand-divider" aria-hidden="true"/>
-   <span className="pen-descriptor">{redesigned?"COOPERATION":<>РЕКЛАМНА<br/>АГЕНЦІЯ</>}</span>
+   <span className="pen-logo"><img src="/brand/mark-black.svg" width={338} height={221} alt=""/></span>
+   <span className="pen-wordmark"><span><strong>PTS</strong> Cooperation</span><small>PERFORMANCE TRAFFIC SOLUTIONS</small></span>
   </TransitionLink>
   <nav className="pen-desktop" aria-label="Основна навігація">
    {nav.map(([href,label])=><TransitionLink key={href} href={href} aria-current={active(href)?'page':undefined} onClick={()=>setOpen(false)}>{label}</TransitionLink>)}

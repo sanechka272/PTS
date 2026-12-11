@@ -99,7 +99,7 @@ function ChessFigure(){return <svg className="ref-figure-svg" viewBox="0 0 400 7
 export default function SiteOrbit(){
  const root=useRef<HTMLElement>(null),stage=useRef<HTMLDivElement>(null),figure=useRef<HTMLDivElement>(null),dialog=useRef<HTMLDialogElement>(null),gallery=useRef<HTMLDivElement>(null)
  const kingMotion=useRef<CameraMotion>({azimuth:.06,elevation:.025,zoom:.83,offset:0})
- const kingControl=useRef<HTMLButtonElement>(null)
+
  const approach=useRef(0),chooseTimer=useRef<ReturnType<typeof setTimeout>|null>(null)
  const chooseProject=useCallback((i:number)=>{if(chooseTimer.current!==null||modal.current)return;const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;approach.current=1;if(reduced){setSelected(i);return}chooseTimer.current=setTimeout(()=>{chooseTimer.current=null;setSelected(i)},480)},[])
  useEffect(()=>()=>{if(chooseTimer.current!==null)clearTimeout(chooseTimer.current)},[])
@@ -175,12 +175,10 @@ export default function SiteOrbit(){
    }
    let lightScale=1
    const setters=cards.map(c=>({x:gsap.quickSetter(c,'x','px'),y:gsap.quickSetter(c,'y','px'),scale:gsap.quickSetter(c,'scale'),ry:gsap.quickSetter(c,'rotationY','deg'),r:gsap.quickSetter(c,'rotation','deg'),opacity:gsap.quickSetter(c,'opacity'),z:gsap.quickSetter(c,'zIndex')}))
-   const fx=figure.current?gsap.quickSetter(figure.current,'x','px'):null,fy=figure.current?gsap.quickSetter(figure.current,'y','px'):null
    let w=0,h=0,position=.045,target=.045,twist=.95,twistTarget=.95,phase=0,free=false,visible=true,disposed=false,drag=false,active=-1
-   let velocity=0,angularVelocity=0,lastWheel=0,lastInteraction=0,drift=0,pointerX=0,pointerY=0,spinX=0,spinY=0,spinZ=0,frameCount=0,frameSum=0,frameWorst=0,kingX=0,kingY=0
+   let velocity=0,angularVelocity=0,lastWheel=0,lastInteraction=0,drift=0,pointerX=0,pointerY=0,spinX=0,spinY=0,spinZ=0,frameCount=0,frameSum=0,frameWorst=0
    let pointer:{id:number;x:number;y:number;lastX:number;lastY:number;time:number;touch:boolean}|null=null
-   let inspect:{id:number;x:number;y:number;distance:number}|null=null,manualYaw=0,manualPitch=0,wantYaw=0,wantPitch=0,returnAt=0,hoverKing=false
-   const control=kingControl.current
+
    const step=.155
    const span=slides.length*step
    const draw=()=>{
@@ -332,13 +330,11 @@ export default function SiteOrbit(){
     const t=e.changedTouches[0];if(t)begin(t.identifier,t.clientX,t.clientY,true)
    }
    const touchMove=(e:TouchEvent)=>{
-    if(inspect)return
     const p=pointer;if(!p?.touch||e.touches.length!==1)return
     const t=Array.from(e.touches).find(t=>t.identifier===p.id)
     if(t&&advance(t.identifier,t.clientX,t.clientY,true)&&e.cancelable)e.preventDefault()
    }
    const touchEnd=(e:TouchEvent)=>{
-    if(inspect)return
     const p=pointer;if(!p?.touch)return
     const t=Array.from(e.changedTouches).find(t=>t.identifier===p.id)
     if(t&&finish(t.identifier,true,e.type==='touchcancel')&&e.cancelable)e.preventDefault()
@@ -348,73 +344,30 @@ export default function SiteOrbit(){
     if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();target+=(e.key==='ArrowDown'?1:-1)*step;lastInteraction=performance.now()}
     if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();twistTarget+=(e.key==='ArrowRight'?1:-1)*.8;lastInteraction=performance.now()}
    }
-   // Separate controls: dragging the figure rotates only the model, never the helix.
-   const resetKing=()=>{wantYaw=manualYaw+Math.atan2(Math.sin(-manualYaw),Math.cos(-manualYaw));wantPitch=0;returnAt=0}
-   const inspectDown=(e:PointerEvent)=>{
-    if(!control||!e.isPrimary||e.button!==0||modal.current)return
-    e.stopPropagation();e.preventDefault();control.focus({preventScroll:true})
-    inspect={id:e.pointerId,x:e.clientX,y:e.clientY,distance:0}
-    wantYaw=manualYaw;wantPitch=manualPitch;returnAt=0
-    control.dataset.dragging='true'
-    try{control.setPointerCapture(e.pointerId)}catch{}
-   }
-   const inspectMove=(e:PointerEvent)=>{
-    if(!inspect||inspect.id!==e.pointerId)return
-    e.stopPropagation();if(e.cancelable)e.preventDefault()
-    const dx=e.clientX-inspect.x,dy=e.clientY-inspect.y
-    inspect.distance+=Math.hypot(dx,dy);inspect.x=e.clientX;inspect.y=e.clientY
-    wantYaw+=dx*.014;wantPitch=clamp(wantPitch+dy*.009,-.48,.48)
-   }
-   const inspectEnd=(e:PointerEvent)=>{
-    if(!inspect||inspect.id!==e.pointerId)return
-    e.stopPropagation()
-    const tap=inspect.distance<5&&e.type==='pointerup'
-    inspect=null
-    if(control){delete control.dataset.dragging;if(control.hasPointerCapture(e.pointerId))control.releasePointerCapture(e.pointerId)}
-    if(tap)wantYaw+=Math.PI/2
-    returnAt=performance.now()+1100
-   }
-   const inspectEnter=()=>{hoverKing=true}
-   const inspectLeave=()=>{hoverKing=false}
-   const inspectKey=(e:KeyboardEvent)=>{
-    if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter',' ','Escape'].includes(e.key))return
-    e.preventDefault();e.stopPropagation()
-    if(e.key==='Escape'){resetKing();return}
-    if(e.key==='ArrowLeft')wantYaw-=Math.PI/6
-    else if(e.key==='ArrowRight')wantYaw+=Math.PI/6
-    else if(e.key==='ArrowUp')wantPitch=clamp(wantPitch-.14,-.48,.48)
-    else if(e.key==='ArrowDown')wantPitch=clamp(wantPitch+.14,-.48,.48)
-    else wantYaw+=Math.PI/2
-    returnAt=performance.now()+1500
-   }
-   control?.addEventListener('pointerdown',inspectDown);control?.addEventListener('pointermove',inspectMove,{passive:false});control?.addEventListener('pointerup',inspectEnd);control?.addEventListener('pointercancel',inspectEnd);control?.addEventListener('lostpointercapture',inspectEnd);control?.addEventListener('pointerenter',inspectEnter);control?.addEventListener('pointerleave',inspectLeave);control?.addEventListener('keydown',inspectKey)
    actions.current={choose:chooseProject,gravity:v=>{free=v;setFloating(v)},step:dir=>{const next=wrap((active<0?0:active)+dir,slides.length);target=position+wrap(next*step-position+span/2,span)-span/2;const azimuth=next*angleStep-target*angleStep/step+twist;twistTarget=twist+Math.atan2(Math.sin(-azimuth),Math.cos(-azimuth));lastInteraction=performance.now()}}
    let lastDraw=0
    const tick=(_t:number,delta:number)=>{
     if(disposed||!visible||document.hidden||modal.current||dialog.current?.open)return
     const dt=Math.min(delta,50)/1000,now=performance.now()
-    if(returnAt&&now>=returnAt&&!inspect)resetKing()
-    const inspectEase=1-Math.exp(-dt*(inspect?22:7));manualYaw+=(wantYaw-manualYaw)*inspectEase;manualPitch+=(wantPitch-manualPitch)*inspectEase
-    if(!inspect&&!returnAt&&Math.abs(manualYaw-wantYaw)<.001&&Math.abs(manualYaw)>Math.PI){manualYaw=wantYaw=0}
     phase+=dt;drift+=(Number(free)-drift)*(1-Math.exp(-dt*2.5));if(free){spinX+=dt*.22;spinY+=dt*.31;spinZ+=dt*.16}else{spinX=.17;spinY=.42+phase*.28;spinZ=-.44}
     frameCount++;frameSum+=delta;frameWorst=Math.max(frameWorst,delta);if(frameCount>=120){el.dataset.frameMs=(frameSum/frameCount).toFixed(2);el.dataset.frameMaxMs=frameWorst.toFixed(2);frameCount=0;frameSum=0;frameWorst=0}
     if(!pointer&&now-lastWheel>90&&now-lastWheel<260){target+=clamp(velocity,-1.5,1.5)*dt*.12;twistTarget+=clamp(angularVelocity,-3,3)*dt*.12;velocity*=.88;angularVelocity*=.88}
     // Resume gentle autonomous rotation only after manual interaction has ended.
-    if(free&&!pointer&&!inspect&&!hoverKing&&now-lastInteraction>1600&&!area.matches(':focus-within')){
+    if(free&&!pointer&&now-lastInteraction>1600&&!area.matches(':focus-within')){
      target+=dt*(w<=768?(free?.020:.007):(free?.027:.012));twistTarget+=dt*(w<=768?(free?.14:.055):(free?.19:.085))
     }
     const a=1-Math.exp(-dt*(drag?20:8))
     position+=(target-position)*a;twist+=(twistTarget-twist)*a
     normalize()
     const moving=drag||now-lastInteraction<320||Math.abs(target-position)>.0005||Math.abs(twistTarget-twist)>.001
-    if(!capable&&!moving&&now-lastDraw<32)return
+    if(!capable&&!moving&&approach.current===0&&now-lastDraw<32)return
     lastDraw=now;draw()
    }
    el.addEventListener('wheel',wheel,{capture:true,passive:false})
    area.addEventListener('pointerdown',down);area.addEventListener('pointermove',move,{passive:false});area.addEventListener('pointerup',end);area.addEventListener('pointercancel',end);area.addEventListener('lostpointercapture',end);el.addEventListener('keydown',key)
    area.addEventListener('touchstart',touchStart,{passive:true});area.addEventListener('touchmove',touchMove,{passive:false});area.addEventListener('touchend',touchEnd,{passive:false});area.addEventListener('touchcancel',touchEnd,{passive:false})
    gsap.ticker.add(tick);draw()
-   return()=>{disposed=true;ro.disconnect();io.disconnect();window.removeEventListener('resize',resize);el.style.removeProperty('--orbit-header-space');gsap.ticker.remove(tick);control?.removeEventListener('pointerdown',inspectDown);control?.removeEventListener('pointermove',inspectMove);control?.removeEventListener('pointerup',inspectEnd);control?.removeEventListener('pointercancel',inspectEnd);control?.removeEventListener('lostpointercapture',inspectEnd);control?.removeEventListener('pointerenter',inspectEnter);control?.removeEventListener('pointerleave',inspectLeave);control?.removeEventListener('keydown',inspectKey);el.removeEventListener('wheel',wheel,true);area.removeEventListener('pointerdown',down);area.removeEventListener('pointermove',move);area.removeEventListener('pointerup',end);area.removeEventListener('pointercancel',end);area.removeEventListener('lostpointercapture',end);area.removeEventListener('touchstart',touchStart);area.removeEventListener('touchmove',touchMove);area.removeEventListener('touchend',touchEnd);area.removeEventListener('touchcancel',touchEnd);el.removeEventListener('keydown',key);el.classList.remove('ref-orbit-live');setModelEnabled(false);setModelReady(false);delete area.dataset.dragging;cards.forEach(c=>{c.removeAttribute('tabindex');c.style.pointerEvents='';c.style.visibility='';c.style.transform='';c.style.opacity='';c.style.zIndex=''});actions.current={choose:i=>setSelected(i),gravity:v=>setFloating(v),step:()=>{}}}
+   return()=>{disposed=true;ro.disconnect();io.disconnect();window.removeEventListener('resize',resize);el.style.removeProperty('--orbit-header-space');gsap.ticker.remove(tick);el.removeEventListener('wheel',wheel,true);area.removeEventListener('pointerdown',down);area.removeEventListener('pointermove',move);area.removeEventListener('pointerup',end);area.removeEventListener('pointercancel',end);area.removeEventListener('lostpointercapture',end);area.removeEventListener('touchstart',touchStart);area.removeEventListener('touchmove',touchMove);area.removeEventListener('touchend',touchEnd);area.removeEventListener('touchcancel',touchEnd);el.removeEventListener('keydown',key);el.classList.remove('ref-orbit-live');setModelEnabled(false);setModelReady(false);delete area.dataset.dragging;cards.forEach(c=>{c.removeAttribute('tabindex');c.style.pointerEvents='';c.style.visibility='';c.style.transform='';c.style.opacity='';c.style.zIndex=''});actions.current={choose:i=>setSelected(i),gravity:v=>setFloating(v),step:()=>{}}}
   })
   return()=>mm.revert()
  },{scope:root})
