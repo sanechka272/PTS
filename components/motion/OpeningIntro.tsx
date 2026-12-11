@@ -39,7 +39,6 @@ export default function OpeningIntro(){
      .fromTo('.cm-wipe',{xPercent:-105},{xPercent:0,duration:.53,ease:'power4.inOut'},1.35)
      .to('.cm-shot',{opacity:0,duration:.08},1.79)
      .fromTo('.cm-logo-inner',{yPercent:108},{yPercent:0,duration:.55,ease:'expo.out'},1.78)
-     .fromTo('.cm-dot',{scale:0},{scale:1,duration:.23,ease:'back.out(1.4)'},2.17)
      .fromTo('.cm-caption',{opacity:0,y:8},{opacity:1,y:0,duration:.28},2.11)
      .to('.cm-progress i',{scaleX:1,duration:2.36,ease:'none'},0)
      .to('.cm-logo,.cm-meta,.cm-bottom',{opacity:0,y:-12,duration:.24,ease:'power2.in'},2.60)
@@ -57,7 +56,7 @@ export default function OpeningIntro(){
   <div className="cm-meta"><span>PTS COOPERATION</span><span>01 / CHECKMATE</span></div>
   <div className="cm-type"><p className="cm-kicker">[ YOUR NEXT MOVE ]</p><div className="cm-title-mask"><strong className="cm-title-line">CHECK</strong></div><div className="cm-title-mask"><strong className="cm-title-line">MATE<span>.</span></strong></div></div>
   <div className="cm-wipe"/>
-  <div className="cm-logo"><div className="cm-logo-mask"><div className="cm-logo-inner"><img src="/art/pts-official-logo.png" alt=""/><span className="cm-dot"/></div></div><span className="cm-caption">ЗРОБИМО НАСТУПНИЙ ХІД.</span></div>
+  <div className="cm-logo"><div className="cm-logo-mask"><div className="cm-logo-inner"><img src="/brand/lockup-white.svg" alt=""/></div></div><span className="cm-caption">ЗРОБИМО НАСТУПНИЙ ХІД.</span></div>
   <div className="cm-bottom"><span>STRATEGY / ACTION / RESULT</span><div className="cm-progress"><i/></div><span>NEXT MOVE</span></div>
  </div>
 }

@@ -1,8 +1,8 @@
 'use client'
 import {useRef,useState,useEffect,useCallback} from 'react'
 import dynamic from 'next/dynamic'
-import type {KingMotion} from './KingModel'
-const KingModel=dynamic(()=>import('./KingModel'),{ssr:false})
+import type {CameraMotion} from './StationaryKing'
+const KingModel=dynamic(()=>import('./StationaryKing'),{ssr:false})
 import {gsap,useGSAP} from '@/lib/gsap'
 import {websitePortfolio as sites} from '@/lib/website-portfolio'
 import ProjectGallery from './ProjectGallery'
@@ -98,8 +98,11 @@ function ChessFigure(){return <svg className="ref-figure-svg" viewBox="0 0 400 7
 
 export default function SiteOrbit(){
  const root=useRef<HTMLElement>(null),stage=useRef<HTMLDivElement>(null),figure=useRef<HTMLDivElement>(null),dialog=useRef<HTMLDialogElement>(null),gallery=useRef<HTMLDivElement>(null)
- const kingMotion=useRef<KingMotion>({yaw:.28,roll:-.10,pitch:.035})
+ const kingMotion=useRef<CameraMotion>({azimuth:.06,elevation:.025,zoom:.83,offset:0})
  const kingControl=useRef<HTMLButtonElement>(null)
+ const approach=useRef(0),chooseTimer=useRef<ReturnType<typeof setTimeout>|null>(null)
+ const chooseProject=useCallback((i:number)=>{if(chooseTimer.current!==null||modal.current)return;const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;approach.current=1;if(reduced){setSelected(i);return}chooseTimer.current=setTimeout(()=>{chooseTimer.current=null;setSelected(i)},480)},[])
+ useEffect(()=>()=>{if(chooseTimer.current!==null)clearTimeout(chooseTimer.current)},[])
  const [modelEnabled,setModelEnabled]=useState(false),[modelReady,setModelReady]=useState(false),[modelFailed,setModelFailed]=useState(false)
  const onModelReady=useCallback(()=>setModelReady(true),[])
  const onModelFailure=useCallback(()=>{setModelFailed(true);setModelReady(false)},[])
@@ -143,6 +146,7 @@ export default function SiteOrbit(){
    if(gallery.current)gallery.current.scrollTop=0
   }else{
    modal.current=false
+   approach.current=0
    if(d.open)d.close()
    delete d.dataset.closing;d.getAnimations().forEach(a=>a.cancel());d.style.transformOrigin=''
    previousFocus.current?.focus({preventScroll:true})
@@ -238,21 +242,21 @@ export default function SiteOrbit(){
      if(hit&&score>bestScore){bestScore=score;best=slides[i].project}
     })
     if(best>=0&&best!==active){active=best;setFocused(best)}
-    // The king is an anchor, not a second carousel. Keep all movement bounded.
-    const momentum=clamp((target-position)*.55,-.045,.045)
-    const motionEase=.065
-    kingX+=(pointerX*3.5-kingX)*motionEase
-    kingY+=(pointerY*3+Math.sin(phase*.55)*3-momentum*14-kingY)*motionEase
-    fx?.(kingX);fy?.(kingY)
-    const roll=-.10+Math.sin(phase*.38)*.009+momentum*.25+drift*Math.sin(phase*.24)*.06
-    const yaw=.28+Math.sin(phase*.25)*.035+pointerX*(hoverKing?.20:.065)+drift*Math.sin(phase*.19)*.16+manualYaw
-    const pitch=.035+pointerY*(hoverKing?.13:.035)+drift*Math.cos(phase*.22)*.06+manualPitch
-    const motion=kingMotion.current
-    const changed=Math.abs(motion.yaw-yaw)+Math.abs(motion.roll-roll)+Math.abs(motion.pitch-pitch)>.0001
-    motion.yaw=yaw;motion.roll=roll;motion.pitch=pitch
-    motion.cards=cards.map((card,i)=>{const v=wrap(i*step-position+span/2,span)-span/2;const a=i*angleStep-position*angleStep/step+twist;return {src:slides[i].image,x:Math.sin(a)*2.8+drift*Math.sin(phase*.65+i*2.4)*1.1,y:-v*8-Math.sin(a*2)*.16-drift*Math.cos(phase*.5+i*1.7)*.9,z:Math.cos(a)*2.8,visible:card.style.visibility!=='hidden'}})
-    figure.current?.style.setProperty('--king-roll',roll+'rad')
-    if(changed)motion.requestRender?.()
+    // The chess sculpture is stationary in world coordinates. Only the camera moves.
+    const motion=kingMotion.current,focus=approach.current
+    const travel=clamp(Math.abs(target-position)*3.2,0,.21)
+    const desiredZoom=.84+travel+focus*.32
+    const desiredAzimuth=.07+Math.sin(position*1.4+twist*.35)*.21
+    const desiredElevation=.02+Math.sin(position*.85)*.05
+    const desiredOffset=w>820?focus*1.55:0
+    const before=[motion.azimuth,motion.elevation,motion.zoom,motion.offset]
+    motion.azimuth+=(desiredAzimuth-motion.azimuth)*.095
+    motion.elevation+=(desiredElevation-motion.elevation)*.095
+    motion.zoom+=(desiredZoom-motion.zoom)*.12
+    motion.offset+=(desiredOffset-motion.offset)*.12
+    if(figure.current){figure.current.style.setProperty('--camera-scale',String(motion.zoom/.84));figure.current.style.setProperty('--camera-shift',String(-motion.offset*19)+'%')}
+    if(Math.abs(motion.azimuth-before[0])+Math.abs(motion.elevation-before[1])+Math.abs(motion.zoom-before[2])+Math.abs(motion.offset-before[3])>.00008)motion.requestRender?.()
+
    }
    cards.forEach(c=>gsap.set(c,{xPercent:-50,yPercent:-50,force3D:true,transformOrigin:'center'}))
    const header=document.querySelector<HTMLElement>('header.header')??document.querySelector<HTMLElement>('header')
@@ -384,7 +388,7 @@ export default function SiteOrbit(){
     returnAt=performance.now()+1500
    }
    control?.addEventListener('pointerdown',inspectDown);control?.addEventListener('pointermove',inspectMove,{passive:false});control?.addEventListener('pointerup',inspectEnd);control?.addEventListener('pointercancel',inspectEnd);control?.addEventListener('lostpointercapture',inspectEnd);control?.addEventListener('pointerenter',inspectEnter);control?.addEventListener('pointerleave',inspectLeave);control?.addEventListener('keydown',inspectKey)
-   actions.current={choose:i=>setSelected(i),gravity:v=>{free=v;setFloating(v)},step:dir=>{const next=wrap((active<0?0:active)+dir,slides.length);target=position+wrap(next*step-position+span/2,span)-span/2;const azimuth=next*angleStep-target*angleStep/step+twist;twistTarget=twist+Math.atan2(Math.sin(-azimuth),Math.cos(-azimuth));lastInteraction=performance.now()}}
+   actions.current={choose:chooseProject,gravity:v=>{free=v;setFloating(v)},step:dir=>{const next=wrap((active<0?0:active)+dir,slides.length);target=position+wrap(next*step-position+span/2,span)-span/2;const azimuth=next*angleStep-target*angleStep/step+twist;twistTarget=twist+Math.atan2(Math.sin(-azimuth),Math.cos(-azimuth));lastInteraction=performance.now()}}
    let lastDraw=0
    const tick=(_t:number,delta:number)=>{
     if(disposed||!visible||document.hidden||modal.current||dialog.current?.open)return
@@ -396,7 +400,7 @@ export default function SiteOrbit(){
     frameCount++;frameSum+=delta;frameWorst=Math.max(frameWorst,delta);if(frameCount>=120){el.dataset.frameMs=(frameSum/frameCount).toFixed(2);el.dataset.frameMaxMs=frameWorst.toFixed(2);frameCount=0;frameSum=0;frameWorst=0}
     if(!pointer&&now-lastWheel>90&&now-lastWheel<260){target+=clamp(velocity,-1.5,1.5)*dt*.12;twistTarget+=clamp(angularVelocity,-3,3)*dt*.12;velocity*=.88;angularVelocity*=.88}
     // Resume gentle autonomous rotation only after manual interaction has ended.
-    if(!pointer&&!inspect&&!hoverKing&&now-lastInteraction>1600&&!area.matches(':focus-within')){
+    if(free&&!pointer&&!inspect&&!hoverKing&&now-lastInteraction>1600&&!area.matches(':focus-within')){
      target+=dt*(w<=768?(free?.020:.007):(free?.027:.012));twistTarget+=dt*(w<=768?(free?.14:.055):(free?.19:.085))
     }
     const a=1-Math.exp(-dt*(drag?20:8))
@@ -424,22 +428,21 @@ export default function SiteOrbit(){
   <div className="ref-orbit-stage" ref={stage}>
    <canvas className="ref-orbit-diffusion" aria-hidden="true"/>
    <div className="ref-figure" ref={figure}>
-    <div className={'ref-king-fallback'+(modelReady?' is-hidden':'')}><img className="ref-brand-king" src="/art/checkmate-king.svg" alt="" decoding="async"/></div>
+    <div className={'ref-king-fallback'+(modelReady?' is-hidden':'')}><img className="ref-brand-king" src="/brand/king-isolated.webp" alt="" decoding="async"/></div>
     {modelEnabled&&!modelFailed&&<div className={"ref-king-canvas"+(modelReady?" is-ready":"")} aria-hidden="true"><KingModel motion={kingMotion} onReady={onModelReady} onFailure={onModelFailure}/></div>}
-    <button ref={kingControl} type="button" className="ref-king-control" disabled={!modelReady||modelFailed} aria-label="Обертати 3D-короля. Перетягніть або використовуйте клавіші зі стрілками." title="Перетягніть, щоб обертати"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M3 12a9 4.5 0 1 0 18 0M3 12a9 4.5 0 0 1 18 0m-3-3 3 3 2-3M5 15l-2-3-2 3"/></svg>360° / DRAG</span></button>
    </div>
-   {slides.map((slide,i)=>{const p=sites[slide.project];return <a key={slide.id} className="ref-orbit-card" href={p.url} target="_blank" rel="noopener noreferrer" aria-label={'Переглянути '+p.name} onPointerEnter={e=>{if(e.pointerType==='mouse')scheduleWarm(p.url)}} onPointerLeave={cancelWarm} onFocus={()=>scheduleWarm(p.url)} onBlur={cancelWarm} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();if(blocked.current){blocked.current=false;return}cancelWarm();warmProject(p.url);clickRect.current=e.currentTarget.getBoundingClientRect();setSelected(slide.project)}}>{slide.image?<img src={slide.image} alt={'Сайт '+p.name} width={640} height={400} draggable={false} decoding="async" loading="lazy"/>:<div className="ref-portfolio-no-preview"><strong>{p.name}</strong><span>ВЕБСАЙТ ↗</span></div>}<span className="ref-card-label"><span>{p.name} ↗</span></span></a>})}
+   {slides.map((slide,i)=>{const p=sites[slide.project];return <a key={slide.id} className="ref-orbit-card" href={p.url} target="_blank" rel="noopener noreferrer" aria-label={'Переглянути '+p.name} onPointerEnter={e=>{if(e.pointerType==='mouse')scheduleWarm(p.url)}} onPointerLeave={cancelWarm} onFocus={()=>scheduleWarm(p.url)} onBlur={cancelWarm} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();if(blocked.current){blocked.current=false;return}cancelWarm();warmProject(p.url);clickRect.current=e.currentTarget.getBoundingClientRect();chooseProject(slide.project)}}>{slide.image?<img src={slide.image} alt={'Сайт '+p.name} width={640} height={400} draggable={false} decoding="async" loading="lazy"/>:<div className="ref-portfolio-no-preview"><strong>{p.name}</strong><span>ВЕБСАЙТ ↗</span></div>}<span className="ref-card-label"><span>{p.name} ↗</span></span></a>})}
   </div>
   <aside className="ref-left-note"><span>PTS / SELECTED CLIENTS</span><div>{sites.length} <b>ПРОЄКТІВ</b></div></aside>
-  <aside className="ref-featured"><p><i/> ПРОЄКТИ / {sites.length} <span className="ref-current-count">{String(focused+1).padStart(2,'0')}/{sites.length}</span></p>{sites.map((p,i)=><button type="button" key={p.slug} onMouseEnter={()=>scheduleWarm(p.url)} onMouseLeave={cancelWarm} onFocus={()=>scheduleWarm(p.url)} onBlur={cancelWarm} onClick={()=>{cancelWarm();warmProject(p.url);setSelected(i)}} className={focused===i?'is-current':''}>{p.name}</button>)}</aside>
+  <aside className="ref-featured"><p><i/> ПРОЄКТИ / {sites.length} <span className="ref-current-count">{String(focused+1).padStart(2,'0')}/{sites.length}</span></p>{sites.map((p,i)=><button type="button" key={p.slug} onMouseEnter={()=>scheduleWarm(p.url)} onMouseLeave={cancelWarm} onFocus={()=>scheduleWarm(p.url)} onBlur={cancelWarm} onClick={()=>{cancelWarm();warmProject(p.url);chooseProject(i)}} className={focused===i?'is-current':''}>{p.name}</button>)}</aside>
   <div className="ref-bottom-left">СКРОЛ / ПЕРЕТЯГУВАННЯ <span>↕ ↔</span><span className="ref-mobile-count">ПРОЄКТИ / {String(focused+1).padStart(2,'0')} / {sites.length}</span></div>
   <div className="ref-mobile-project-nav" aria-label="Навігація портфоліо">
    <button type="button" className="ref-mobile-arrow" aria-label="Попередній проєкт" onClick={()=>actions.current.step(-1)}>←</button>
-   <button type="button" className="ref-mobile-project-open" onClick={()=>{cancelWarm();warmProject(sites[focused].url);setSelected(focused)}}><span>{String(focused+1).padStart(2,'0')} / {sites.length}</span><strong>{sites[focused].name} ↗</strong></button>
+   <button type="button" className="ref-mobile-project-open" onClick={()=>{cancelWarm();warmProject(sites[focused].url);chooseProject(focused)}}><span>{String(focused+1).padStart(2,'0')} / {sites.length}</span><strong>{sites[focused].name} ↗</strong></button>
    <button type="button" className="ref-mobile-arrow" aria-label="Наступний проєкт" onClick={()=>actions.current.step(1)}>→</button>
   </div>
   <button type="button" className="ref-gravity" aria-pressed={floating} onClick={()=>actions.current.gravity(!floating)}>ZERO GRAVITY <span className={floating?'is-on':''}><i/></span></button>
-  <nav className="ref-accessible-links" aria-label="Усі 20 сайтів портфоліо"><ol>{sites.map((site,i)=><li key={site.slug}><a href={site.url} target="_blank" rel="noopener noreferrer" onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();setSelected(i)}}>{site.name}</a></li>)}</ol></nav>
+  <nav className="ref-accessible-links" aria-label="Усі сайти портфоліо"><ol>{sites.map((site,i)=><li key={site.slug}><a href={site.url} target="_blank" rel="noopener noreferrer" onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();chooseProject(i)}}>{site.name}</a></li>)}</ol></nav>
   <dialog ref={dialog} className="ref-project-dialog" onClose={()=>setSelected(null)} onCancel={e=>{e.preventDefault();closeProject()}} onClick={e=>{if(e.target===e.currentTarget)closeProject()}} data-lenis-prevent aria-label={project?.name||'Проєкт'}>
    {project&&<article className="ref-project-panel">
     <div className="ref-project-info">
