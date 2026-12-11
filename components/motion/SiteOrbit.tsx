@@ -1,8 +1,8 @@
 'use client'
 import {useRef,useState,useEffect,useCallback} from 'react'
 import dynamic from 'next/dynamic'
-import type {KingMotion} from './KingModel'
-const KingModel=dynamic(()=>import('./KingModel'),{ssr:false})
+import type {RibbonMotion} from './RibbonModel'
+const RibbonModel=dynamic(()=>import('./RibbonModel'),{ssr:false})
 import {gsap,useGSAP} from '@/lib/gsap'
 import {websitePortfolio as sites} from '@/lib/website-portfolio'
 import ProjectGallery from './ProjectGallery'
@@ -99,7 +99,7 @@ function ChessFigure(){return <svg className="ref-figure-svg" viewBox="0 0 400 7
 export default function SiteOrbit(){
  const root=useRef<HTMLElement>(null),stage=useRef<HTMLDivElement>(null),figure=useRef<HTMLDivElement>(null),dialog=useRef<HTMLDialogElement>(null),gallery=useRef<HTMLDivElement>(null)
  const figureFraming=useRef({zoom:.84,offset:0})
- const kingMotion=useRef<KingMotion>({yaw:.28,roll:-.10,pitch:.035,zoom:1})
+ const kingMotion=useRef<RibbonMotion>({yaw:.38,roll:-.14,pitch:.24,zoom:1})
  const [modelEnabled,setModelEnabled]=useState(false),[modelReady,setModelReady]=useState(false),[modelFailed,setModelFailed]=useState(false)
  const onModelReady=useCallback(()=>setModelReady(true),[])
  const onModelFailure=useCallback(()=>{setModelFailed(true);setModelReady(false)},[])
@@ -241,7 +241,7 @@ export default function SiteOrbit(){
      if(hit&&score>bestScore){bestScore=score;best=slides[i].project}
     })
     if(best>=0&&best!==active){active=best;setFocused(best)}
-    // Original obsidian king, fixed orientation; zoom is applied to the WebGL camera.
+    // Glass continuum, fixed orientation; zoom is applied to the WebGL camera.
     const motion=figureFraming.current,focus=approach.current
     const desiredZoom=.84+clamp(Math.abs(target-position)*3.2,0,.12)+focus*.20
     const desiredOffset=w>820?focus*w*.22:0
@@ -377,9 +377,9 @@ export default function SiteOrbit(){
   <h1 className="ref-sr-only">Наші сайти — PTS Cooperation</h1>
   <div className="ref-orbit-stage" ref={stage}>
    <canvas className="ref-orbit-diffusion" aria-hidden="true"/>
-   <div className="ref-figure" ref={figure}>
-    <div className={'ref-king-fallback'+(modelReady?' is-hidden':'')} aria-hidden="true"><img className="ref-brand-king" src="/art/checkmate-king.svg" alt="" decoding="async"/></div>
-    {modelEnabled&&!modelFailed&&<div className={'ref-king-canvas'+(modelReady?' is-ready':'')} aria-hidden="true"><KingModel motion={kingMotion} onReady={onModelReady} onFailure={onModelFailure}/></div>}
+   <div className="ref-figure ref-ribbon-figure" ref={figure}>
+    <div className={'ref-king-fallback'+(modelReady?' is-hidden':'')} aria-hidden="true"><img className="ref-brand-king" src="/brand/glass-ribbon.svg" alt="" decoding="async"/></div>
+    {modelEnabled&&!modelFailed&&<div className={'ref-king-canvas'+(modelReady?' is-ready':'')} aria-hidden="true"><RibbonModel motion={kingMotion} onReady={onModelReady} onFailure={onModelFailure}/></div>}
    </div>
    {slides.map((slide,i)=>{const p=sites[slide.project];return <a key={slide.id} className="ref-orbit-card" href={p.url} target="_blank" rel="noopener noreferrer" aria-label={'Переглянути '+p.name} onPointerEnter={e=>{if(e.pointerType==='mouse')scheduleWarm(p.url)}} onPointerLeave={cancelWarm} onFocus={()=>scheduleWarm(p.url)} onBlur={cancelWarm} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();if(blocked.current){blocked.current=false;return}cancelWarm();warmProject(p.url);clickRect.current=e.currentTarget.getBoundingClientRect();chooseProject(slide.project)}}>{slide.image?<img src={slide.image} alt={'Сайт '+p.name} width={640} height={400} draggable={false} decoding="async" loading="lazy"/>:<div className="ref-portfolio-no-preview"><strong>{p.name}</strong><span>ВЕБСАЙТ ↗</span></div>}<span className="ref-card-label"><span>{p.name} ↗</span></span></a>})}
   </div>

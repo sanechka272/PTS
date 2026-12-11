@@ -153,3 +153,9 @@ html.pts-zero-gravity .ref-project-dialog[open]{filter:invert(1)}
 .ref-orbit-live .ref-figure .ref-king-canvas{position:absolute;inset:0;transform:translateX(var(--camera-shift,0px));overflow:visible}
 .ref-orbit-live .ref-figure .ref-king-canvas.is-ready{opacity:1}
 .ref-orbit-live .ref-figure .ref-king-fallback.is-hidden{visibility:hidden;opacity:0}
+
+/* Only the central portfolio sculpture changes; all card, scroll and browser styles stay intact. */
+.ref-orbit-live .ref-figure.ref-ribbon-figure{width:min(49vw,72svh,810px);height:60svh;left:50%;top:50%;overflow:visible;pointer-events:none}
+.ref-orbit-live .ref-ribbon-figure .ref-brand-king{width:83%;height:83%;object-fit:contain;filter:none}
+.ref-orbit:not(.ref-orbit-live) .ref-ribbon-figure .ref-brand-king{width:86%;height:auto;max-height:90%;object-fit:contain}
+@media(max-width:768px){.ref-orbit-live .ref-figure.ref-ribbon-figure{width:min(62vw,43vh,270px);height:min(43%,300px);top:46%;left:50%}.ref-orbit-live .ref-ribbon-figure .ref-brand-king{width:92%;height:92%}}
