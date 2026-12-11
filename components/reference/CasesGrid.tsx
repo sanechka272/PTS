@@ -4,14 +4,22 @@ import {performanceCases} from '@/lib/performance-cases'
 import {projects} from '@/lib/projects'
 import {TransitionLink} from '@/components/motion/PageTransition'
 import {MetricSet} from './ReferenceParts'
-const all=[...performanceCases,...projects.filter(p=>!performanceCases.some(c=>c.slug===p.slug)).map(p=>({slug:p.slug,name:p.name,category:'Інші',geo:'',description:p.description,metrics:[],art:p.art,illustration:true}))]
-const categories=['Усі кейси','Нерухомість','Будівництво','Клініки / Б’юті','Послуги','Інші']
+const cardArt:Record<string,string>={'cottage-town':'/redesign/catalog-cottages.webp','renovation-usa':'/redesign/catalog-interior.webp','reset-clinic':'/redesign/catalog-clinic.webp'}
+const all=[...performanceCases,...projects.filter(p=>!performanceCases.some(c=>c.slug===p.slug)).map(p=>({slug:p.slug,name:p.name,category:p.slug==='mk-invest'?'E-commerce':'Інші',geo:'',description:p.description,metrics:[],art:p.art,illustration:true}))]
+const categories=['Усі кейси','Нерухомість','Будівництво','Клініки / Б’юті','Послуги','E-commerce','Інші']
 export default function CasesGrid(){
- const [category,setCategory]=useState(categories[0]),[sort,setSort]=useState('featured')
+ const [category,setCategory]=useState(categories[0]),[sort,setSort]=useState('results')
  const filtered=all.filter(p=>category===categories[0]||p.category===category)
- const visible=sort==='name'?[...filtered].sort((a,b)=>a.name.localeCompare(b.name,'uk')):filtered
+ const visible=sort==='name'?[...filtered].sort((a,b)=>a.name.localeCompare(b.name,'uk')):sort==='results'?[...filtered].sort((a,b)=>Number(b.metrics.length>0)-Number(a.metrics.length>0)):filtered
  return <section className="pr-case-catalog" aria-label="Каталог кейсів">
-  <div className="pr-filterbar"><div className="pr-filters" role="group" aria-label="Фільтр за нішею">{categories.map(c=><button type="button" key={c} aria-pressed={c===category} onClick={()=>setCategory(c)}>{c} ({c===categories[0]?all.length:all.filter(p=>p.category===c).length})</button>)}</div><label className="pr-sort">Сортувати: <select value={sort} onChange={e=>setSort(e.target.value)}><option value="featured">Рекомендовані</option><option value="name">За назвою</option></select></label></div>
-  <div className="pr-case-grid" aria-live="polite">{visible.map((p,i)=><TransitionLink key={p.slug} href={'/cases/'+p.slug} className={'pr-case-card'+(i===0?' pr-featured':'')}><div className="pr-case-picture"><img src={p.art} alt="" loading={i===0?'eager':'lazy'}/><span className="pr-case-tag"><i/>{p.category}{p.geo?' / '+p.geo:''}</span>{'illustration'in p&&p.illustration&&<span className="pr-art-label">Ілюстрація</span>}</div><div className="pr-card-content"><h2>{p.name}</h2><p>{p.description}</p>{p.metrics.length>0&&<MetricSet metrics={p.metrics}/>}<span className="pr-card-link">Детальніше про кейс <b aria-hidden="true">↗</b></span></div></TransitionLink>)}</div>
+  <div className="pr-filterbar"><div className="pr-filters" role="group" aria-label="Фільтр за нішею">{categories.map(c=><button type="button" key={c} aria-pressed={c===category} onClick={()=>setCategory(c)}>{c} ({c===categories[0]?all.length:all.filter(p=>p.category===c).length})</button>)}</div><label className="pr-sort">Сортувати: <select value={sort} onChange={e=>setSort(e.target.value)}><option value="results">За наявністю результатів</option><option value="featured">Рекомендовані</option><option value="name">За назвою</option></select></label></div>
+  <div className="pr-case-grid" aria-live="polite">{visible.map((p,i)=>{
+    const featured=p.slug==='cyprus-real-estate'&&i===0
+    const art=cardArt[p.slug]||p.art
+    return <TransitionLink key={p.slug} href={'/cases/'+p.slug} className={'pr-case-card'+(featured?' pr-featured':'')} aria-label={'Детальніше: '+p.name}>
+     <div className="pr-case-picture"><img src={art} alt="" loading={i<4?'eager':'lazy'} decoding="async"/><span className="pr-case-tag"><i/>{p.category}{p.geo==='США'||p.geo==='Кіпр, ЄС'?' / '+p.geo.replace(', ЄС',''):''}</span>{(cardArt[p.slug]||p.illustration)&&<span className="pr-art-label">Ілюстрація</span>}</div>
+     <div className="pr-card-content"><h2>{featured?<>Нерухомість<br/>на Кіпрі</>:p.name}</h2><p>{p.description}</p>{featured?<><MetricSet metrics={p.metrics}/><span className="pr-card-link">Детальніше про кейс <b aria-hidden="true">↗</b></span></>:<div className="pr-card-bottom">{p.metrics.length>0?<MetricSet metrics={p.metrics}/>:<span className="pr-project-label">Digital-проєкт</span>}<span className="pr-card-arrow" aria-hidden="true">↗</span></div>}</div>
+    </TransitionLink>
+  })}</div>
  </section>
 }
