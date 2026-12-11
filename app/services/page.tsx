@@ -6,7 +6,7 @@ import ServiceGlassPanel from '@/components/reference/ServiceGlassPanel'
 import './glass.css'
 export const metadata:Metadata={title:'Послуги',description:'Performance-маркетинг, розробка сайтів, аналітика та digital-стратегія.'}
 const services=[
- {id:'performance',name:'Performance-маркетинг',text:'Системне залучення клієнтів через Meta, Google та TikTok.',items:['Запуск і масштабування рекламних кампаній','Оптимізація вартості ліда','Рекламні креативи'],symbol:'♞',href:'/cases',cta:'Переглянути кейси'},
+ {id:'performance',name:<>Performance-<wbr/>маркетинг</>,text:'Системне залучення клієнтів через Meta, Google та TikTok.',items:['Запуск і масштабування рекламних кампаній','Оптимізація вартості ліда','Рекламні креативи'],symbol:'♞',href:'/cases',cta:'Переглянути кейси'},
  {id:'web',name:'Розробка сайтів',text:'Сайти, які швидко працюють і перетворюють трафік на заявки.',items:['Лендинги та корпоративні сайти','Інтернет-магазини','Квізи та CRM-інтеграції'],symbol:'♜',href:'/sites',cta:'Наші сайти'},
  {id:'analytics',name:'Аналітика та CRO',text:'Дані, які показують, що працює, а що варто покращити.',items:['Аналітика GA4 і GTM','Оптимізація воронки','A/B-тестування та гіпотези'],symbol:'♟',href:'/about#contact',cta:'Обговорити аналітику'},
  {id:'strategy',name:'Стратегія та консалтинг',text:'Визначаємо точки росту та плануємо системний розвиток.',items:['Аудит і потенціал зростання','Digital-стратегія','Супровід та масштабування'],symbol:'♛',href:'/about#contact',cta:'Обговорити стратегію'}
