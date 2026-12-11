@@ -52,3 +52,10 @@
 @keyframes nm-shine{from{transform:translateX(-110%)}to{transform:translateX(110%)}}
 @media(max-width:768px){.nf-arrow-art i{width:55%;right:-12%;opacity:.28}.nf-arrow-art i+i{right:-24%;opacity:.2}}
 @media(prefers-reduced-motion:reduce){.nm-art img,.nm-line-inner,.nf-line-inner,.nf-arrow-art i,.nm-period{transform:none!important}}
+
+/* Moving orbit highlight and safe spacing for the layered artwork. */
+.next-move .nm-orbit-spark{filter:drop-shadow(0 0 5px #ff3021)}
+.next-move .nm-copy{z-index:3}
+.next-move .nm-top{z-index:4}
+@media(min-width:769px){.next-move .nm-art{inset:0;mask-image:linear-gradient(90deg,transparent 0%,#000 39%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 39%)}}
+@media(max-width:768px){.nm-orbit-spark{display:none}}

@@ -29,12 +29,25 @@ export default function Storytelling(){
     scene.from('.al-disc',{scale:.78,opacity:.12,duration:1.25},0)
      .from('.al-stone',{y:34,opacity:.2,duration:1.1},.12)
      .from('.al-bust',{y:38,scale:.97,opacity:.1,duration:1.35},.16)
-     .from('.al-orbit path',{strokeDashoffset:1,opacity:.15,duration:1.45,ease:'power2.inOut'},.32)
+     .from('.al-orbit path:not(.al-orbit-spark)',{strokeDashoffset:1,opacity:.15,duration:1.45,ease:'power2.inOut'},.32)
    }
    if(desktop){
     gsap.from('.al-service',{y:45,opacity:.2,scale:.975,stagger:.12,duration:.8,ease:'power3.out',scrollTrigger:{trigger:'.al-services',start:'top 90%',once:true}})
     gsap.from('.al-object',{y:20,scale:.94,opacity:.25,stagger:.12,duration:.85,ease:'power3.out',scrollTrigger:{trigger:'.al-services',start:'top 88%',once:true}})
-    gsap.to('.al-stage',{y:-15,ease:'none',scrollTrigger:{trigger:el,start:'top bottom',end:'bottom top',scrub:1}})
+    // Each visual plane has its own scroll depth; the text and service links stay fixed.
+    const depth=gsap.timeline({defaults:{ease:'none'},scrollTrigger:{trigger:el,start:'top bottom',end:'bottom top',scrub:1.15,invalidateOnRefresh:true}})
+    depth.fromTo('.al-bust img',{yPercent:1.4,scale:1.015},{yPercent:-1.6,scale:1.045},0)
+     .fromTo('.al-disc',{xPercent:-2},{xPercent:2},0)
+     .fromTo('.al-stone-back img',{xPercent:-1.2,yPercent:1},{xPercent:1,yPercent:-1.2},0)
+     .fromTo('.al-stone-front img',{xPercent:1.2,yPercent:1.5},{xPercent:-1.4,yPercent:-1.3},0)
+    // The red glow and moving light are active only while this section is onscreen.
+    const light=gsap.timeline({paused:true,repeat:-1,yoyo:true,defaults:{ease:'sine.inOut'}})
+    light.to('.al-orbit',{opacity:.58,duration:1.8},0).to('.al-crack',{opacity:.48,duration:1.8},0)
+    const pulse=gsap.timeline({paused:true,repeat:-1})
+    pulse.to('.al-orbit-spark',{attr:{strokeDashoffset:-1},duration:3.1,ease:'none'})
+    gsap.set('.al-orbit-spark',{attr:{strokeDashoffset:0}})
+    gsap.to({}, {scrollTrigger:{trigger:el,start:'top bottom',end:'bottom top',onEnter:()=>{light.play();pulse.play()},onEnterBack:()=>{light.play();pulse.play()},onLeave:()=>{light.pause();pulse.pause()},onLeaveBack:()=>{light.pause();pulse.pause()}}})
+    return()=>{light.kill();pulse.kill()}
    }else{
     el.querySelectorAll('.al-service').forEach(card=>gsap.from(card,{y:24,opacity:.25,duration:.65,ease:'power3.out',scrollTrigger:{trigger:card,start:'top 92%',once:true}}))
    }
@@ -47,7 +60,7 @@ export default function Storytelling(){
    <div className="al-stone al-stone-back"><img src="/story/light-stone-back.svg" alt="" width={1694} height={864} loading="lazy" decoding="async"/></div>
    <div className="al-bust"><img src="/story/approach-backdrop.webp" alt="" width={1210} height={852} loading="lazy" decoding="async"/></div>
    <svg className="al-crack" viewBox="0 0 1694 864" fill="none" aria-hidden="true"><path d="M1120 65l-14 55 5 23-26 25 8 32-24 24-8 36-30 35 4 35-26 24" stroke="#c80808" strokeWidth="2"/><path d="M1090 194l-25 3-18 18m23 44 23 8 16-9" stroke="#ee2420" strokeWidth="1.4"/></svg>
-   <svg className="al-orbit" viewBox="0 0 1694 864" fill="none"><path pathLength="1" strokeDasharray="1" d="M1392 253C1560 227 1519 300 1414 366C1250 469 844 561 730 482C615 403 886 288 1000 266" stroke="#fff5ef" strokeWidth="2.5"/></svg>
+   <svg className="al-orbit" viewBox="0 0 1694 864" fill="none"><path pathLength="1" strokeDasharray="1" d="M1392 253C1560 227 1519 300 1414 366C1250 469 844 561 730 482C615 403 886 288 1000 266" stroke="#fff5ef" strokeWidth="2.5"/><path className="al-orbit-spark" pathLength="1" strokeDasharray=".09 .91" strokeDashoffset="0" d="M1392 253C1560 227 1519 300 1414 366C1250 469 844 561 730 482C615 403 886 288 1000 266" stroke="#fff" strokeWidth="4" strokeLinecap="round"/></svg>
    <div className="al-stone al-stone-front"><img src="/story/light-stone-front.svg" alt="" width={1694} height={864} loading="lazy" decoding="async"/></div>
   </div>
   <div className="al-masthead"><span>PTS COOPERATION <i/> NEXT MOVE</span><span className="al-brand">PTS<b>.</b></span><span>СТРАТЕГІЯ — ДІЯ — РЕЗУЛЬТАТ</span></div>
