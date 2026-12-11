@@ -1,5 +1,8 @@
 'use client'
 import {useRef,useState,useEffect,useCallback} from 'react'
+import dynamic from 'next/dynamic'
+import type {KingMotion} from './KingModel'
+const KingModel=dynamic(()=>import('./KingModel'),{ssr:false})
 import {gsap,useGSAP} from '@/lib/gsap'
 import {websitePortfolio as sites} from '@/lib/website-portfolio'
 import ProjectGallery from './ProjectGallery'
@@ -96,6 +99,10 @@ function ChessFigure(){return <svg className="ref-figure-svg" viewBox="0 0 400 7
 export default function SiteOrbit(){
  const root=useRef<HTMLElement>(null),stage=useRef<HTMLDivElement>(null),figure=useRef<HTMLDivElement>(null),dialog=useRef<HTMLDialogElement>(null),gallery=useRef<HTMLDivElement>(null)
  const figureFraming=useRef({zoom:.84,offset:0})
+ const kingMotion=useRef<KingMotion>({yaw:.28,roll:-.10,pitch:.035,zoom:1})
+ const [modelEnabled,setModelEnabled]=useState(false),[modelReady,setModelReady]=useState(false),[modelFailed,setModelFailed]=useState(false)
+ const onModelReady=useCallback(()=>setModelReady(true),[])
+ const onModelFailure=useCallback(()=>{setModelFailed(true);setModelReady(false)},[])
 
  const approach=useRef(0),chooseTimer=useRef<ReturnType<typeof setTimeout>|null>(null)
  const chooseProject=useCallback((i:number)=>{if(chooseTimer.current!==null||modal.current)return;const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;approach.current=1;if(reduced){setSelected(i);return}chooseTimer.current=setTimeout(()=>{chooseTimer.current=null;setSelected(i)},480)},[])
@@ -156,6 +163,7 @@ export default function SiteOrbit(){
    const nav=navigator as Navigator&{deviceMemory?:number}
    const mobile=window.matchMedia('(max-width:768px)').matches
    const capable=(nav.hardwareConcurrency||8)>=(mobile?6:4)&&(nav.deviceMemory||8)>=(mobile?4:4)
+   setModelEnabled(true)
    const cards=Array.from(area.querySelectorAll<HTMLElement>('.ref-orbit-card'))
    const diffusion=area.querySelector<HTMLCanvasElement>('.ref-orbit-diffusion')
    const light=diffusion?.getContext('2d')
@@ -233,13 +241,16 @@ export default function SiteOrbit(){
      if(hit&&score>bestScore){bestScore=score;best=slides[i].project}
     })
     if(best>=0&&best!==active){active=best;setFocused(best)}
-    // Restore the original chess artwork; retain the bounded project framing.
+    // Original obsidian king, fixed orientation; zoom is applied to the WebGL camera.
     const motion=figureFraming.current,focus=approach.current
     const desiredZoom=.84+clamp(Math.abs(target-position)*3.2,0,.12)+focus*.20
     const desiredOffset=w>820?focus*w*.22:0
     motion.zoom+=(desiredZoom-motion.zoom)*.12
     motion.offset+=(desiredOffset-motion.offset)*.12
     if(figure.current){figure.current.style.setProperty('--camera-scale',String(motion.zoom/.84));figure.current.style.setProperty('--camera-shift',String(-motion.offset)+'px')}
+    const km=kingMotion.current;km.zoom=motion.zoom/.84
+    km.cards=cards.map((card,i)=>{const v=wrap(i*step-position+span/2,span)-span/2;const a=i*angleStep-position*angleStep/step+twist;return {src:slides[i].image,x:Math.sin(a)*2.8+drift*Math.sin(phase*.65+i*2.4)*1.1,y:-v*8-Math.sin(a*2)*.16-drift*Math.cos(phase*.5+i*1.7)*.9,z:Math.cos(a)*2.8,visible:card.style.visibility!=='hidden'}})
+    km.requestRender?.()
 
    }
    cards.forEach(c=>gsap.set(c,{xPercent:-50,yPercent:-50,force3D:true,transformOrigin:'center'}))
@@ -353,7 +364,7 @@ export default function SiteOrbit(){
    area.addEventListener('pointerdown',down);area.addEventListener('pointermove',move,{passive:false});area.addEventListener('pointerup',end);area.addEventListener('pointercancel',end);area.addEventListener('lostpointercapture',end);el.addEventListener('keydown',key)
    area.addEventListener('touchstart',touchStart,{passive:true});area.addEventListener('touchmove',touchMove,{passive:false});area.addEventListener('touchend',touchEnd,{passive:false});area.addEventListener('touchcancel',touchEnd,{passive:false})
    gsap.ticker.add(tick);draw()
-   return()=>{disposed=true;ro.disconnect();io.disconnect();window.removeEventListener('resize',resize);el.style.removeProperty('--orbit-header-space');gsap.ticker.remove(tick);el.removeEventListener('wheel',wheel,true);area.removeEventListener('pointerdown',down);area.removeEventListener('pointermove',move);area.removeEventListener('pointerup',end);area.removeEventListener('pointercancel',end);area.removeEventListener('lostpointercapture',end);area.removeEventListener('touchstart',touchStart);area.removeEventListener('touchmove',touchMove);area.removeEventListener('touchend',touchEnd);area.removeEventListener('touchcancel',touchEnd);el.removeEventListener('keydown',key);el.classList.remove('ref-orbit-live');delete area.dataset.dragging;cards.forEach(c=>{c.removeAttribute('tabindex');c.style.pointerEvents='';c.style.visibility='';c.style.transform='';c.style.opacity='';c.style.zIndex=''});actions.current={choose:i=>setSelected(i),gravity:v=>setFloating(v),step:()=>{}}}
+   return()=>{disposed=true;ro.disconnect();io.disconnect();window.removeEventListener('resize',resize);el.style.removeProperty('--orbit-header-space');gsap.ticker.remove(tick);el.removeEventListener('wheel',wheel,true);area.removeEventListener('pointerdown',down);area.removeEventListener('pointermove',move);area.removeEventListener('pointerup',end);area.removeEventListener('pointercancel',end);area.removeEventListener('lostpointercapture',end);area.removeEventListener('touchstart',touchStart);area.removeEventListener('touchmove',touchMove);area.removeEventListener('touchend',touchEnd);area.removeEventListener('touchcancel',touchEnd);el.removeEventListener('keydown',key);el.classList.remove('ref-orbit-live');setModelEnabled(false);setModelReady(false);delete area.dataset.dragging;cards.forEach(c=>{c.removeAttribute('tabindex');c.style.pointerEvents='';c.style.visibility='';c.style.transform='';c.style.opacity='';c.style.zIndex=''});actions.current={choose:i=>setSelected(i),gravity:v=>setFloating(v),step:()=>{}}}
   })
   return()=>mm.revert()
  },{scope:root})
@@ -367,7 +378,8 @@ export default function SiteOrbit(){
   <div className="ref-orbit-stage" ref={stage}>
    <canvas className="ref-orbit-diffusion" aria-hidden="true"/>
    <div className="ref-figure" ref={figure}>
-    <div className="ref-king-fallback" aria-hidden="true"><img className="ref-brand-king" src="/art/checkmate-king.svg" alt="" decoding="async"/></div>
+    <div className={'ref-king-fallback'+(modelReady?' is-hidden':'')} aria-hidden="true"><img className="ref-brand-king" src="/art/checkmate-king.svg" alt="" decoding="async"/></div>
+    {modelEnabled&&!modelFailed&&<div className={'ref-king-canvas'+(modelReady?' is-ready':'')} aria-hidden="true"><KingModel motion={kingMotion} onReady={onModelReady} onFailure={onModelFailure}/></div>}
    </div>
    {slides.map((slide,i)=>{const p=sites[slide.project];return <a key={slide.id} className="ref-orbit-card" href={p.url} target="_blank" rel="noopener noreferrer" aria-label={'Переглянути '+p.name} onPointerEnter={e=>{if(e.pointerType==='mouse')scheduleWarm(p.url)}} onPointerLeave={cancelWarm} onFocus={()=>scheduleWarm(p.url)} onBlur={cancelWarm} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();if(blocked.current){blocked.current=false;return}cancelWarm();warmProject(p.url);clickRect.current=e.currentTarget.getBoundingClientRect();chooseProject(slide.project)}}>{slide.image?<img src={slide.image} alt={'Сайт '+p.name} width={640} height={400} draggable={false} decoding="async" loading="lazy"/>:<div className="ref-portfolio-no-preview"><strong>{p.name}</strong><span>ВЕБСАЙТ ↗</span></div>}<span className="ref-card-label"><span>{p.name} ↗</span></span></a>})}
   </div>

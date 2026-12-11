@@ -1,11 +1,11 @@
 'use client'
-import {Canvas,useFrame,useLoader,useThree} from '@react-three/fiber'
+import {Canvas,useFrame,useThree} from '@react-three/fiber'
 import {Component,Suspense,useEffect,useMemo,useRef,useState,type ReactNode,type RefObject} from 'react'
 import * as THREE from 'three'
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {createOriginalKing} from './OriginalKingGeometry'
 import {useKingEffects} from './KingEffects'
 
-export type KingMotion={yaw:number;roll:number;pitch:number;requestRender?:()=>void;cards?:{src:string|null;x:number;y:number;z:number;visible:boolean}[]}
+export type KingMotion={yaw:number;roll:number;pitch:number;zoom?:number;requestRender?:()=>void;cards?:{src:string|null;x:number;y:number;z:number;visible:boolean}[]}
 type Props={motion:RefObject<KingMotion>;onReady:()=>void;onFailure:()=>void}
 
 class ModelBoundary extends Component<{children:ReactNode;onFailure:()=>void},{failed:boolean}>{
@@ -50,9 +50,9 @@ function Studio(){
  return <><ambientLight intensity={.32}/><directionalLight position={[-4,5,4]} intensity={2.1} color="#fff3e8"/><directionalLight position={[4,2,-3]} intensity={1.6} color="#e8efff"/><pointLight position={[1,2.6,2]} color="#ef281c" intensity={6} distance={7} decay={2}/></>
 }
 function King({motion,onReady,onFailure}:Props){
- const {scene}=useLoader(GLTFLoader,'/models/pts-king.glb')
  const group=useRef<THREE.Group>(null)
- const model=useMemo(()=>scene.clone(true),[scene])
+ const model=useMemo(createOriginalKing,[])
+ useEffect(()=>()=>{const materials=new Set<THREE.Material>();model.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>materials.add(m))}});materials.forEach(m=>m.dispose())},[model])
  useKingEffects(group,model,motion)
  const ready=useRef(false)
  const slow=useRef(0),last=useRef(0),reduced=useRef(false),samples=useRef<number[]>([])
@@ -75,6 +75,7 @@ function King({motion,onReady,onFailure}:Props){
  },[gl,invalidate,motion,onFailure])
  useFrame(()=>{
   if(group.current){const m=motion.current;const r=group.current.rotation;r.order='YXZ';r.x=THREE.MathUtils.lerp(r.x,m.pitch,.19);r.y+=Math.atan2(Math.sin(m.yaw-r.y),Math.cos(m.yaw-r.y))*.19;r.z=THREE.MathUtils.lerp(r.z,m.roll,.19)}
+  if(camera instanceof THREE.PerspectiveCamera){const z=motion.current.zoom??1;if(Math.abs(camera.zoom-z)>.0001){camera.zoom=z;camera.updateProjectionMatrix()}}
   if(!ready.current){ready.current=true;onReady()}
   const now=performance.now(),dt=now-last.current;last.current=now
   if(dt>0&&dt<250){samples.current.push(dt);if(samples.current.length===120){const sorted=samples.current.slice().sort((a,b)=>a-b),host=gl.domElement.closest<HTMLElement>('.ref-orbit');if(host){host.dataset.kingFrameMs=(sorted.reduce((a,b)=>a+b,0)/sorted.length).toFixed(2);host.dataset.kingP95Ms=sorted[113].toFixed(2)}samples.current=[]}}

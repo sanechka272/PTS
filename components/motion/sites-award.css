@@ -148,3 +148,8 @@ html.pts-zero-gravity .ref-project-dialog[open]{filter:invert(1)}
 @media(max-width:768px){.ref-orbit-live .ref-figure{top:46%;left:50%;width:min(43vw,37vh,205px);height:min(42%,290px)}.ref-orbit-live .ref-king-fallback .ref-brand-king{height:92%;width:100%}}
 @media(prefers-reduced-motion:reduce){.ref-orbit-live .ref-king-fallback .ref-brand-king{transform:none!important}}
 .pts-browser-connect-mark img{object-fit:contain;width:clamp(42px,5vw,90px);height:auto}.pts-browser-connect-mark b{display:none}
+
+/* Restore the original real WebGL king; the SVG is a loading / unavailable-WebGL fallback only. */
+.ref-orbit-live .ref-figure .ref-king-canvas{position:absolute;inset:0;transform:translateX(var(--camera-shift,0px));overflow:visible}
+.ref-orbit-live .ref-figure .ref-king-canvas.is-ready{opacity:1}
+.ref-orbit-live .ref-figure .ref-king-fallback.is-hidden{visibility:hidden;opacity:0}
