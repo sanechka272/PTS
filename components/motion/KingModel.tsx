@@ -3,7 +3,6 @@ import {Canvas,useFrame,useThree} from '@react-three/fiber'
 import {Component,Suspense,useEffect,useMemo,useRef,useState,type ReactNode,type RefObject} from 'react'
 import * as THREE from 'three'
 import {createOriginalKing} from './OriginalKingGeometry'
-import {useKingEffects} from './KingEffects'
 
 export type KingMotion={yaw:number;roll:number;pitch:number;zoom?:number;requestRender?:()=>void;cards?:{src:string|null;x:number;y:number;z:number;visible:boolean}[]}
 type Props={motion:RefObject<KingMotion>;onReady:()=>void;onFailure:()=>void}
@@ -43,17 +42,16 @@ function Studio(){
   const pmrem=new THREE.PMREMGenerator(gl)
   const target=pmrem.fromEquirectangular(source)
   const old=scene.environment
-  scene.environment=target.texture;scene.environmentIntensity=1.1
+  scene.environment=target.texture;scene.environmentIntensity=.28
   source.dispose();pmrem.dispose();invalidate()
   return()=>{scene.environment=old;target.dispose()}
  },[gl,scene,invalidate])
- return <><ambientLight intensity={.32}/><directionalLight position={[-4,5,4]} intensity={2.1} color="#fff3e8"/><directionalLight position={[4,2,-3]} intensity={1.6} color="#e8efff"/><pointLight position={[1,2.6,2]} color="#ef281c" intensity={6} distance={7} decay={2}/></>
+ return <><ambientLight intensity={.55}/><directionalLight position={[-4,5,4]} intensity={1.7} color="#fff3e8"/><directionalLight position={[4,2,-3]} intensity={1.1} color="#e8efff"/><pointLight position={[1,2.6,2]} color="#ef281c" intensity={1.5} distance={7} decay={2}/></>
 }
 function King({motion,onReady,onFailure}:Props){
  const group=useRef<THREE.Group>(null)
  const model=useMemo(createOriginalKing,[])
  useEffect(()=>()=>{const materials=new Set<THREE.Material>();model.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>materials.add(m))}});materials.forEach(m=>m.dispose())},[model])
- useKingEffects(group,model,motion)
  const ready=useRef(false)
  const slow=useRef(0),last=useRef(0),reduced=useRef(false),samples=useRef<number[]>([])
  const {invalidate,gl,setDpr,camera,size}=useThree()

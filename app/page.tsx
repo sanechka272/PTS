@@ -1,3 +1,4 @@
+import AnimatedMetric from '@/components/motion/AnimatedMetric'
 import HomeHero from '@/components/motion/HomeHero'
 import SplitHeading from '@/components/motion/SplitHeading'
 import {TransitionLink} from '@/components/motion/PageTransition'
@@ -10,8 +11,8 @@ export default function Home(){return <>
  <p className="pts-hero-kicker"><span aria-hidden="true"/>PERFORMANCE-МАРКЕТИНГОВА КОМАНДА / PTS COOPERATION</p>
  <h1 className="pts-hero-heading"><span>СТРАТЕГІЯ,</span><span>ЩО ПРИНОСИТЬ</span><span className="pts-hero-red">РЕЗУЛЬТАТ<span className="pts-hero-period">.</span></span></h1>
  <p className="pts-hero-description">Запускаємо, масштабуємо та оптимізуємо digital-кампанії, що конвертують у реальний бізнес.</p>
- <div className="pts-hero-actions"><TransitionLink href="/about#contact" className="pts-hero-primary">ОБГОВОРИТИ ПРОЄКТ <span aria-hidden="true">↗</span></TransitionLink><TransitionLink href="/cases" className="pts-hero-secondary"><i aria-hidden="true"><svg viewBox="0 0 20 20" width="17" height="17"><path fill="currentColor" d="M6 3.5 16 10 6 16.5z"/></svg></i>ДИВИТИСЬ КЕЙСИ</TransitionLink></div>
- <div className="pts-hero-metrics" aria-label="Результати рекламних кампаній"><div><strong>3 789</strong><span>лідів · нерухомість<br/>Кіпр</span></div><div><strong>$12.8</strong><span>CPL<br/>нерухомість · Кіпр</span></div><div><strong>470+</strong><span>лідів / міс.<br/>котеджне містечко</span></div></div>
+ <div className="pts-hero-actions"><TransitionLink href="/about#contact" className="pts-hero-primary">ОБГОВОРИТИ ПРОЄКТ <span aria-hidden="true">↗</span></TransitionLink></div>
+ <div className="pts-hero-metrics" aria-label="Результати рекламних кампаній"><div><AnimatedMetric value="3 789"/><span>лідів · нерухомість<br/>Кіпр</span></div><div><AnimatedMetric value="$12.8"/><span>CPL<br/>нерухомість · Кіпр</span></div><div><AnimatedMetric value="470+"/><span>лідів / міс.<br/>котеджне містечко</span></div></div>
 </HomeHero>
 <section id="intro" className="pts-home-opening" aria-labelledby="pts-opening-title">
  <div className="pts-opening-top"><p><i/> PTS / DIGITAL PARTNER</p><span>01 — 04 / SELECT YOUR NEXT MOVE</span></div>

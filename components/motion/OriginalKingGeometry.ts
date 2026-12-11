@@ -4,8 +4,8 @@ import * as THREE from 'three'
 export function createOriginalKing(){
 const king=new THREE.Group()
 king.name='PTS Monument King V2'
-const obsidian=new THREE.MeshPhysicalMaterial({name:'Polished black obsidian',color:0x18191b,metalness:.79,roughness:.28,clearcoat:.8,clearcoatRoughness:.19})
-const red=new THREE.MeshPhysicalMaterial({name:'PTS red anodized metal',color:0xb90808,metalness:.82,roughness:.29,clearcoat:.8,clearcoatRoughness:.2})
+const obsidian=new THREE.MeshPhysicalMaterial({name:'Matte black obsidian',color:0x18191b,metalness:.08,roughness:.82,clearcoat:0,envMapIntensity:.22})
+const red=new THREE.MeshPhysicalMaterial({name:'PTS matte red inlay',color:0xb90808,metalness:.08,roughness:.76,clearcoat:0,envMapIntensity:.22})
 // A turned Staunton silhouette: rounded foot, double collar, narrow flared
 // stem, broad crown, and a solid beveled cross. No textures or external assets.
 function turned(name:string,profile:number[][],material:THREE.Material){

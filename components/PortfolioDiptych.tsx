@@ -1,5 +1,6 @@
 'use client'
 import {useRef} from 'react'
+import AnimatedMetric from '@/components/motion/AnimatedMetric'
 import {gsap,ScrollTrigger,useGSAP} from '@/lib/gsap'
 import {TransitionLink} from '@/components/motion/PageTransition'
 
@@ -53,7 +54,7 @@ export default function PortfolioDiptych(){
     </div>
     <div className="pts-case-bottom">
      <div className="pts-case-results" aria-label="Результати рекламних кампаній">
-      {results.map(r=><div key={r.value} className="pts-case-stat"><strong>{r.value}</strong><span>{r.label}</span><small>{r.project}</small></div>)}
+      {results.map(r=><div key={r.value} className="pts-case-stat"><AnimatedMetric value={r.value}/><span>{r.label}</span><small>{r.project}</small></div>)}
      </div>
      <TransitionLink href="/cases" className="pts-case-cta">ПЕРЕГЛЯНУТИ ВСІ КЕЙСИ <span aria-hidden="true">↗</span></TransitionLink>
     </div>

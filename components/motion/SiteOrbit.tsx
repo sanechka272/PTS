@@ -249,7 +249,7 @@ export default function SiteOrbit(){
     motion.offset+=(desiredOffset-motion.offset)*.12
     if(figure.current){figure.current.style.setProperty('--camera-scale',String(motion.zoom/.84));figure.current.style.setProperty('--camera-shift',String(-motion.offset)+'px')}
     const km=kingMotion.current;km.zoom=motion.zoom/.84
-    km.cards=cards.map((card,i)=>{const v=wrap(i*step-position+span/2,span)-span/2;const a=i*angleStep-position*angleStep/step+twist;return {src:slides[i].image,x:Math.sin(a)*2.8+drift*Math.sin(phase*.65+i*2.4)*1.1,y:-v*8-Math.sin(a*2)*.16-drift*Math.cos(phase*.5+i*1.7)*.9,z:Math.cos(a)*2.8,visible:card.style.visibility!=='hidden'}})
+
     km.requestRender?.()
 
    }
