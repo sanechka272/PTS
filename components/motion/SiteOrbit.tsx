@@ -99,7 +99,7 @@ function ChessFigure(){return <svg className="ref-figure-svg" viewBox="0 0 400 7
 export default function SiteOrbit(){
  const root=useRef<HTMLElement>(null),stage=useRef<HTMLDivElement>(null),figure=useRef<HTMLDivElement>(null),dialog=useRef<HTMLDialogElement>(null),gallery=useRef<HTMLDivElement>(null)
  const figureFraming=useRef({zoom:.84,offset:0})
- const kingMotion=useRef<RibbonMotion>({yaw:.38,roll:-.14,pitch:.24,zoom:1})
+ const kingMotion=useRef<RibbonMotion>({yaw:.72,roll:-.32,pitch:.38,zoom:1})
  const [modelEnabled,setModelEnabled]=useState(false),[modelReady,setModelReady]=useState(false),[modelFailed,setModelFailed]=useState(false)
  const onModelReady=useCallback(()=>setModelReady(true),[])
  const onModelFailure=useCallback(()=>{setModelFailed(true);setModelReady(false)},[])
@@ -182,6 +182,7 @@ export default function SiteOrbit(){
 
    const step=.155
    const span=slides.length*step
+   let ribbonTravel=0,previousPosition=position,previousTwist=twist
    const draw=()=>{
     if(light&&w&&h){light.setTransform(lightScale,0,0,lightScale,0,0);light.clearRect(0,0,w,h)}
     let best=-1,bestScore=-Infinity
@@ -241,14 +242,21 @@ export default function SiteOrbit(){
      if(hit&&score>bestScore){bestScore=score;best=slides[i].project}
     })
     if(best>=0&&best!==active){active=best;setFocused(best)}
-    // Glass continuum, fixed orientation; zoom is applied to the WebGL camera.
+    // Ribbon rotates with the smoothed gallery position; no autonomous spin.
     const motion=figureFraming.current,focus=approach.current
-    const desiredZoom=.84+clamp(Math.abs(target-position)*3.2,0,.12)+focus*.20
+    const desiredZoom=.84+clamp(Math.abs(target-position)*1.2,0,.035)+focus*.075
     const desiredOffset=w>820?focus*w*.22:0
     motion.zoom+=(desiredZoom-motion.zoom)*.12
     motion.offset+=(desiredOffset-motion.offset)*.12
     if(figure.current){figure.current.style.setProperty('--camera-scale',String(motion.zoom/.84));figure.current.style.setProperty('--camera-shift',String(-motion.offset)+'px')}
     const km=kingMotion.current;km.zoom=motion.zoom/.84
+    ribbonTravel+=wrap(position-previousPosition+span/2,span)-span/2
+    ribbonTravel+=(twist-previousTwist)*.12
+    previousPosition=position;previousTwist=twist
+    km.yaw=.72+ribbonTravel/step*.48
+    km.pitch=.38+.07*Math.sin(km.yaw-.72)
+    km.roll=-.32
+    figure.current?.style.setProperty('--ribbon-yaw',km.yaw+'rad')
 
     km.requestRender?.()
 

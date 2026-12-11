@@ -159,3 +159,9 @@ html.pts-zero-gravity .ref-project-dialog[open]{filter:invert(1)}
 .ref-orbit-live .ref-ribbon-figure .ref-brand-king{width:83%;height:83%;object-fit:contain;filter:none}
 .ref-orbit:not(.ref-orbit-live) .ref-ribbon-figure .ref-brand-king{width:86%;height:auto;max-height:90%;object-fit:contain}
 @media(max-width:768px){.ref-orbit-live .ref-figure.ref-ribbon-figure{width:min(62vw,43vh,270px);height:min(43%,300px);top:46%;left:50%}.ref-orbit-live .ref-ribbon-figure .ref-brand-king{width:92%;height:92%}}
+
+/* Compact black sculpture. Keep clear of the stage edges at any scroll angle. */
+.ref-orbit-live .ref-figure.ref-ribbon-figure{width:min(40vw,62svh,660px);height:min(53svh,70%);overflow:visible}
+.ref-orbit-live .ref-ribbon-figure .ref-brand-king{width:83%;height:83%;transform:translateX(var(--camera-shift,0px)) scale(var(--camera-scale,1)) rotateY(calc(var(--ribbon-yaw,.72rad) - .72rad))}
+@media(max-width:768px){.ref-orbit-live .ref-figure.ref-ribbon-figure{width:min(60vw,38vh,250px);height:min(40%,270px)}.ref-orbit-live .ref-ribbon-figure .ref-brand-king{width:88%;height:88%}}
+@media(prefers-reduced-motion:reduce){.ref-orbit-live .ref-ribbon-figure .ref-brand-king{transform:none!important}}

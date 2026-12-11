@@ -18,12 +18,12 @@ class ModelBoundary extends Component<{children:ReactNode;onFailure:()=>void},{f
 // Values exceed 1.0, retaining bright specular highlights after tone mapping.
 function createStudioHDR(){
  const width=256,height=128,data=new Uint16Array(width*height*4)
- const panels=[{v:new THREE.Vector3(-.8,.35,.7).normalize(),power:6,sharp:20,color:[1,.97,.93]},{v:new THREE.Vector3(.9,.15,.4).normalize(),power:4.3,sharp:32,color:[.87,.94,1]},{v:new THREE.Vector3(.1,.95,-.3).normalize(),power:7,sharp:16,color:[1,1,1]},{v:new THREE.Vector3(.35,.15,-.95).normalize(),power:3.5,sharp:22,color:[1,.86,.74]}]
+ const panels=[{v:new THREE.Vector3(-.8,.35,.7).normalize(),power:6,sharp:20,color:[1,1,1]},{v:new THREE.Vector3(.9,.15,.4).normalize(),power:4.3,sharp:32,color:[1,1,1]},{v:new THREE.Vector3(.1,.95,-.3).normalize(),power:7,sharp:16,color:[1,1,1]},{v:new THREE.Vector3(.35,.15,-.95).normalize(),power:3.5,sharp:22,color:[1,1,1]}]
  const d=new THREE.Vector3()
  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
   const theta=Math.PI*(y+.5)/height,phi=2*Math.PI*(x+.5)/width
   d.set(-Math.sin(theta)*Math.cos(phi),Math.cos(theta),Math.sin(theta)*Math.sin(phi))
-  const floor=.24+Math.max(0,d.y)*.32
+  const floor=.10+Math.max(0,d.y)*.12
   const rgb=[floor,floor,floor]
   for(const p of panels){const intensity=p.power*Math.pow(Math.max(0,d.dot(p.v)),p.sharp);for(let c=0;c<3;c++)rgb[c]+=intensity*p.color[c]}
   const i=(y*width+x)*4
@@ -42,11 +42,11 @@ function Studio(){
   const pmrem=new THREE.PMREMGenerator(gl)
   const target=pmrem.fromEquirectangular(source)
   const old=scene.environment
-  scene.environment=target.texture;scene.environmentIntensity=.85
+  scene.environment=target.texture;scene.environmentIntensity=.72
   source.dispose();pmrem.dispose();invalidate()
   return()=>{scene.environment=old;target.dispose()}
  },[gl,scene,invalidate])
- return <><hemisphereLight args={["#ffffff","#757575",1.25]}/><directionalLight position={[-4,5,4]} intensity={2.6} color="#fff7ee"/><directionalLight position={[4,2,5]} intensity={1.1} color="#e8efff"/><directionalLight position={[2,4,-3]} intensity={2.3} color="#ffffff"/><pointLight position={[1,2.6,2]} color="#ef281c" intensity={1.0} distance={7} decay={2}/></>
+ return <><hemisphereLight args={["#ffffff","#757575",1.25]}/><directionalLight position={[-4,5,4]} intensity={2.6} color="#ffffff"/><directionalLight position={[4,2,5]} intensity={1.1} color="#ffffff"/><directionalLight position={[2,4,-3]} intensity={2.3} color="#ffffff"/></>
 }
 function Ribbon({motion,onReady,onFailure}:Props){
  const group=useRef<THREE.Group>(null)
@@ -58,10 +58,11 @@ function Ribbon({motion,onReady,onFailure}:Props){
  useEffect(()=>{
   if(!(camera instanceof THREE.PerspectiveCamera))return
   // Fit to both dimensions, with a safe margin for tilted silhouettes and narrow canvases.
-  const box=new THREE.Box3().setFromObject(model),dimensions=box.getSize(new THREE.Vector3())
+  // Fit a full bounding sphere at every yaw, including the maximum project zoom.
+  const sphere=new THREE.Box3().setFromObject(model).getBoundingSphere(new THREE.Sphere())
   const vfov=THREE.MathUtils.degToRad(camera.fov/2),aspect=Math.max(.15,size.width/Math.max(1,size.height))
-  const width=Math.max(dimensions.x,dimensions.z)*1.13, height=dimensions.y+dimensions.x*.25
-  const distance=Math.max(height/(2*Math.tan(vfov)),width/(2*Math.tan(vfov)*aspect))*1.08+dimensions.z*.32
+  const halfFov=Math.min(vfov,Math.atan(Math.tan(vfov)*aspect))
+  const distance=sphere.radius/Math.sin(halfFov)*1.16
   camera.position.set(0,.035,distance);camera.lookAt(0,0,0);camera.updateProjectionMatrix();invalidate()
  },[camera,size.width,size.height,model,invalidate])
  useEffect(()=>{
@@ -72,7 +73,7 @@ function Ribbon({motion,onReady,onFailure}:Props){
   return()=>{if(motion.current.requestRender===invalidate)delete motion.current.requestRender;gl.domElement.removeEventListener('webglcontextlost',lost)}
  },[gl,invalidate,motion,onFailure])
  useFrame(()=>{
-  if(group.current){const m=motion.current;const r=group.current.rotation;r.order='YXZ';r.x=THREE.MathUtils.lerp(r.x,m.pitch,.19);r.y+=Math.atan2(Math.sin(m.yaw-r.y),Math.cos(m.yaw-r.y))*.19;r.z=THREE.MathUtils.lerp(r.z,m.roll,.19)}
+  if(group.current){const m=motion.current;const r=group.current.rotation;r.order='YXZ';r.x=m.pitch;r.y=m.yaw;r.z=m.roll}
   if(camera instanceof THREE.PerspectiveCamera){const z=motion.current.zoom??1;if(Math.abs(camera.zoom-z)>.0001){camera.zoom=z;camera.updateProjectionMatrix()}}
   if(!ready.current){ready.current=true;onReady()}
   const now=performance.now(),dt=now-last.current;last.current=now
@@ -80,7 +81,7 @@ function Ribbon({motion,onReady,onFailure}:Props){
   if(dt>28&&dt<140)slow.current++;else slow.current=Math.max(0,slow.current-1)
   if(slow.current>22&&!reduced.current){reduced.current=true;setDpr(Math.min(1,gl.getPixelRatio()))}
  })
- return <group ref={group} rotation={[.24,.38,-.14]} dispose={null}><primitive object={model}/></group>
+ return <group ref={group} rotation={[.38,.72,-.32]} dispose={null}><primitive object={model}/></group>
 }
 export default function RibbonModel(props:Props){
  const [dpr]=useState(()=>{
@@ -91,7 +92,7 @@ export default function RibbonModel(props:Props){
   return Math.min(window.devicePixelRatio||1,low?1:mobile?1.25:1.75)
  })
  return <ModelBoundary onFailure={props.onFailure}>
-  <Canvas frameloop="demand" dpr={dpr} gl={{alpha:true,antialias:true,powerPreference:'high-performance'}} camera={{position:[0,.05,10.5],fov:28,near:.1,far:50}} onCreated={({gl})=>{gl.setClearColor(0x000000,0);gl.toneMappingExposure=1.08}} fallback={null}>
+  <Canvas frameloop="demand" dpr={dpr} gl={{alpha:true,antialias:true,powerPreference:'high-performance'}} camera={{position:[0,.05,10.5],fov:28,near:.1,far:50}} onCreated={({gl})=>{gl.setClearColor(0x000000,0);gl.toneMappingExposure=1.0}} fallback={null}>
    <Suspense fallback={null}><Studio/><Ribbon {...props}/></Suspense>
   </Canvas>
  </ModelBoundary>
