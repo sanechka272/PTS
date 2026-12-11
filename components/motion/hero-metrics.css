@@ -1,9 +1,4 @@
-.pts-general-metrics .pts-visit-clock{font-variant-numeric:tabular-nums;min-width:5ch}
-.pts-general-metrics .pts-visit-clock .pts-visit-digits{display:inline-block;font:inherit;color:inherit;margin:0;letter-spacing:inherit;line-height:inherit;animation:pts-live-digit .3s cubic-bezier(.2,.75,.3,1) both}
-.pts-general-metrics .pts-visit-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#f42b25;vertical-align:middle;margin-right:3px;box-shadow:0 0 8px #ed2d2780}
 .pts-general-metrics>div{flex:1 1 0}
 .pts-general-metrics>div:first-child{flex:1.3 1 0}
 .pts-general-metrics>div>span{overflow-wrap:normal}
-@keyframes pts-live-digit{from{transform:translateY(3px);opacity:.72}to{transform:translateY(0);opacity:1}}
-@media(max-width:768px){.pts-general-metrics>div{padding-inline:8px}.pts-general-metrics>div:first-child{flex:1.35 1 0}.pts-general-metrics .pts-visit-clock{min-width:0}}
-@media(prefers-reduced-motion:reduce){.pts-general-metrics .pts-visit-digits{animation:none!important}}
+@media(max-width:768px){.pts-general-metrics>div{padding-inline:8px}.pts-general-metrics>div:first-child{flex:1.35 1 0}}
