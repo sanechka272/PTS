@@ -54,3 +54,15 @@ body:has(.pr-cases-page) .pts-reference{padding-top:var(--pts-nav-height)}
 @media(prefers-reduced-motion:reduce){.pr-cases-page *{transition:none!important}}
 
 @media(max-width:768px){.pr-cases-page .pr-catalog-hero{min-height:0;display:flex;flex-direction:column;padding:24px 0 0;gap:0}.pr-cases-page .pr-catalog-copy{width:100%;padding:0 5% 18px}.pr-cases-page .pr-catalog-copy h1{font-size:clamp(32px,8.3vw,50px);white-space:normal;line-height:1.03}.pr-cases-page .pr-catalog-copy .pr-description{max-width:100%;font-size:16px}.pr-cases-page .pr-catalog-hero .pr-hero-visual{position:relative;inset:auto;height:clamp(180px,51vw,280px)}.pr-cases-page .pr-catalog-hero .pr-hero-visual img{width:100%;object-fit:cover}.pr-cases-page .pr-filterbar{gap:8px;flex-wrap:wrap}.pr-cases-page .pr-filters{min-width:0;width:100%;overflow-x:auto;flex-wrap:nowrap}.pr-cases-page .pr-filters button{flex:none;min-height:40px}.pr-cases-page .pr-case-grid{grid-template-columns:minmax(0,1fr)}.pr-cases-page .pr-featured{display:flex;flex-direction:column}.pr-cases-page .pr-featured .pr-case-picture{min-height:0;height:200px;clip-path:none;margin:0}.pr-cases-page .pr-featured .pr-card-content{padding:20px 36px 22px 18px}.pr-cases-page .pr-card-content h2{overflow-wrap:normal;line-height:1.06}.pr-cases-page .pr-metrics>div{min-width:0}}
+
+/* Explicit image geometry: Safari must not shrink the visual flex item to zero. */
+.pr-cases-page .pr-catalog-hero .pr-hero-visual picture{display:block;width:100%;height:100%}
+@media(max-width:768px){
+ .pr-cases-page .pr-catalog-hero{align-items:stretch;min-height:0;height:auto}
+ .pr-cases-page .pr-catalog-copy{flex:0 0 auto;order:0;padding-bottom:20px}
+ .pr-cases-page .pr-catalog-hero .pr-hero-visual{display:block;position:relative;inset:auto;order:1;flex:0 0 auto;width:100%;min-width:100%;max-width:100%;height:auto;aspect-ratio:16/8.5;min-height:0;z-index:0;overflow:hidden;background:#161616}
+ .pr-cases-page .pr-catalog-hero .pr-hero-visual picture{position:absolute;inset:0}
+ .pr-cases-page .pr-catalog-hero .pr-hero-visual img{display:block;position:absolute;inset:0;width:100%;height:100%;max-width:100%;object-fit:cover;object-position:center 54%;filter:grayscale(1);opacity:1!important;visibility:visible!important;clip-path:none!important;transform:none!important}
+ .pr-cases-page .pr-catalog-hero .pr-hero-visual:after{content:'';position:absolute;inset:0;background:linear-gradient(118deg,transparent 0 76%,#d50000a8 76% 87%,transparent 87%);pointer-events:none}
+ .pr-cases-page .pr-filterbar{padding-top:14px;padding-bottom:14px;min-height:0}
+}

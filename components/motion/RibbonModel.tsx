@@ -62,7 +62,8 @@ function Ribbon({motion,onReady,onFailure}:Props){
   const sphere=new THREE.Box3().setFromObject(model).getBoundingSphere(new THREE.Sphere())
   const vfov=THREE.MathUtils.degToRad(camera.fov/2),aspect=Math.max(.15,size.width/Math.max(1,size.height))
   const halfFov=Math.min(vfov,Math.atan(Math.tan(vfov)*aspect))
-  const distance=sphere.radius/Math.sin(halfFov)*1.16
+  const compact=window.matchMedia('(max-width:768px)').matches
+  const distance=sphere.radius/Math.sin(halfFov)*(compact?1.03:1.16)
   camera.position.set(0,.035,distance);camera.lookAt(0,0,0);camera.updateProjectionMatrix();invalidate()
  },[camera,size.width,size.height,model,invalidate])
  useEffect(()=>{
@@ -89,7 +90,7 @@ export default function RibbonModel(props:Props){
   const nav=navigator as Navigator&{deviceMemory?:number}
   const mobile=window.matchMedia('(max-width:768px)').matches
   const low=(nav.hardwareConcurrency||4)<=4||(nav.deviceMemory||8)<=4
-  return Math.min(window.devicePixelRatio||1,low?1:mobile?1.25:1.75)
+  return Math.min(window.devicePixelRatio||1,low?1:mobile?1.6:1.75)
  })
  return <ModelBoundary onFailure={props.onFailure}>
   <Canvas frameloop="demand" dpr={dpr} gl={{alpha:true,antialias:true,powerPreference:'high-performance'}} camera={{position:[0,.05,10.5],fov:28,near:.1,far:50}} onCreated={({gl})=>{gl.setClearColor(0x000000,0);gl.toneMappingExposure=1.0}} fallback={null}>

@@ -13,7 +13,7 @@ export default function CaseMotion({children}:{children:ReactNode}){
     const image=hero.querySelector<HTMLElement>('.pr-hero-visual img,.pr-detail-visual img')
     const copy=hero.querySelectorAll<HTMLElement>('.pr-catalog-copy > *, .pr-detail-copy > *')
     const tl=gsap.timeline({defaults:{ease:'power3.out'}})
-    if(image)tl.fromTo(image,{clipPath:'inset(0 0 0 18%)',scale:1.065,opacity:.65},{clipPath:'inset(0 0 0 0%)',scale:1,opacity:1,duration:1.1,clearProps:'clipPath,opacity,transform'},0)
+    if(image&&window.matchMedia('(min-width: 769px)').matches)tl.fromTo(image,{clipPath:'inset(0 0 0 18%)',scale:1.065,opacity:.65},{clipPath:'inset(0 0 0 0%)',scale:1,opacity:1,duration:1.1,clearProps:'clipPath,opacity,transform'},0)
     if(copy.length)tl.fromTo(copy,{y:25,opacity:.5},{y:0,opacity:1,stagger:.09,duration:.72,clearProps:'opacity,transform'},.08)
     const parallax=gsap.matchMedia()
     parallax.add('(min-width: 821px)',()=>{
