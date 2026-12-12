@@ -7,7 +7,10 @@ import {gsap,ScrollTrigger,useGSAP} from '@/lib/gsap'
 import {TransitionLink} from '@/components/motion/PageTransition'
 
 const cases=[
- {slug:'cyprus-real-estate',name:'Нерухомість на Кіпрі',category:'Нерухомість',art:'/portfolio/cases-mountain.webp'},
+ {"slug":"aris-limassol","name":"ARIS LIMASSOL","category":"Спорт","art":"/redesign/sport-case.svg"},
+ {"slug":"annsavi-clinic","name":"ANNSAVI CLINIC","category":"Клініки / Б’юті","art":"/redesign/catalog-clinic.webp"},
+ {"slug":"811-dental-service","name":"811 DENTAL SERVICE","category":"Стоматологія","art":"/redesign/catalog-reception.webp"},
+ {slug:'cyprus-real-estate',name:'REALTIKA',category:'Нерухомість',art:'/portfolio/cases-mountain.webp'},
  {slug:'mk-invest',name:'MK-INVEST',category:'E-commerce',art:'/portfolio/cases-wave.webp'},
  {slug:'reset-clinic',name:'RESET CLINIC',category:'Клініки',art:'/portfolio/cases-building.webp'},
  {slug:'aqua-crystal',name:'AQUA CRYSTAL',category:'Послуги',art:'/portfolio/cases-fabric.webp'},
@@ -15,7 +18,7 @@ const cases=[
  {slug:'cottage-town',name:'Котеджне містечко',category:'Будівництво',art:'/redesign/catalog-houses.webp'},
  {slug:'renovation-usa',name:'Ремонт у США',category:'Послуги / США',art:'/redesign/catalog-renovation.webp'}
 ]
-const results=[{value:'470+',label:'лідів / міс.',project:'Котеджне містечко'},{value:'$12.8',label:'CPL',project:'Нерухомість · Кіпр'},{value:'3 789',label:'лідів',project:'Нерухомість · Кіпр'}]
+const results=[{value:'470+',label:'лідів / міс.',project:'Котеджне містечко'},{value:'$12.8',label:'CPL',project:'Нерухомість · Кіпр'},{value:'3 789',label:'лідів / міс.',project:'REALTIKA · Кіпр'}]
 export default function PortfolioDiptych(){
  const root=useRef<HTMLElement>(null)
  const track=useRef<HTMLDivElement>(null)

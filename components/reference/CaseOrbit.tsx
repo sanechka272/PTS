@@ -18,7 +18,7 @@ const art:Record<string,string>={
 }
 const records=[...performanceCases,...projects.filter(p=>!performanceCases.some(c=>c.slug===p.slug))]
 const order=['reset-clinic','mk-invest','aqua-crystal','the-camp','renovation-usa','cyprus-real-estate','cottage-town']
-const cases=order.flatMap(slug=>records.filter(p=>p.slug===slug))
+const cases=[...order.flatMap(slug=>records.filter(p=>p.slug===slug)),...records.filter(p=>!order.includes(p.slug))]
 const total=cases.length
 const mod=(n:number,m:number)=>((n%m)+m)%m
 const slot=(i:number,active:number)=>mod(i-active+Math.floor(total/2),total)-Math.floor(total/2)
