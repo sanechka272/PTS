@@ -34,7 +34,7 @@ export default function Storytelling(){
    }
    if(desktop){
     gsap.from('.al-service',{y:45,opacity:.2,scale:.975,stagger:.12,duration:.8,ease:'power3.out',scrollTrigger:{trigger:'.al-services',start:'top 90%',once:true}})
-    gsap.from('.al-object',{y:20,scale:.94,opacity:.25,stagger:.12,duration:.85,ease:'power3.out',scrollTrigger:{trigger:'.al-services',start:'top 88%',once:true}})
+    gsap.from('.al-object',{y:12,scale:.94,clearProps:'transform',stagger:.12,duration:.85,ease:'power3.out',scrollTrigger:{trigger:'.al-services',start:'top 88%',once:true}})
     // Each visual plane has its own scroll depth; the text and service links stay fixed.
     const depth=gsap.timeline({defaults:{ease:'none'},scrollTrigger:{trigger:el,start:'top bottom',end:'bottom top',scrub:1.15,invalidateOnRefresh:true}})
     depth.fromTo('.al-bust img',{yPercent:1.4,scale:1.015},{yPercent:-1.6,scale:1.045},0)
@@ -78,8 +78,10 @@ export default function Storytelling(){
      <span className="al-number">[ {step.number} ]</span>
      <h3>{step.title}</h3>
      <p className="al-detail" id={'approach-detail-'+step.number}>{step.description}</p>
-     <span className="al-card-arrow" aria-hidden="true"><ArrowIcon/></span>
-     <div className={'al-object al-object-'+(i+1)} aria-hidden="true">{i===2?<img src="/story/light-crystal.svg" alt="" width={320} height={280} loading="lazy" decoding="async"/>:null}</div>
+     <div className="al-card-foot">
+      <span className="al-card-arrow" aria-hidden="true"><ArrowIcon/></span>
+      <div className={'al-object al-object-'+(i+1)} aria-hidden="true">{i===2?<img src="/story/light-crystal.svg" alt="" width={320} height={280} loading="lazy" decoding="async"/>:null}</div>
+     </div>
     </TransitionLink>
    </li>)}
   </ol>

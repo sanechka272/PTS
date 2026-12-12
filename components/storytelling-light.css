@@ -58,9 +58,18 @@
 .approach-light .al-card{min-height:clamp(275px,20vw,380px);padding:clamp(17px,1.4vw,29px);background:linear-gradient(110deg,#fff9f0f5,#f6f1e9f0 57%,#ddd1c3c8)}
 .approach-light .al-card h3{width:100%;max-width:100%;font-size:clamp(20px,1.6vw,32px);overflow-wrap:anywhere}
 .approach-light .al-detail{max-width:100%;font-size:clamp(13px,.95vw,17px);line-height:1.43}
-.approach-light .al-object{width:46%;opacity:.16;bottom:-8%;right:-5%;z-index:0}
-.approach-light .al-card:hover .al-object{opacity:.30}
 .approach-light .al-card-arrow{margin-top:auto;padding-top:8px}
 @media(min-width:1001px){.approach-light{min-height:clamp(770px,55vw,1120px)}.approach-light .al-stage{mask-image:linear-gradient(90deg,transparent 12%,#000 43%);-webkit-mask-image:linear-gradient(90deg,transparent 12%,#000 43%)}}
 @media(max-width:1000px){.approach-light .al-intro{width:100%;margin-top:0}.approach-light .al-intro h2{font-size:clamp(45px,9.2vw,86px)}.approach-light .al-description{max-width:680px}.approach-light .al-card{min-height:250px;padding:20px}.approach-light .al-card h3{font-size:clamp(22px,3vw,32px)}.approach-light .al-detail{font-size:14px}}
 @media(max-width:520px){.approach-light .al-intro h2{font-size:clamp(35px,9.9vw,55px);letter-spacing:-.045em}.approach-light .al-card{min-height:0;padding:20px}.approach-light .al-detail{font-size:14px}.approach-light .al-object{width:40%;max-width:150px}.approach-light .al-stage{margin-top:-12px}}
+
+/* Artwork stays in its own footer plane: clear, fully visible, below copy. */
+.approach-light .al-detail{margin-bottom:10px}
+.approach-light .al-card-foot{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:auto;min-height:80px}
+.approach-light .al-card-foot .al-card-arrow{flex:none;margin-top:0;padding-top:0}
+.approach-light .al-card-foot .al-object{position:relative;inset:auto;width:min(48%,170px);max-width:170px;flex:none;aspect-ratio:4/3;opacity:1;filter:none;transform-origin:center;transition:transform .4s ease}
+.approach-light .al-card-foot .al-object-3{display:grid;place-items:center}
+.approach-light .al-card-foot .al-object-3 img{display:block;width:100%;height:100%;object-fit:contain}
+.approach-light .al-card:hover .al-card-foot .al-object{opacity:1}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){.approach-light .al-card:hover .al-card-foot .al-object{transform:translateY(-4px) scale(1.03)}}
+@media(max-width:520px){.approach-light .al-card-foot .al-object{width:min(45%,145px);max-width:145px}.approach-light .al-card-foot{min-height:70px}}
