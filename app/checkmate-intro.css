@@ -1,25 +1,36 @@
-/* Art-directed CHECKMATE: a cinematic move in framing, light and typography. */
-.opening-intro.pts-checkmate{background:#080606;color:#f4ebdc;isolation:isolate}
-html[data-pts-intro=pending] .pts-checkmate{animation:pts-opening-deadline 4.5s step-end forwards}
-.cm-shot{position:absolute;inset:0;overflow:hidden;transform-origin:67% 42%;opacity:0;pointer-events:none}
-.cm-shot img{width:100%;height:100%;object-fit:cover;object-position:67% center}
-.cm-shot-shade{position:absolute;inset:0;background:linear-gradient(90deg,#060404a6 0%,#06040436 35%,transparent 68%),linear-gradient(0deg,#060404a6,transparent 28%,transparent 85%,#06040436)}
-.cm-type{position:absolute;left:7vw;top:30%;z-index:2;color:#f3e9da}
-.cm-kicker{font-size:clamp(9px,.8vw,14px);letter-spacing:.17em;font-weight:650;margin-bottom:18px;opacity:0}
-.cm-title-mask{overflow:hidden;padding:0 .05em .09em 0;margin-bottom:-.08em}
-.cm-title-line{display:block;font-family:var(--display),Impact,sans-serif;font-size:clamp(60px,11vw,205px);letter-spacing:-.055em;line-height:.82;font-weight:900;transform:translateY(110%)}
-.cm-title-line span{color:#c80003}
-.cm-ray{position:absolute;inset:-30% -50%;background:linear-gradient(120deg,transparent 45%,#ff1d1600 47%,#ff292b70 49.8%,#ffd0bb8a 50%,#c8000350 50.4%,transparent 53%);pointer-events:none;mix-blend-mode:screen;opacity:0}
-.cm-red-flash{position:absolute;inset:0;background:radial-gradient(ellipse at 67% 53%,#b80000,transparent 68%);opacity:0;pointer-events:none;mix-blend-mode:screen}
-.cm-wipe{position:absolute;inset:-1%;background:#080606;border-right:clamp(12px,4vw,72px) solid #c80003;box-shadow:20px 0 60px #d6000040;transform:translateX(-105%);z-index:3;pointer-events:none}
-.cm-meta,.cm-bottom{position:absolute;left:5vw;right:5vw;display:flex;justify-content:space-between;align-items:center;gap:15px;z-index:6;font-size:clamp(9px,.72vw,13px);font-weight:700;letter-spacing:.13em;color:#f4ebdcbd;pointer-events:none}
-.cm-meta{top:5vh}.cm-bottom{bottom:5vh}
-.cm-progress{height:1px;width:min(24vw,360px);background:#fff2;overflow:hidden}.cm-progress i{display:block;width:100%;height:100%;transform:scaleX(0);transform-origin:left;background:#ed2015}
-.cm-logo{position:relative;z-index:5;width:min(46vw,600px);display:grid;gap:clamp(12px,2vw,26px);justify-items:center;pointer-events:none}
-.cm-logo-mask{overflow:hidden;width:100%;padding:4px 0}
-.cm-logo-inner{display:flex;align-items:flex-end;justify-content:center;gap:clamp(5px,1vw,14px);transform:translateY(110%)}
-.cm-logo-inner img{width:calc(100% - clamp(16px,3.2vw,48px));height:auto;display:block;filter:brightness(0) invert(.92) sepia(.12)}
-.cm-dot{width:clamp(13px,2.6vw,41px);aspect-ratio:1;background:#c80003;flex:none;margin-bottom:1.2%;transform:scale(0)}
-.cm-caption{font-size:clamp(10px,.85vw,15px);font-weight:700;letter-spacing:.18em;opacity:0;color:#f4ebdcbb}
-@media(max-width:768px){.cm-shot img{object-position:70% center}.cm-shot-shade{background:linear-gradient(0deg,#060404dd,transparent 64%),linear-gradient(90deg,#06040477,transparent 80%)}.cm-type{top:auto;bottom:17%;left:6vw}.cm-title-line{font-size:clamp(64px,17vw,140px)}.cm-logo{width:77vw}.cm-meta,.cm-bottom{letter-spacing:.07em;font-size:9px}.cm-bottom span:first-child{max-width:110px}}
-@media(prefers-reduced-motion:reduce){.pts-checkmate{display:none!important}}
+/* THE NEXT MOVE — same live Spiral King as /cases and /sites. */
+.opening-intro.pts-spiral-intro{
+ background:radial-gradient(ellipse at 70% 38%,#545454 0%,#242424 24%,#0a0a0a 59%,#030303 100%);
+ color:#fff;font-family:Arial,Helvetica,sans-serif;isolation:isolate;overflow:hidden;
+}
+html[data-pts-intro=pending] .opening-intro.pts-spiral-intro{animation:pts-opening-deadline 5.4s step-end forwards}
+.si-model{position:absolute;left:48%;right:2%;top:5%;bottom:6%;opacity:0;pointer-events:none}
+.si-model>div{opacity:0;transition:opacity .35s ease}
+.si-model[data-ready=true]>div{opacity:1}
+.si-meta,.si-bottom{position:absolute;left:5%;right:5%;display:flex;justify-content:space-between;align-items:center;gap:clamp(10px,1.4vw,24px);z-index:2;font-size:clamp(10px,.84vw,15px);letter-spacing:.17em;font-weight:400;color:#bfbfbf;pointer-events:none}
+.si-meta{top:max(6%,env(safe-area-inset-top))}
+.si-bottom{bottom:max(6%,env(safe-area-inset-bottom))}
+.si-title{position:absolute;left:5%;top:35%;width:60%;z-index:1;pointer-events:none}
+.si-title p{font-size:clamp(10px,.85vw,14px);letter-spacing:.21em;color:#aaa;margin:0 0 clamp(13px,1.3vw,24px)}
+.si-line-mask{overflow:hidden;padding:0 .08em .09em 0;margin-bottom:-.04em}
+.si-title-line{display:block;white-space:nowrap;font-family:Arial,Helvetica,sans-serif;font-weight:900;font-size:clamp(45px,8vw,165px);letter-spacing:-.085em;line-height:.85;transform:translateY(114%);color:#fff}
+.si-title-line.si-outline{color:transparent;-webkit-text-stroke:clamp(1px,.13vw,2px) #e5e5e5}
+.si-count{font-size:clamp(28px,5vw,100px);letter-spacing:-.07em;font-variant-numeric:tabular-nums;font-weight:400;line-height:1;color:#fff}
+.si-progress{height:1px;flex:1;background:#ffffff25;overflow:hidden}
+.si-progress i{display:block;width:100%;height:1px;background:#fff;transform:scaleX(0);transform-origin:left}
+.si-mask{position:absolute;inset:0;background:#070707;z-index:3;transform:translateY(101%);pointer-events:none}
+.si-brand{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:clamp(17px,2vw,32px);z-index:4;opacity:0;pointer-events:none}
+.si-brand img{width:min(67vw,900px);height:auto;object-fit:contain}
+.si-brand span{font-size:clamp(10px,.9vw,15px);letter-spacing:.23em;color:#aaa;text-align:center}
+@media(max-width:768px){
+ .opening-intro.pts-spiral-intro{background:radial-gradient(ellipse at 58% 34%,#545454 0%,#242424 25%,#0a0a0a 61%,#030303 100%)}
+ .si-model{left:8%;right:5%;top:9%;bottom:29%}
+ .si-title{top:auto;bottom:20%;left:6%;width:88%}
+ .si-title-line{font-size:clamp(44px,12vw,95px)}
+ .si-meta,.si-bottom{left:6%;right:6%;font-size:9px;letter-spacing:.1em;gap:10px}
+ .si-bottom>span:first-child{max-width:114px}
+ .si-count{font-size:clamp(28px,9vw,52px)}
+ .si-brand img{width:84vw}
+}
+@media(max-height:500px) and (orientation:landscape){.si-title-line{font-size:clamp(40px,7.5vw,96px)}.si-model{left:48%;right:2%;top:3%;bottom:4%}}
+@media(prefers-reduced-motion:reduce){.pts-spiral-intro{display:none!important}}
