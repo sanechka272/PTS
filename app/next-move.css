@@ -90,3 +90,11 @@
 .next-move .nm-copy p{max-width:570px}
 @media(max-width:1000px) and (min-width:769px){.footer.next-footer{grid-template-columns:1fr 1fr}.next-footer .nf-cta{grid-column:2;justify-self:start;margin-top:16px}}
 @media(max-width:768px){.footer.next-footer{grid-template-columns:1fr;gap:20px}.next-footer .nf-title h2{font-size:clamp(29px,7.2vw,52px)}.next-footer .nf-middle>p{font-size:15px}}
+
+/* Hidden arcade entry: the existing final red punctuation in the full footer. */
+.next-footer .nf-title h2 .pts-coin-dot{position:relative;display:inline-block;color:inherit;font:inherit;line-height:inherit;letter-spacing:inherit;text-decoration:none;vertical-align:baseline;cursor:pointer;white-space:nowrap;touch-action:manipulation;z-index:2}
+.next-footer .nf-title h2 .pts-coin-dot>span{color:inherit;font:inherit}
+.next-footer .nf-title h2 .pts-coin-dot>i{display:none}
+.next-footer .nf-title h2 .pts-coin-dot::after{content:'';position:absolute;inset:-8px -13px;min-width:28px}
+.next-footer .nf-title h2 .pts-coin-dot:hover,.next-footer .nf-title h2 .pts-coin-dot:focus-visible{color:#ad7908}
+.next-footer .nf-title h2 .pts-coin-dot:focus-visible{outline:2px solid currentColor;outline-offset:3px}

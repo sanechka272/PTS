@@ -1,5 +1,4 @@
 'use client'
-import CoinDot from '@/components/CoinDot'
 import ArrowIcon from '@/components/ArrowIcon'
 import {useEffect,useRef} from 'react'
 import {TransitionLink} from '@/components/motion/PageTransition'
@@ -69,7 +68,7 @@ export default function NextMove(){
  return <section ref={root} className="next-move" aria-labelledby="next-move-title">
   <div className="nm-art" aria-hidden="true"><img className="nm-bg-layer" src="/art/next-move-bg.svg" alt="" width={1694} height={617} loading="lazy" decoding="async"/><img className="nm-king-layer" src="/art/next-move-king.svg" alt="" width={1694} height={617} loading="lazy" decoding="async"/><img className="nm-cloth-layer" src="/art/next-move-cloth.svg" alt="" width={1694} height={617} loading="lazy" decoding="async"/></div>
   <div className="nm-top"><span>PTS COOPERATION / NEXT MOVE <i/></span><span className="nm-brand">PTS<span>.</span></span><span>СТРАТЕГІЯ — ДІЯ — РЕЗУЛЬТАТ</span></div>
-  <div className="nm-copy"><div className="nm-index">[ 01 ] <i/></div><h2 id="next-move-title"><span className="nm-line"><span className="nm-line-inner">ВАШ</span></span><span className="nm-line"><span className="nm-line-inner">ХІД<span className="nm-period"><CoinDot/></span></span></span></h2><p>Великі результати починаються зі стратегічних рішень. Обговорімо потенціал вашого бізнесу та визначимо наступний крок до зростання.</p><TransitionLink href="/about#contact" className="nm-cta">ЗРОБИТИ СВІЙ ХІД <span aria-hidden="true"><ArrowIcon/></span></TransitionLink></div>
+  <div className="nm-copy"><div className="nm-index">[ 01 ] <i/></div><h2 id="next-move-title"><span className="nm-line"><span className="nm-line-inner">ВАШ</span></span><span className="nm-line"><span className="nm-line-inner">ХІД<span className="nm-period">.</span></span></span></h2><p>Великі результати починаються зі стратегічних рішень. Обговорімо потенціал вашого бізнесу та визначимо наступний крок до зростання.</p><TransitionLink href="/about#contact" className="nm-cta">ЗРОБИТИ СВІЙ ХІД <span aria-hidden="true"><ArrowIcon/></span></TransitionLink></div>
   <div className="nm-visual"><svg className="nm-orbit" viewBox="0 0 600 600" fill="none" aria-hidden="true"><circle cx="300" cy="300" r="279" stroke="currentColor" strokeWidth="1" strokeDasharray="246 24 163 41 214 28 180 40 340 477"/><circle className="nm-orbit-spark" cx="300" cy="300" r="279" pathLength="1" stroke="#ff5a47" strokeWidth="2.5" strokeLinecap="round" strokeDasharray=".075 .925"/><path d="M300 10v20m-10-10h20M20 300h20m-10-10v20" stroke="currentColor"/></svg>
    <div className="nm-chip nm-strategy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" aria-hidden="true"><path d="M3 21v-8m5 8V9m5 12V3m5 18V12"/></svg>СТРАТЕГІЯ</div>
    <div className="nm-chip nm-action"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 3 14h8l-1 8L22 9h-9l2-7z"/></svg>ДІЯ</div>
