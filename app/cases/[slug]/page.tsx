@@ -1,11 +1,10 @@
 import {notFound,redirect} from 'next/navigation'
-import {projects} from '@/lib/projects'
-import {performanceCases} from '@/lib/performance-cases'
+import {publishedCases} from '@/lib/performance-cases'
 import {caseEditorial} from '@/lib/case-editorial'
 import {caseContent,type CaseContent} from '@/lib/case-content'
 import PremiumCase from '@/components/reference/PremiumCase'
 import './premium-case.css'
-const all=[...performanceCases,...projects.filter(p=>!performanceCases.some(c=>c.slug===p.slug)).map(p=>({...p,category:'Digital',geo:'',metrics:[],task:p.description,illustration:true}))]
+const all=publishedCases
 export function generateStaticParams(){return all.map(p=>({slug:p.slug}))}
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}){const {slug}=await params;const p=all.find(x=>x.slug===slug);return {title:p?.name||'Кейс',description:p?.description}}
 export default async function Case({params}:{params:Promise<{slug:string}>}){

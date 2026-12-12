@@ -25,6 +25,7 @@ export default function SiteFooter(){
   })
   return()=>mm.revert()
  },{scope:root,dependencies:[compact],revertOnUpdate:true})
+ if(path==='/cases')return null
  if(compact)return <footer className="pts-reference-footer"><TransitionLink href="/" aria-label="PTS Cooperation — головна"><img className="pts-footer-brand" src="/brand/lockup-white.svg" alt="PTS Cooperation"/></TransitionLink><nav aria-label="Навігація в підвалі"><TransitionLink href="/services">Послуги</TransitionLink><TransitionLink href="/cases">Кейси</TransitionLink><TransitionLink href="/sites">Наші сайти</TransitionLink><TransitionLink href="/team">Команда</TransitionLink><TransitionLink href="/about#contact">Контакти</TransitionLink></nav><small>© 2026 PTS Cooperation. All rights reserved.</small></footer>
  return <footer ref={root} className="footer next-footer">
  <div className="nf-arrow-art" aria-hidden="true"><i/><i/></div>

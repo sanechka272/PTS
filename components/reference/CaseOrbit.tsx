@@ -3,14 +3,13 @@ import {useCallback,useEffect,useRef,useState,type PointerEvent as ReactPointerE
 import {TransitionLink} from '@/components/motion/PageTransition'
 import ArrowIcon from '@/components/ArrowIcon'
 import type {RibbonMotion} from '@/components/motion/RibbonModel'
-import {performanceCases} from '@/lib/performance-cases'
-import {projects} from '@/lib/projects'
+import {publishedCases} from '@/lib/performance-cases'
 
 import {SharedKingAnchor,useSharedKingAnchor,initialKingYaw,kingTransitionActive} from '@/components/motion/SharedKing'
 const logos:Record<string,string>={'reset-clinic':'/case-logos/reset-clinic.webp','the-camp':'/case-logos/the-camp.webp','aqua-crystal':'/case-logos/aqua-crystal.svg','mk-invest':'/case-logos/mk-invest.png'}
 function CaseBrand({slug,name}:{slug:string;name:string}){const [failed,setFailed]=useState(false);const src=logos[slug];return <div className="co-case-brand">{src&&!failed?<img src={src} alt={name} draggable={false} onError={()=>setFailed(true)}/>:<span className="co-case-wordmark">{name}</span>}</div>}
-const records=[...performanceCases,...projects.filter(p=>!performanceCases.some(c=>c.slug===p.slug))]
-const order=['reset-clinic','mk-invest','aqua-crystal','the-camp','renovation-usa','cyprus-real-estate','cottage-town']
+const records=publishedCases
+const order=['the-camp','do-laser','reset-clinic','aris-limassol','annsavi-clinic','811-dental-service','cyprus-real-estate','cottage-town']
 const cases=[...order.flatMap(slug=>records.filter(p=>p.slug===slug)),...records.filter(p=>!order.includes(p.slug))]
 const total=cases.length
 const mod=(n:number,m:number)=>((n%m)+m)%m
@@ -28,7 +27,7 @@ export default function CaseOrbit(){
   target.current+=delta*.68
   setActive(a=>mod(a+delta,total))
   cancelAnimationFrame(raf.current)
-  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){angle.current=target.current;motion.current.yaw=angle.current;motion.current.requestRender?.();return}
   lastFrame.current=0
   const animate=(now:number)=>{
    const dt=lastFrame.current?Math.min(.05,(now-lastFrame.current)/1000):.016
@@ -44,15 +43,18 @@ export default function CaseOrbit(){
  useEffect(()=>()=>cancelAnimationFrame(raf.current),[])
  useEffect(()=>{
   const el=scene.current;if(!el)return
-  let last=0,acc=0
+  let last=-Infinity,acc=0,previousWheel=0
+  window.scrollTo(0,0)
   const wheel=(e:WheelEvent)=>{
-   if(e.ctrlKey||e.metaKey||window.matchMedia('(pointer:coarse)').matches||Math.abs(e.deltaY)+Math.abs(e.deltaX)<1)return
+   if(e.ctrlKey||e.metaKey||Math.abs(e.deltaY)+Math.abs(e.deltaX)<1)return
    e.preventDefault()
    const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY
    const now=performance.now()
-   if(now-last<480)return
+   if(now-previousWheel>220)acc=0
+   previousWheel=now
+   if(now-last<350)return
    acc+=d*(e.deltaMode===1?16:e.deltaMode===2?400:1)
-   if(Math.abs(acc)>42){move(Math.sign(acc));last=now;acc=0}
+   if(Math.abs(acc)>24){move(Math.sign(acc));last=now;acc=0}
   }
   el.addEventListener('wheel',wheel,{passive:false})
   return()=>el.removeEventListener('wheel',wheel)
@@ -63,7 +65,7 @@ export default function CaseOrbit(){
  }
  const drag=(e:ReactPointerEvent<HTMLElement>)=>{
   const g=gesture.current;if(!g||g.id!==e.pointerId)return
-  if(!g.moved&&Math.abs(e.clientX-g.x)>16&&Math.abs(e.clientX-g.x)>Math.abs(e.clientY-g.y)*1.25){
+  if(!g.moved&&Math.max(Math.abs(e.clientX-g.x),Math.abs(e.clientY-g.y))>12){
    g.moved=true
    try{e.currentTarget.setPointerCapture(e.pointerId)}catch{}
   }
@@ -71,7 +73,7 @@ export default function CaseOrbit(){
  const up=(e:ReactPointerEvent<HTMLElement>)=>{
   const g=gesture.current;gesture.current=null
   if(!g||g.id!==e.pointerId)return
-  if(g.moved){suppressClick.current=performance.now()+350;if(Math.abs(e.clientX-g.x)>36)move(e.clientX<g.x?1:-1)}
+  if(g.moved){suppressClick.current=performance.now()+350;const dx=e.clientX-g.x,dy=e.clientY-g.y;const delta=Math.abs(dx)>Math.abs(dy)?dx:dy;if(Math.abs(delta)>28)move(delta<0?1:-1)}
   try{if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId)}catch{}
  }
  const click=(e:ReactMouseEvent<HTMLAnchorElement>)=>{if(performance.now()<suppressClick.current)e.preventDefault()}

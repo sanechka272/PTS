@@ -2,13 +2,12 @@
 import ArrowIcon from '@/components/ArrowIcon'
 import {useRef,useState} from 'react'
 import {gsap,ScrollTrigger,useGSAP} from '@/lib/gsap'
-import {performanceCases} from '@/lib/performance-cases'
-import {projects} from '@/lib/projects'
+import {publishedCases} from '@/lib/performance-cases'
 import {TransitionLink} from '@/components/motion/PageTransition'
 import {MetricSet} from './ReferenceParts'
 const cardArt:Record<string,string>={'cyprus-real-estate':'/redesign/catalog-villa.webp','the-camp':'/portfolio/gallery/the-camp-hero.jpg','aqua-crystal':'/portfolio/gallery/aqua-crystal-hero.jpg','mk-invest':'/portfolio/gallery/mk-invest-hero.jpg','cottage-town':'/redesign/catalog-houses.webp','renovation-usa':'/redesign/catalog-renovation.webp','reset-clinic':'/redesign/catalog-reception.webp'}
-const all=[...performanceCases,...projects.filter(p=>!performanceCases.some(c=>c.slug===p.slug)).map(p=>({slug:p.slug,name:p.name,category:p.slug==='mk-invest'?'E-commerce':'Інші',geo:'',description:p.description,metrics:[],art:p.art,illustration:true}))]
-const categories=['Усі кейси','Нерухомість','Будівництво','Клініки / Б’юті','Послуги','E-commerce','Інші']
+const all=publishedCases
+const categories=['Усі кейси',...new Set(all.map(p=>p.category))]
 export default function CasesGrid(){
  const [category,setCategory]=useState(categories[0]),[sort,setSort]=useState('results')
  const grid=useRef<HTMLDivElement>(null)

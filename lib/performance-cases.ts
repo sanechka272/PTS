@@ -11,3 +11,7 @@ export const performanceCases:PerformanceCase[]=[
 ,
 {"slug":"do-laser","name":"DO LASER & MASSAGE","category":"Клініки / Б’юті","geo":"Польща / Україна","description":"Масштабування локальної лідогенерації мережі beauty-студій через Meta Ads, квізи та лідформи.","metrics":[{"value":"2 → 5","label":"міст"},{"value":"+150%","label":"зростання кількості міст"},{"value":"1 997","label":"лідів / міс."},{"value":"$7,96","label":"CPL"},{"value":"$15 892","label":"бюджет / міс."}],"art":"/redesign/catalog-clinic.webp","illustration":true,"task":"Створити систему залучення клієнтів, здатну підтримувати розширення мережі та економічну ефективність реклами.","url":"https://dolaser.pl/"}
 ]
+
+// Only case studies with supplied case material are public. Website portfolio is independent.
+const approvedSlugs=new Set(['the-camp','reset-clinic','do-laser','aris-limassol','annsavi-clinic','811-dental-service','cyprus-real-estate','cottage-town'])
+export const publishedCases:PerformanceCase[]=[...performanceCases,{slug:'the-camp',name:'THE CAMP',category:'Дитячі табори',geo:'Україна та ЄС',description:'Розробка та просування сайту міжнародного дитячого табору.',metrics:[{value:'10 417',label:'заявок у 11 кампаніях'}],art:'/portfolio/gallery/the-camp-hero.jpg',task:'Розвиток digital-інфраструктури та залучення клієнтів.',url:'https://the-camp.eu/'}].filter(p=>approvedSlugs.has(p.slug))

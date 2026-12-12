@@ -116,3 +116,18 @@
 
 /* Keep the uploaded reference crop intact, including its pedestal and floor. */
 @media(min-width:769px){.pa-david{width:52%;height:100%;mask-image:linear-gradient(90deg,transparent,#000 7%)}.pa-david img{object-fit:contain;object-position:right bottom}.pa-david img[data-fallback]{object-fit:cover}.pa-david-stage{background:radial-gradient(ellipse at 85% 100%,#210607 0,#080808 54%)}.pa-david-hero .pa-sweep{bottom:9%;height:34%;width:73%;left:-14%}}
+
+/* A single black studio, with the fade on the actual image pixels (not its letterboxed wrapper). */
+.pts-about-experience.pa-david-hero{background:#090909;isolation:isolate;min-height:clamp(540px,50vw,850px);padding:clamp(38px,5vw,90px) 5.4%}
+.pa-david-hero .pa-copy{width:52%;max-width:none;min-width:0;position:relative;z-index:3}
+.pa-david-hero .pa-copy h1{font-size:clamp(32px,3.9vw,74px);line-height:1.02;letter-spacing:-.045em;margin-bottom:clamp(20px,2vw,36px)}
+.pa-david-hero .pa-copy h1>span,.pa-david-hero .pa-copy h1 .pa-red{max-width:100%;white-space:normal;overflow-wrap:normal;font-size:1em;line-height:1.02}
+.pa-david-hero .pa-copy h1 .pa-red{font-size:.86em;white-space:normal}
+.pa-david-hero .pa-description{max-width:95%;font-size:clamp(14px,1.18vw,21px)}
+.pa-david-stage{background:#090909;z-index:0}
+.pa-david{inset:0 0 0 auto;width:57%;height:100%;mask-image:none;-webkit-mask-image:none;filter:none;overflow:hidden}
+.pa-david img{position:absolute;right:0;bottom:0;left:auto;top:auto;height:100%;width:auto;max-width:none;object-fit:contain;object-position:right bottom;mask-image:linear-gradient(90deg,transparent 0%,#000 19%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 19%);filter:none}
+.pa-david-stage:after{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(90deg,#090909 0%,#090909 39%,transparent 63%)}
+.pa-david-hero .pa-sweep{z-index:4;bottom:6%;height:32%;width:68%;left:-18%;opacity:.7;mask-image:linear-gradient(90deg,#000 55%,transparent 98%);-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent 98%)}
+@media(min-width:769px) and (max-width:1000px){.pa-david-hero .pa-copy h1{font-size:clamp(29px,4vw,48px)}.pa-david-hero .pa-copy{width:57%}.pa-david-stage:after{background:linear-gradient(90deg,#090909 0%,#090909 37%,transparent 72%)}}
+@media(max-width:768px){.pts-about-experience.pa-david-hero{padding:30px 5% 0;min-height:0;gap:8px}.pa-david-hero .pa-copy{width:100%}.pa-david-hero .pa-copy h1{font-size:clamp(29px,8.3vw,54px)}.pa-david-hero .pa-copy h1 .pa-red{font-size:1em}.pa-david-hero .pa-description{max-width:100%;font-size:15px}.pa-david-stage{height:clamp(300px,96vw,570px);margin:0 -5vw;width:calc(100% + 10vw)}.pa-david{inset:0;width:100%;height:100%}.pa-david img{width:100%;height:100%;object-fit:contain;object-position:center bottom;mask-image:linear-gradient(180deg,transparent,#000 11%);-webkit-mask-image:linear-gradient(180deg,transparent,#000 11%)}.pa-david-stage:after{background:linear-gradient(180deg,#090909,transparent 14%)}.pa-david-hero .pa-sweep{display:none}}

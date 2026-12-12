@@ -2,11 +2,12 @@
 import ArrowIcon from '@/components/ArrowIcon'
 import {useRef,useState} from 'react'
 import './home-cases.css'
+import {publishedCases} from '@/lib/performance-cases'
 import AnimatedMetric from '@/components/motion/AnimatedMetric'
 import {gsap,ScrollTrigger,useGSAP} from '@/lib/gsap'
 import {TransitionLink} from '@/components/motion/PageTransition'
 
-const cases=[
+const caseArt=[
  {slug:'do-laser',name:'DO LASER & MASSAGE',category:'Клініки / Б’юті',art:'/redesign/catalog-clinic.webp'},
  {"slug":"aris-limassol","name":"ARIS LIMASSOL","category":"Спорт","art":"/redesign/sport-case.svg"},
  {"slug":"annsavi-clinic","name":"ANNSAVI CLINIC","category":"Клініки / Б’юті","art":"/redesign/catalog-clinic.webp"},
@@ -19,7 +20,8 @@ const cases=[
  {slug:'cottage-town',name:'Котеджне містечко',category:'Будівництво',art:'/redesign/catalog-houses.webp'},
  {slug:'renovation-usa',name:'Ремонт у США',category:'Послуги / США',art:'/redesign/catalog-renovation.webp'}
 ]
-const results=[{value:'470+',label:'лідів / міс.',project:'Котеджне містечко'},{value:'$12.8',label:'CPL',project:'Нерухомість · Кіпр'},{value:'3 789',label:'лідів / міс.',project:'REALTIKA · Кіпр'}]
+const cases=publishedCases.map(p=>({...p,art:caseArt.find(a=>a.slug===p.slug)?.art||p.art}))
+const results=[{value:'478',label:'лідів / міс.',project:'COZY COTTAGE'},{value:'$12.8',label:'CPL',project:'Нерухомість · Кіпр'},{value:'3 789',label:'лідів / міс.',project:'REALTIKA · Кіпр'}]
 export default function PortfolioDiptych(){
  const root=useRef<HTMLElement>(null)
  const track=useRef<HTMLDivElement>(null)
