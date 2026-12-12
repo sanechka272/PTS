@@ -34,6 +34,8 @@ export default function OpeningIntro(){
    if(html.dataset.ptsIntro!=='pending'){finish();return}
    started=true;clearTimeout(wait)
    const p=motion.current
+   gsap.set(query('.si-title-line'),{y:0,yPercent:114})
+   gsap.set(query('.si-mask'),{y:0,yPercent:101})
    tl=gsap.timeline({onComplete:finish})
    tl.to(query('.si-model'),{opacity:1,duration:.5,ease:'power2.out'},0)
      .to(p,{yaw:.72+Math.PI*2,pitch:.09,roll:-.05,zoom:.98,duration:2.5,ease:'sine.inOut',onUpdate:()=>{p.requestRender?.()}},0)
