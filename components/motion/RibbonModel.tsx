@@ -1,6 +1,6 @@
 'use client'
 import {Canvas,useFrame,useThree} from '@react-three/fiber'
-import {Component,Suspense,useEffect,useMemo,useRef,useState,type ReactNode,type RefObject} from 'react'
+import {Component,Suspense,useEffect,useLayoutEffect,useMemo,useRef,useState,type ReactNode,type RefObject} from 'react'
 import * as THREE from 'three'
 import {createSpiralKing} from './SpiralKingGeometry'
 
@@ -37,7 +37,7 @@ function createStudioHDR(){
 }
 function Studio(){
  const {gl,scene,invalidate}=useThree()
- useEffect(()=>{
+ useLayoutEffect(()=>{
   const source=createStudioHDR()
   const pmrem=new THREE.PMREMGenerator(gl)
   const target=pmrem.fromEquirectangular(source)
@@ -55,7 +55,7 @@ function Ribbon({motion,onReady,onFailure}:Props){
  const ready=useRef(false)
  const slow=useRef(0),last=useRef(0),reduced=useRef(false),samples=useRef<number[]>([])
  const {invalidate,gl,setDpr,camera,size}=useThree()
- useEffect(()=>{
+ useLayoutEffect(()=>{
   if(!(camera instanceof THREE.PerspectiveCamera))return
   // Fit to both dimensions, with a safe margin for tilted silhouettes and narrow canvases.
   // Fit a full bounding sphere at every yaw, including the maximum project zoom.
@@ -77,7 +77,7 @@ function Ribbon({motion,onReady,onFailure}:Props){
  useFrame(()=>{
   if(group.current){const m=motion.current;const r=group.current.rotation;r.order='YXZ';r.x=m.pitch;r.y=m.yaw;r.z=m.roll}
   if(camera instanceof THREE.PerspectiveCamera){const z=motion.current.zoom??1;if(Math.abs(camera.zoom-z)>.0001){camera.zoom=z;camera.updateProjectionMatrix()}}
-  if(!ready.current){ready.current=true;onReady()}
+  if(!ready.current){ready.current=true;requestAnimationFrame(onReady)}
   const now=performance.now(),dt=now-last.current;last.current=now
   if(dt>0&&dt<250){samples.current.push(dt);if(samples.current.length===120){const sorted=samples.current.slice().sort((a,b)=>a-b),host=gl.domElement.closest<HTMLElement>('.ref-orbit');if(host){host.dataset.ribbonFrameMs=(sorted.reduce((a,b)=>a+b,0)/sorted.length).toFixed(2);host.dataset.ribbonP95Ms=sorted[113].toFixed(2)}samples.current=[]}}
   if(dt>28&&dt<140)slow.current++;else slow.current=Math.max(0,slow.current-1)
@@ -85,6 +85,7 @@ function Ribbon({motion,onReady,onFailure}:Props){
  })
  return <group ref={group} rotation={[.12,.72,-.085]} dispose={null}><primitive object={model}/></group>
 }
+function ModelUnavailable({onFailure}:{onFailure:()=>void}){useEffect(()=>{onFailure()},[onFailure]);return null}
 export default function RibbonModel(props:Props){
  const [dpr]=useState(()=>{
   if(typeof window==='undefined')return 1
@@ -94,7 +95,7 @@ export default function RibbonModel(props:Props){
   return Math.min(window.devicePixelRatio||1,low?1:mobile?1.6:1.75)
  })
  return <ModelBoundary onFailure={props.onFailure}>
-  <Canvas frameloop="demand" resize={{offsetSize:true}} dpr={dpr} gl={{alpha:true,antialias:true,powerPreference:'high-performance'}} camera={{position:[0,.05,10.5],fov:28,near:.1,far:50}} onCreated={({gl})=>{gl.setClearColor(0x000000,0);gl.toneMappingExposure=1.0}} fallback={null}>
+  <Canvas frameloop="demand" resize={{offsetSize:true}} dpr={dpr} gl={{alpha:true,antialias:true,powerPreference:'high-performance'}} camera={{position:[0,.05,10.5],fov:28,near:.1,far:50}} onCreated={({gl})=>{gl.setClearColor(0x000000,0);gl.toneMappingExposure=1.0}} fallback={<ModelUnavailable onFailure={props.onFailure}/>} >
    <Suspense fallback={null}><Studio/><Ribbon {...props}/></Suspense>
   </Canvas>
  </ModelBoundary>

@@ -51,3 +51,8 @@
 .pr-strategy-art{position:absolute;inset:0 0 0 52%;z-index:-1;background:linear-gradient(90deg,#121212 0%,transparent 45%),url('/brand/king-isolated.webp') 80% 30%/auto 130% no-repeat,linear-gradient(125deg,#141414 30%,#780707);opacity:.85}
 @media(max-width:1200px){.pts-reference .pr-expanded-services{grid-template-columns:repeat(2,minmax(0,1fr))}.pts-reference .pr-expanded-services .pr-glass-panel{min-height:440px;padding:30px 9%}.pts-reference .pr-expanded-services h2{font-size:clamp(27px,3vw,40px)}}
 @media(max-width:768px){.pts-reference .pr-expanded-services{grid-template-columns:1fr}.pts-reference .pr-expanded-services .pr-glass-panel{padding:24px 20px;min-height:0;clip-path:none}.pts-reference .pr-expanded-services h2{font-size:clamp(25px,7vw,38px)}.pts-reference .pr-expanded-services p{font-size:15px}.pts-reference .pr-expanded-services li{font-size:14px}.pts-reference .pr-strategy-cta{margin:24px 5%;padding:30px 22px;min-height:0}.pr-strategy-copy{width:100%}.pr-strategy-art{inset:0;opacity:.19;background-position:right bottom}.pts-reference .pr-strategy-cta h2{font-size:clamp(29px,7vw,44px)}.pr-strategy-copy .pr-button{line-height:1.35}}
+
+/* Compact service cards, preserve full readable copy and CTA. */
+.pts-reference .pr-expanded-services .pr-glass-panel{min-height:clamp(350px,27vw,490px);padding-block:clamp(20px,2vw,32px)}.pts-reference .pr-expanded-services ul{gap:9px;margin:18px 0 23px}.pts-reference .pr-expanded-services h2{font-size:clamp(23px,2vw,36px)}
+@media(max-width:1200px){.pts-reference .pr-expanded-services .pr-glass-panel{min-height:350px}}
+@media(max-width:768px){.pts-reference .pr-expanded-services .pr-glass-panel{min-height:0;padding:22px 20px}.pts-reference .pr-expanded-services ul{margin:14px 0 20px}}

@@ -21,3 +21,6 @@ html[data-pts-king-transfer] .pts-shared-king-host{will-change:transform}
 /* Do not allow gestures to move either anchor while ownership is transferring. */
 html[data-pts-king-transfer] .co-case-orbit:not(.pts-king-scene-snapshot),html[data-pts-king-transfer] .ref-orbit:not(.pts-king-scene-snapshot){pointer-events:none}
 html[data-pts-king-transfer] .co-case-orbit:not(.pts-king-scene-snapshot) *,html[data-pts-king-transfer] .ref-orbit:not(.pts-king-scene-snapshot) *{pointer-events:none!important}
+
+/* Never paint a flat stand-in during ordinary WebGL initialization. */
+.pts-king-placeholder{display:none!important}.pts-shared-king-canvas{opacity:0;transition:opacity .18s ease-out}.pts-shared-king-canvas.is-ready{opacity:1}.pts-shared-king-fallback{opacity:1;visibility:visible}

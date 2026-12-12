@@ -1,11 +1,11 @@
 'use client'
-import dynamic from 'next/dynamic'
+import King from './RibbonModel'
 import {createPortal} from 'react-dom'
 import {useEffect,useLayoutEffect,useRef,useState,useCallback,type RefObject} from 'react'
 import {usePathname} from 'next/navigation'
 import type {RibbonMotion} from './RibbonModel'
 
-const King=dynamic(()=>import('./RibbonModel'),{ssr:false})
+
 type Route='/cases'|'/sites'
 type Registration={route:Route;target:HTMLDivElement;motion:RefObject<RibbonMotion>;render:()=>void}
 type Transfer={from:Route;to:Route;rect:DOMRect;w:number;h:number;snapshot:HTMLElement|null;frame:number;timer:number;settling:boolean;animations:Animation[];origin:Pick<RibbonMotion,'yaw'|'pitch'|'roll'|'zoom'>;destination:HTMLElement|null;docked:boolean}
@@ -186,7 +186,7 @@ export function useSharedKingAnchor(route:Route,target:RefObject<HTMLDivElement|
  },[route,target,motion])
 }
 export function SharedKingAnchor({target}:{target:RefObject<HTMLDivElement|null>}){
- return <div className="pts-king-anchor" aria-hidden="true"><div className="pts-king-target" ref={target}><img className="pts-king-placeholder" src="/brand/spiral-king.svg" alt=""/></div></div>
+ return <div className="pts-king-anchor" aria-hidden="true"><div className="pts-king-target" ref={target}></div></div>
 }
 export default function SharedKingLayer(){
  const pathname=usePathname()
@@ -213,5 +213,5 @@ export default function SharedKingLayer(){
   return()=>window.removeEventListener('popstate',pop)
  },[])
  if(!container||!isKingRoute(pathname))return null
- return createPortal(<><img src="/brand/spiral-king.svg" className={'pts-shared-king-fallback'+(ready&&!failed?' is-hidden':'')} alt=""/>{!failed&&<div className={'pts-shared-king-canvas'+(ready?' is-ready':'')}><King motion={pose} onReady={onReady} onFailure={onFailure}/></div>}</>,container)
+ return createPortal(<>{failed&&<img src="/brand/spiral-king.svg" className="pts-shared-king-fallback" alt=""/>}{!failed&&<div className={'pts-shared-king-canvas'+(ready?' is-ready':'')}><King motion={pose} onReady={onReady} onFailure={onFailure}/></div>}</>,container)
 }

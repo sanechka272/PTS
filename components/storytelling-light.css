@@ -73,3 +73,9 @@
 .approach-light .al-card:hover .al-card-foot .al-object{opacity:1}
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){.approach-light .al-card:hover .al-card-foot .al-object{transform:translateY(-4px) scale(1.03)}}
 @media(max-width:520px){.approach-light .al-card-foot .al-object{width:min(45%,145px);max-width:145px}.approach-light .al-card-foot{min-height:70px}}
+
+/* Compact home approach: no surplus vertical space below shorter copy. */
+.approach-light .al-card{min-height:clamp(210px,15.5vw,285px)}.approach-light .al-card-foot{min-height:54px}.approach-light .al-card-foot .al-object{width:min(37%,120px);max-width:120px}.approach-light .al-detail{margin-bottom:4px}
+@media(min-width:1001px){.approach-light{min-height:clamp(640px,48vw,950px)}.approach-light .al-intro{margin-bottom:1.7vw}}
+@media(max-width:1000px){.approach-light .al-card{min-height:200px}.approach-light .al-card-foot{min-height:50px}}
+@media(max-width:520px){.approach-light .al-card{min-height:0;padding:17px}.approach-light .al-card-foot{min-height:44px}.approach-light .al-card-foot .al-object{width:min(31%,100px)}}
