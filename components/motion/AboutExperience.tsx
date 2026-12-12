@@ -2,20 +2,8 @@
 import {useCallback,useEffect,useRef,useState} from 'react'
 import dynamic from 'next/dynamic'
 const AboutKingModel=dynamic(()=>import('./AboutKingModel'),{ssr:false})
-import {TransitionLink} from '@/components/motion/PageTransition'
 import ArrowIcon from '@/components/ArrowIcon'
 
-const directions=[
- {title:'СТРАТЕГІЯ',description:'Аналіз, позиціонування та план зростання',href:'/services',icon:'strategy'},
- {title:'ДИЗАЙН І РОЗРОБКА',description:'Сайти, лендинги, квізи та digital-продукти',href:'/sites',icon:'layers'},
- {title:'РЕКЛАМА',description:'Залучення лідів і масштабування продажів',href:'/cases',icon:'bars'},
- {title:'АНАЛІТИКА',description:'Контроль, оптимізація та стабільний результат',href:'/services',icon:'chart'},
-] as const
-function DirectionIcon({kind}:{kind:typeof directions[number]['icon']}){
- return <svg viewBox="0 0 44 44" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-  {kind==='strategy'?<><circle cx="10" cy="34" r="5"/><path d="M14 31C29 31 34 21 34 7M27 14l7-7 7 7M6 10l10 10m0-10L6 20m20 12 10 10m0-10L26 42"/></>:kind==='layers'?<><path d="m22 4 19 10-19 10L3 14 22 4Zm-19 18 19 10 19-10M3 30l19 10 19-10"/></>:kind==='bars'?<><path d="M5 26h7v13H5zM19 14h7v25h-7zM33 4h7v35h-7z"/></>:<><path d="M21 5a17 17 0 1 0 17 17H21V5Z"/><path d="M27 3v13h13A15 15 0 0 0 27 3Z"/></>}
- </svg>
-}
 export default function AboutExperience(){
  const root=useRef<HTMLElement>(null)
  const [ready,setReady]=useState(false),[failed,setFailed]=useState(false)
@@ -78,18 +66,11 @@ export default function AboutExperience(){
   <div className="pa-signature" aria-hidden="true">PTS<br/>FULL CYCLE</div>
   <div className="pa-copy">
    <p className="pa-kicker"><i/>ПРО PTS COOPERATION</p>
-   <h1 id="pts-about-heading"><span><b>МИСЛИМО</b></span><span className="pa-red"><b>СТРАТЕГІЧНО<span className="pa-period">.</span></b></span></h1>
-   <p className="pa-description">PTS Cooperation — performance-маркетингова команда.<br className="pa-desktop-break"/> Поєднуємо стратегію, дизайн, розробку, рекламу та аналітику в єдину екосистему зростання бізнесу.</p>
+   <h1 id="pts-about-heading"><span><b>СТРАТЕГІЧНЕ<br/>МИСЛЕННЯ.</b></span><span className="pa-red"><b>СИСТЕМНІ РІШЕННЯ.</b></span></h1>
+   <p className="pa-description">PTS Cooperation — незалежна digital-команда повного циклу. Ми об'єднуємо експертизу в маркетингу, веброзробці, дизайні та аналітиці, створюючи комплексні рішення для розвитку й масштабування бізнесу.</p>
    <div className="pa-actions" id="contact">
-    <a className="pa-primary" href="https://t.me/pts_leadmanager" target="_blank" rel="noopener noreferrer">ОБГОВОРИТИ ПРОЄКТ <ArrowIcon/></a>
+    <a className="pa-primary" href="https://t.me/pts_leadmanager" target="_blank" rel="noopener noreferrer">ОБГОВОРИТИ СПІВПРАЦЮ <ArrowIcon/></a>
    </div>
-  </div>
-  <div className="pa-directions" id="about-directions" aria-label="Напрями роботи PTS Cooperation">
-   {directions.map((item,index)=><TransitionLink className="pa-glass-card" href={item.href} key={item.title} style={{'--pa-index':index} as React.CSSProperties}>
-    <DirectionIcon kind={item.icon}/>
-    <h2>{item.title}</h2><p>{item.description}</p>
-    <span className="pa-card-arrow"><ArrowIcon/></span>
-   </TransitionLink>)}
   </div>
  </section>
 }

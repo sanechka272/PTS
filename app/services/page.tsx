@@ -6,9 +6,69 @@ import ServiceGlassPanel from '@/components/reference/ServiceGlassPanel'
 import './glass.css'
 export const metadata:Metadata={title:'Послуги',description:'Performance-маркетинг, розробка сайтів, аналітика та digital-стратегія.'}
 const services=[
- {id:'performance',name:<>Performance-<wbr/>маркетинг</>,text:'Системне залучення клієнтів через Meta, Google та TikTok.',items:['Запуск і масштабування рекламних кампаній','Оптимізація вартості ліда','Рекламні креативи'],symbol:'♞',href:'/cases',cta:'Переглянути кейси'},
- {id:'web',name:'Розробка сайтів',text:'Сайти, які швидко працюють і перетворюють трафік на заявки.',items:['Лендинги та корпоративні сайти','Інтернет-магазини','Квізи та CRM-інтеграції'],symbol:'♜',href:'/sites',cta:'Наші сайти'},
- {id:'analytics',name:'Аналітика та CRO',text:'Дані, які показують, що працює, а що варто покращити.',items:['Аналітика GA4 і GTM','Оптимізація воронки','A/B-тестування та гіпотези'],symbol:'♟',href:'/about#contact',cta:'Обговорити аналітику'},
- {id:'strategy',name:'Стратегія та консалтинг',text:'Визначаємо точки росту та плануємо системний розвиток.',items:['Аудит і потенціал зростання','Digital-стратегія','Супровід та масштабування'],symbol:'♛',href:'/about#contact',cta:'Обговорити стратегію'}
+  {
+    "id": "performance",
+    "name": "Performance-маркетинг",
+    "text": "Системне залучення клієнтів через платні та органічні канали з фокусом на рентабельність інвестицій.",
+    "items": [
+      "Meta Ads, Google Ads, TikTok Ads",
+      "SEO та GEO-просування",
+      "Розробка рекламних креативів",
+      "Оптимізація CPA, CAC та ROAS",
+      "Масштабування рекламних кампаній"
+    ],
+    "symbol": "♞",
+    "href": "/cases",
+    "cta": "Переглянути кейси"
+  },
+  {
+    "id": "web",
+    "name": "Веброзробка та digital-продукти",
+    "text": "Розробляємо технологічні рішення, орієнтовані на швидкодію, конверсію та комерційні цілі бізнесу.",
+    "items": [
+      "Корпоративні сайти та лендинги",
+      "E-commerce та інтернет-магазини",
+      "Квізи та воронки продажів",
+      "CRM-інтеграції та автоматизація",
+      "Технічний супровід та оптимізація"
+    ],
+    "symbol": "♜",
+    "href": "/sites",
+    "cta": "Переглянути наші розробки"
+  },
+  {
+    "id": "analytics",
+    "name": "Аналітика та CRO",
+    "text": "Перетворюємо дані на бізнес-рішення. Визначаємо точки втрат, контролюємо окупність та підвищуємо ефективність залучення клієнтів.",
+    "items": [
+      "Наскрізна аналітика, GA4 та GTM",
+      "Атрибуція конверсій",
+      "Аналіз рентабельності каналів",
+      "Оптимізація конверсій та воронок",
+      "A/B-тестування та перевірка гіпотез"
+    ],
+    "symbol": "♟",
+    "href": "/about#contact",
+    "cta": "Обговорити аналітику"
+  },
+  {
+    "id": "strategy",
+    "name": "Стратегія та консалтинг",
+    "text": "Формуємо стратегічне бачення розвитку бізнесу, визначаємо конкурентні переваги та будуємо системну модель масштабування.",
+    "items": [
+      "Аудит бізнесу та digital-інфраструктури",
+      "Аналіз ринку та конкурентів",
+      "Розробка комплексної digital-стратегії",
+      "Медіапланування та прогнозування",
+      "Стратегічний супровід бізнесу"
+    ],
+    "symbol": "♛",
+    "href": "/about#contact",
+    "cta": "Обговорити стратегію"
+  }
 ]
-export default function Services(){return <ReferenceMotion><ReferenceHero variant="pr-services-hero" art="/brand/services-knight.webp" label="ПОСЛУГИ" title={<>Комплексні<br/>digital-рішення</>} description="Об’єднуємо маркетинг, технології та аналітику, щоб ваш бізнес зростав."/><div className="pr-service-panels pr-glass-panels">{services.map((s,i)=><ServiceGlassPanel id={s.id} index={i} key={s.id}><span className="pr-panel-number">[0{i+1}]</span><h2>{s.name}</h2><p>{s.text}</p><ul>{s.items.map(t=><li key={t}>{t}</li>)}</ul><div className="pr-service-symbol" aria-hidden="true">{s.symbol}</div><ReferenceButton href={s.href}>{s.cta}</ReferenceButton></ServiceGlassPanel>)}</div><div className="pr-service-cta"><h2>Обговоримо ваші задачі<em>?</em></h2><ReferenceButton href="/about#contact">Обговорити проєкт</ReferenceButton></div></ReferenceMotion>}
+export default function Services(){return <ReferenceMotion>
+ <ReferenceHero variant="pr-services-hero" art="/brand/services-knight.webp" label="ПОСЛУГИ" title={<>Комплексні<br/>digital-рішення</>} description="Закриваємо повний цикл digital-потреб бізнесу: від розробки сайтів та стратегії залучення клієнтів до аналітики, автоматизації та масштабування."/>
+ <div className="pr-service-panels pr-glass-panels pr-expanded-services">{services.map((s,i)=><ServiceGlassPanel id={s.id} index={i} key={s.id}><span className="pr-panel-number">[0{i+1}]</span><h2>{s.id==='performance'?<>Performance-<wbr/>маркетинг</>:s.name}</h2><p>{s.text}</p><ul>{s.items.map(t=><li key={t}>{t}</li>)}</ul><div className="pr-service-symbol" aria-hidden="true">{s.symbol}</div><ReferenceButton href={s.href}>{s.cta}</ReferenceButton></ServiceGlassPanel>)}</div>
+ <section className="pr-service-cta pr-strategy-cta" data-pr-reveal><div className="pr-strategy-copy"><h2>ДІЗНАЙТЕСЯ, НАСКІЛЬКИ БІЛЬШЕ МОЖЕ ВАШ БІЗНЕС<em>.</em></h2><p>Проаналізуємо вашу digital-інфраструктуру, визначимо точки зростання та запропонуємо конкретні рішення для масштабування.</p><ReferenceButton href="/about#contact">ОТРИМАТИ СТРАТЕГІЧНУ КОНСУЛЬТАЦІЮ</ReferenceButton></div><div className="pr-strategy-art" aria-hidden="true"/></section>
+ </ReferenceMotion>}
