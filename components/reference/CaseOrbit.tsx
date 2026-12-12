@@ -89,7 +89,7 @@ export default function CaseOrbit(){
   </div>
   <div className="co-case-cards">{cases.map((p,i)=>{
    const s=slot(i,active)
-   return <TransitionLink key={p.slug} href={'/cases/'+p.slug} className="co-case-card" data-case-entry="true" data-slot={s} aria-label={'Детальніше: '+p.name} tabIndex={Math.abs(s)>2?-1:0} onClick={click} draggable={false}>
+   return <TransitionLink key={p.slug} href={'/cases/'+p.slug} className="co-case-card" data-slot={s} aria-label={'Детальніше: '+p.name} tabIndex={Math.abs(s)>2?-1:0} onClick={click} draggable={false}>
     <CaseBrand slug={p.slug} name={p.name}/><span className="co-case-card-arrow"><ArrowIcon/></span>
    </TransitionLink>
   })}</div>

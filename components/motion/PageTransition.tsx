@@ -38,7 +38,7 @@ export function TransitionLink({onClick,...props}:ComponentProps<typeof Link>){
   deadline=setTimeout(()=>{clearCaseCover();reset()},MOTION.deadline)
   const navigate=()=>{try{router.push(url.pathname+url.search+url.hash,{scroll:props.scroll})}catch{reset();window.location.assign(url.href)}}
   if(e.currentTarget.dataset.caseEntry==='true'&&window.location.pathname==='/cases'&&url.pathname.startsWith('/cases/')){
-   const link=e.currentTarget,rect=link.getBoundingClientRect(),image=link.querySelector('img')
+   const link=e.currentTarget,rect=link.getBoundingClientRect(),image=link.querySelector('img[data-case-transition-art]')
    clearCaseCover()
    if(image){
     const cover=document.createElement('div');caseCover=cover;cover.setAttribute('aria-hidden','true')

@@ -17,7 +17,7 @@ export default function HomeHero({children}:{children:ReactNode}){
  },{scope:root})
  return <section ref={root} className="pts-hero-editorial">
   <div className="pts-hero-editorial-art" aria-hidden="true">
-   <img src="/art/pts-hero-hq.jpg" alt="" width={1672} height={941} fetchPriority="high" decoding="async"/>
+   <img src="/art/pts-new-hero-art.webp" alt="" width={1662} height={946} fetchPriority="high" decoding="async"/>
   </div>
   <div className="pts-hero-editorial-shade" aria-hidden="true"/>
   <div className="hero-copy pts-hero-editorial-copy">{children}</div>

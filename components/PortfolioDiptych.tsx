@@ -8,20 +8,7 @@ import AnimatedMetric from '@/components/motion/AnimatedMetric'
 import {gsap,ScrollTrigger,useGSAP} from '@/lib/gsap'
 import {TransitionLink} from '@/components/motion/PageTransition'
 
-const caseArt=[
- {slug:'do-laser',name:'DO LASER & MASSAGE',category:'Клініки / Б’юті',art:'/redesign/catalog-clinic.webp'},
- {"slug":"aris-limassol","name":"ARIS LIMASSOL","category":"Спорт","art":"/redesign/sport-case.svg"},
- {"slug":"annsavi-clinic","name":"ANNSAVI CLINIC","category":"Клініки / Б’юті","art":"/redesign/catalog-clinic.webp"},
- {"slug":"811-dental-service","name":"811 DENTAL SERVICE","category":"Стоматологія","art":"/redesign/catalog-reception.webp"},
- {slug:'cyprus-real-estate',name:'REALTIKA',category:'Нерухомість',art:'/portfolio/cases-mountain.webp'},
- {slug:'mk-invest',name:'MK-INVEST',category:'E-commerce',art:'/portfolio/cases-wave.webp'},
- {slug:'reset-clinic',name:'RESET CLINIC',category:'Клініки',art:'/portfolio/cases-building.webp'},
- {slug:'aqua-crystal',name:'AQUA CRYSTAL',category:'Послуги',art:'/portfolio/cases-fabric.webp'},
- {slug:'the-camp',name:'THE CAMP',category:'Освіта',art:'/redesign/detail-mountain.webp'},
- {slug:'cottage-town',name:'Котеджне містечко',category:'Будівництво',art:'/redesign/catalog-houses.webp'},
- {slug:'renovation-usa',name:'Ремонт у США',category:'Послуги / США',art:'/redesign/catalog-renovation.webp'}
-]
-const cases=publishedCases.map(p=>({...p,art:caseArt.find(a=>a.slug===p.slug)?.art||p.art}))
+const cases=publishedCases
 const results=[{value:'478',label:'лідів / міс.',project:'COZY COTTAGE'},{value:'$12.8',label:'CPL',project:'Нерухомість · Кіпр'},{value:'3 789',label:'лідів / міс.',project:'REALTIKA · Кіпр'}]
 export default function PortfolioDiptych(){
  const root=useRef<HTMLElement>(null)
@@ -61,7 +48,6 @@ export default function PortfolioDiptych(){
     tl.fromTo(q('.pts-case-art img'),{scale:1.045,xPercent:0},{scale:1,xPercent:0,ease:'none',duration:1},0)
     tl.fromTo(q('.pts-case-carousel'),{y:28,opacity:.65},{y:0,opacity:1,duration:.65,ease:'power2.out',clearProps:'transform,opacity'},.08)
     tl.fromTo(q('.pts-case-results'),{y:16,opacity:.75},{y:0,opacity:1,duration:.35,ease:'power2.out'},.64)
-    gsap.fromTo(q('.pts-case-card > img'),{scale:1.09},{scale:1,duration:.8,stagger:.08,ease:'power3.out',clearProps:'transform',scrollTrigger:{trigger:q('.pts-case-carousel')[0],start:'top 88%',once:true}})
    })
    desktop.add('(max-width:900px)',()=>{
     gsap.fromTo(q('.pts-case-carousel'),{y:18,opacity:.75},{y:0,opacity:1,duration:.6,ease:'power2.out',clearProps:'transform,opacity',scrollTrigger:{trigger:q('.pts-case-carousel')[0],start:'top 92%',once:true}})
@@ -81,7 +67,7 @@ export default function PortfolioDiptych(){
  },{scope:root})
  return <section ref={root} className="pts-portfolio" aria-label="Портфоліо PTS">
   <section id="home-cases" className="pts-case-showcase pts-case-cinematic" aria-labelledby="pts-case-title">
-   <div className="pts-case-art" aria-hidden="true"><img src="/portfolio/cases-statue-hq.jpg" alt="" width={1122} height={1402} loading="lazy" decoding="async"/></div>
+   <div className="pts-case-art" aria-hidden="true"><img src="/portfolio/cases-statue-fast.jpg" alt="" width={1122} height={1402} loading="eager" fetchPriority="low" decoding="async"/></div>
    <div className="pts-case-shade" aria-hidden="true"/>
    <div className="pts-case-geometry" aria-hidden="true"/>
    <p className="pts-case-kicker"><i aria-hidden="true"/>КЕЙСИ</p>
@@ -93,7 +79,7 @@ export default function PortfolioDiptych(){
     <div className="pts-case-carousel" aria-label="Галерея кейсів">
      <button type="button" className="pts-case-nav pts-case-prev" aria-label="Попередні кейси" onClick={()=>move(-1)}>‹</button>
      <div ref={track} className="pts-case-cards" onScroll={sync} tabIndex={0} aria-label="Кейси — гортайте горизонтально" onKeyDown={e=>{if(e.target!==e.currentTarget)return;if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();move(e.key==="ArrowLeft"?-1:1)}}}>
-      {cases.map((p,i)=><TransitionLink href={'/cases/'+p.slug} key={p.slug} aria-label={p.category+': '+p.name} className={'pts-case-card'+(i===active?' is-active':'')}><img src={p.art} alt="" width={246} height={264} loading="lazy" decoding="async"/><span className="pts-case-category"><i aria-hidden="true"/>{p.category}</span><span className="pts-case-logo"><img src={caseLogos[p.slug]} alt={p.name} loading="lazy" decoding="async"/></span><span className="pts-case-card-label">{p.name}</span><span className="pts-case-arrow" aria-hidden="true"><ArrowIcon/></span></TransitionLink>)}
+      {cases.map((p,i)=><TransitionLink href={'/cases/'+p.slug} key={p.slug} aria-label={p.category+': '+p.name} className={'pts-case-card'+(i===active?' is-active':'')}><span className="pts-case-category"><i aria-hidden="true"/>{p.category}</span><span className="pts-case-logo"><img src={caseLogos[p.slug]} alt={p.name} loading={i<4?"eager":"lazy"} decoding="async"/></span><span className="pts-case-card-label">{p.name}</span><span className="pts-case-arrow" aria-hidden="true"><ArrowIcon/></span></TransitionLink>)}
      </div>
      <button type="button" className="pts-case-nav pts-case-next" aria-label="Наступні кейси" onClick={()=>move(1)}>›</button>
     </div>
