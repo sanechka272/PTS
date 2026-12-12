@@ -87,3 +87,7 @@ body:has(.co-case-orbit) .pts-reference-footer{display:none!important}
 .co-case-orbit h1{top:clamp(16px,5vh,48px)}
 @media(max-width:768px){.co-case-orbit{min-height:0;height:calc(100dvh - var(--pts-nav-height,60px))}.co-case-controls{bottom:max(10px,env(safe-area-inset-bottom,0px))}.co-case-card[data-slot="-2"],.co-case-card[data-slot="2"]{visibility:hidden;pointer-events:none}}
 @media(max-height:480px) and (orientation:landscape){.co-case-orbit h1{font-size:clamp(32px,6vh,54px);top:3%}.co-case-controls>button{width:35px}.co-case-controls{bottom:1%}.co-case-card{--o:1}.co-case-king{height:82%}}
+
+/* Preserve the actual client marks and their aspect ratios. */
+.co-case-card .co-case-brand{padding:10% 13% 14%}.co-case-card .co-case-brand img{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;filter:none!important}.co-case-brand[data-brand="aris-limassol"] img{height:80%;width:auto}.co-case-brand[data-brand="do-laser"] img{width:88%;height:auto}.co-case-brand[data-brand="cottage-town"] img,.co-case-brand[data-brand="cyprus-real-estate"] img{width:100%;border-radius:3px}.co-case-brand[data-brand="annsavi-clinic"] img,.co-case-brand[data-brand="811-dental-service"] img{width:100%}.co-case-brand[data-brand="the-camp"] img{width:96%}
+@media(max-width:768px){.co-case-card .co-case-brand{padding:12% 13% 18%}.co-case-brand[data-brand="aris-limassol"] img{height:85%}}

@@ -3,12 +3,6 @@ import {projects} from './projects'
 export type WebsitePortfolioProject={slug:string;name:string;description:string;url:string;preview:string|null;galleryHero:string|null;galleryDetail:string|null}
 const additional=[
   {
-    "slug": "domera",
-    "name": "DOMERA",
-    "url": "https://domera.shop",
-    "hasCapture": false
-  },
-  {
     "slug": "constant-school",
     "name": "CONSTANT SCHOOL",
     "url": "https://constant.school/",
