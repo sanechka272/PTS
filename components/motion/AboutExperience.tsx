@@ -82,7 +82,6 @@ export default function AboutExperience(){
    <p className="pa-description">PTS Cooperation — performance-маркетингова команда.<br className="pa-desktop-break"/> Поєднуємо стратегію, дизайн, розробку, рекламу та аналітику в єдину екосистему зростання бізнесу.</p>
    <div className="pa-actions" id="contact">
     <a className="pa-primary" href="https://t.me/pts_leadmanager" target="_blank" rel="noopener noreferrer">ОБГОВОРИТИ ПРОЄКТ <ArrowIcon/></a>
-    <a href="#about-directions" className="pa-secondary"><span className="pa-play"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5 3l12 7-12 7Z" fill="currentColor"/></svg></span>ПРО НАШ ПІДХІД</a>
    </div>
   </div>
   <div className="pa-directions" id="about-directions" aria-label="Напрями роботи PTS Cooperation">
