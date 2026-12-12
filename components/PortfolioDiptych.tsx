@@ -7,6 +7,7 @@ import {gsap,ScrollTrigger,useGSAP} from '@/lib/gsap'
 import {TransitionLink} from '@/components/motion/PageTransition'
 
 const cases=[
+ {slug:'do-laser',name:'DO LASER & MASSAGE',category:'Клініки / Б’юті',art:'/redesign/catalog-clinic.webp'},
  {"slug":"aris-limassol","name":"ARIS LIMASSOL","category":"Спорт","art":"/redesign/sport-case.svg"},
  {"slug":"annsavi-clinic","name":"ANNSAVI CLINIC","category":"Клініки / Б’юті","art":"/redesign/catalog-clinic.webp"},
  {"slug":"811-dental-service","name":"811 DENTAL SERVICE","category":"Стоматологія","art":"/redesign/catalog-reception.webp"},

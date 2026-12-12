@@ -23,10 +23,10 @@ export const caseEditorial:Record<string,CaseEditorial>={
   hero:{src:'/redesign/catalog-renovation.webp',alt:'Інтер’єр — ілюстрація ніші ремонтних послуг',illustration:true}
  },
  'reset-clinic':{
-  summary:"SEO та розвиток вебсайту медичної клініки.",
+  summary:"Веброзробка, локальне SEO, двомовні рекламні воронки та інтеграція онлайн-запису.",
   task:'Розвинути цифрову присутність клініки та зробити медичні послуги доступнішими для пошуку й запису.',
   solutions:['SEO-оптимізація сторінок послуг','Опрацювання структури H1/H2 та внутрішньої перелінковки','Промосторінки й тематичні FAQ','Інформаційна сторінка академії'],
-  outputs:[{value:'SEO',label:'оптимізація контенту'},{value:'Web',label:'сторінки послуг'},{value:'Academy',label:'інформаційна сторінка'}],
+  outputs:[{value:'32',label:'послуги в матриці лікарів'},{value:'6 + 6',label:'польські промолендинги та квізи'},{value:'82',label:'перенесені сторінки магазину'},{value:'2',label:'мовні напрями'}],
   steps:[{title:'Аудит',text:'Пошукові запити та сторінки.'},{title:'Структура',text:'Заголовки, FAQ, перелінковка.'},{title:'Контент',text:'Сторінки послуг і академії.'},{title:'Контроль',text:'Моніторинг пошукових позицій.'}],
   hero:{src:'/redesign/catalog-reception.webp',alt:'Інтер’єр клініки — стилізована ілюстрація',illustration:true},gallery:shots('reset-clinic','RESET CLINIC')
  },
