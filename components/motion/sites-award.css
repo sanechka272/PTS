@@ -179,3 +179,12 @@ html.pts-zero-gravity .ref-project-dialog[open]{filter:invert(1)}
 @media(max-width:768px) and (prefers-reduced-motion:reduce){
  .ref-orbit-live .ref-ribbon-figure .ref-king-fallback .ref-brand-king{transform:none!important}
 }
+
+/* Phone gesture surface: stable viewport when Safari browser chrome changes. */
+@media(max-width:768px){
+ .ref-orbit-live{height:100svh;min-height:0;overscroll-behavior:none}
+ .ref-orbit-live .ref-orbit-stage{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+ .ref-orbit-live .ref-orbit-diffusion{display:none}
+ .ref-orbit-live .ref-orbit-card{touch-action:none;transition:none}
+ .ref-orbit-live .ref-orbit-card img{transition:none;pointer-events:none}
+}

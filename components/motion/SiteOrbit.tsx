@@ -167,7 +167,7 @@ export default function SiteOrbit(){
    setModelEnabled(true)
    const cards=Array.from(area.querySelectorAll<HTMLElement>('.ref-orbit-card'))
    const diffusion=area.querySelector<HTMLCanvasElement>('.ref-orbit-diffusion')
-   const light=diffusion?.getContext('2d')
+   const light=mobile?null:diffusion?.getContext('2d')
    const previews=cards.map(card=>card.querySelector<HTMLImageElement>('img'))
    const sprites=new Map<HTMLImageElement,DiffusionPair>()
    const spriteFor=(i:number)=>{
@@ -179,7 +179,7 @@ export default function SiteOrbit(){
    const setters=cards.map(c=>({x:gsap.quickSetter(c,'x','px'),y:gsap.quickSetter(c,'y','px'),scale:gsap.quickSetter(c,'scale'),ry:gsap.quickSetter(c,'rotationY','deg'),r:gsap.quickSetter(c,'rotation','deg'),opacity:gsap.quickSetter(c,'opacity'),z:gsap.quickSetter(c,'zIndex')}))
    let w=0,h=0,position=.045,target=.045,twist=.95,twistTarget=.95,phase=0,free=false,visible=true,disposed=false,drag=false,active=-1
    let velocity=0,angularVelocity=0,lastWheel=0,lastInteraction=0,drift=0,pointerX=0,pointerY=0,spinX=0,spinY=0,spinZ=0,frameCount=0,frameSum=0,frameWorst=0
-   let pointer:{id:number;x:number;y:number;lastX:number;lastY:number;time:number;touch:boolean}|null=null
+   let pointer:{id:number;x:number;y:number;lastX:number;lastY:number;time:number;touch:boolean;axis?:'vertical'|'horizontal'}|null=null
 
    const step=.155
    const span=slides.length*step
@@ -271,7 +271,7 @@ export default function SiteOrbit(){
     el.style.setProperty('--orbit-header-space',Math.max(0,Math.ceil(bottom-top))+'px')
    }
    const resize=()=>{syncSafeArea();w=area.clientWidth;h=area.clientHeight
-    if(diffusion){lightScale=w<=768?.75:Math.min(1.25,window.devicePixelRatio||1);diffusion.width=Math.max(1,Math.round(w*lightScale));diffusion.height=Math.max(1,Math.round(h*lightScale))}
+    if(diffusion&&light){lightScale=Math.min(1.25,window.devicePixelRatio||1);diffusion.width=Math.max(1,Math.round(w*lightScale));diffusion.height=Math.max(1,Math.round(h*lightScale))}
     draw()}
    const ro=new ResizeObserver(resize);ro.observe(area);if(header)ro.observe(header);resize()
    window.addEventListener('resize',resize,{passive:true})
@@ -304,20 +304,32 @@ export default function SiteOrbit(){
    }
    const advance=(id:number,x:number,y:number,touch:boolean)=>{
     const p=pointer;if(!p||id!==p.id||p.touch!==touch||modal.current)return false
-    if(!drag&&Math.hypot(x-p.x,y-p.y)<(touch?5:7))return false
-    if(!drag){drag=true;blocked.current=true;area.dataset.dragging='true';if(!touch){try{area.setPointerCapture(id)}catch{}}}
+    if(!drag&&Math.hypot(x-p.x,y-p.y)<(touch?9:7))return false
+    if(!drag){
+     // Lock a phone gesture to its dominant axis for its entire lifetime.
+     if(touch)p.axis=Math.abs(x-p.x)>Math.abs(y-p.y)*1.45?'horizontal':'vertical'
+     p.lastX=x;p.lastY=y;p.time=performance.now()
+     drag=true;blocked.current=true;area.dataset.dragging='true';if(!touch){try{area.setPointerCapture(id)}catch{}}
+     return true
+    }
     const now=performance.now(),dt=clamp((now-p.time)/1000,.012,.08)
     // Vertical swipes browse projects; horizontal swipes rotate the orbit.
-    const v=-(y-p.lastY)/Math.max(h,touch?320:480)*(touch?1.35:1.1)
-    const a=-(x-p.lastX)/Math.max(w,touch?280:480)*(touch?3.1:4.5)
-    target+=v;twistTarget+=a;velocity=velocity*.5+v/dt*.5;angularVelocity=angularVelocity*.5+a/dt*.5
+    const v=touch?(p.axis==='vertical'?-(y-p.lastY)*step/Math.max(100,h*.23):0):-(y-p.lastY)/Math.max(h,480)*1.1
+    const a=touch?(p.axis==='horizontal'?-(x-p.lastX)/Math.max(w,280)*1.9:0):-(x-p.lastX)/Math.max(w,480)*4.5
+    target+=v;twistTarget+=a
+    velocity=velocity*.65+clamp(v/dt,-2,2)*.35;angularVelocity=angularVelocity*.65+clamp(a/dt,-4,4)*.35
+    if(touch){target=position+clamp(target-position,-step*1.5,step*1.5);twistTarget=twist+clamp(twistTarget-twist,-.9,.9)}
     p.lastX=x;p.lastY=y;p.time=now;lastInteraction=now
     return true
    }
    const finish=(id:number,touch:boolean,cancelled=false)=>{
     const p=pointer;if(!p||p.id!==id||p.touch!==touch)return false
     const wasDragging=drag
-    if(drag&&!cancelled&&performance.now()-p.time<120){target+=clamp(velocity*.13,-.25,.25);twistTarget+=clamp(angularVelocity*.13,-.65,.65)}
+    if(drag&&!cancelled&&performance.now()-p.time<100){
+     target+=clamp(velocity*(touch?.075:.13),touch?-step*.55:-.25,touch?step*.55:.25)
+     twistTarget+=clamp(angularVelocity*(touch?.07:.13),touch?-.20:-.65,touch?.20:.65)
+    }
+    if(cancelled&&touch){target=position;twistTarget=twist}
     velocity=0;angularVelocity=0;pointer=null;drag=false;lastInteraction=performance.now();delete area.dataset.dragging
     if(!touch&&area.hasPointerCapture(id))area.releasePointerCapture(id)
     if(cancelled)blocked.current=false
@@ -362,11 +374,15 @@ export default function SiteOrbit(){
     if(free&&!pointer&&now-lastInteraction>1600&&!area.matches(':focus-within')){
      target+=dt*(w<=768?(free?.020:.007):(free?.027:.012));twistTarget+=dt*(w<=768?(free?.14:.055):(free?.19:.085))
     }
-    const a=1-Math.exp(-dt*(drag?20:8))
+    const a=1-Math.exp(-dt*(mobile?(drag?26:11):(drag?20:8)))
     position+=(target-position)*a;twist+=(twistTarget-twist)*a
     normalize()
     const moving=drag||now-lastInteraction<320||Math.abs(target-position)>.0005||Math.abs(twistTarget-twist)>.001
-    if(!capable&&!moving&&approach.current===0&&now-lastDraw<32)return
+    if(mobile){
+     const framing=figureFraming.current,desired=.84+clamp(Math.abs(target-position)*1.2,0,.035)+approach.current*.075
+     const settling=Math.abs(framing.zoom-desired)>.0005||Math.abs(framing.offset)>.1||Math.abs(drift-Number(free))>.001
+     if(!moving&&!free&&!settling&&now-lastDraw<350)return
+    }else if(!capable&&!moving&&approach.current===0&&now-lastDraw<32)return
     lastDraw=now;draw()
    }
    el.addEventListener('wheel',wheel,{capture:true,passive:false})
