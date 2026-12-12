@@ -18,3 +18,11 @@
 /* Native top-layer dialog remains above the sticky navigation and page transitions. */
 .cx-dashboard-dialog{position:fixed;inset:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;overflow:auto;overscroll-behavior:contain;padding:clamp(18px,4vw,70px);background:#101010;color:#f3ece1;border:0}.cx-dashboard-dialog::backdrop{background:#000}.cx-dashboard-dialog .cx-trend{height:clamp(360px,42vw,650px)}
 @media(max-width:760px){.cx-dashboard-dialog{padding:12px}.cx-dashboard-dialog .cx-trend{height:320px}}
+
+/* Campaign analytics is a primary, readable section, not a decorative strip. */
+.cx-results:has(.cx-dashboard){padding-block:clamp(40px,5vw,95px)}
+.cx-results .cx-dashboard .cx-bars button{min-height:48px}
+.cx-results .cx-dashboard .cx-bars button>div{height:24px}
+.cx-results .cx-dashboard .cx-dash-main{padding:clamp(20px,3vw,48px)}
+@media(min-width:1000px){.cx-results .cx-dashboard{grid-template-columns:220px minmax(0,1fr)}.cx-results .cx-dashboard .cx-bars button{grid-template-columns:minmax(180px,1fr) minmax(0,2.5fr) minmax(85px,auto)}}
+@media(max-width:760px){.cx-results .cx-dashboard .cx-dash-main{padding:14px}.cx-results .cx-dashboard .cx-bars button>div{height:16px}}
