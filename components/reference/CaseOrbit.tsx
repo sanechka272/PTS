@@ -6,7 +6,7 @@ import type {RibbonMotion} from '@/components/motion/RibbonModel'
 import {performanceCases} from '@/lib/performance-cases'
 import {projects} from '@/lib/projects'
 
-import {SharedKingAnchor,useSharedKingAnchor,initialKingYaw} from '@/components/motion/SharedKing'
+import {SharedKingAnchor,useSharedKingAnchor,initialKingYaw,kingTransitionActive} from '@/components/motion/SharedKing'
 const art:Record<string,string>={
  'cyprus-real-estate':'/redesign/catalog-villa.webp',
  'cottage-town':'/redesign/catalog-houses.webp',
@@ -31,7 +31,7 @@ export default function CaseOrbit(){
  const angle=useRef(motion.current.yaw),target=useRef(motion.current.yaw),raf=useRef(0),lastFrame=useRef(0)
  const gesture=useRef<{id:number;x:number;y:number;moved:boolean}|null>(null),suppressClick=useRef(0)
  const move=useCallback((delta:number)=>{
-  if(!delta)return
+  if(!delta||kingTransitionActive())return
   target.current+=delta*.68
   setActive(a=>mod(a+delta,total))
   cancelAnimationFrame(raf.current)

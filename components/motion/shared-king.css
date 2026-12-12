@@ -17,3 +17,7 @@ html[data-pts-king-transfer] .pts-shared-king-host{will-change:transform}
 [data-king-arrival=true] .co-case-controls,[data-king-arrival=true] .co-case-orbit-line,[data-king-arrival=true] .co-case-plinth,[data-king-arrival=true] .ref-left-note,[data-king-arrival=true] .ref-featured,[data-king-arrival=true] .ref-mobile-project-nav,[data-king-arrival=true] .ref-bottom-left{animation:pts-king-scene-reveal 750ms 380ms cubic-bezier(.16,1,.3,1) both}
 @keyframes pts-king-scene-reveal{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){[data-king-arrival=true] *{animation:none!important;transition:none!important}}
+
+/* Do not allow gestures to move either anchor while ownership is transferring. */
+html[data-pts-king-transfer] .co-case-orbit:not(.pts-king-scene-snapshot),html[data-pts-king-transfer] .ref-orbit:not(.pts-king-scene-snapshot){pointer-events:none}
+html[data-pts-king-transfer] .co-case-orbit:not(.pts-king-scene-snapshot) *,html[data-pts-king-transfer] .ref-orbit:not(.pts-king-scene-snapshot) *{pointer-events:none!important}

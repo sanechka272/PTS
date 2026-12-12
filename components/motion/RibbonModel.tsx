@@ -94,7 +94,7 @@ export default function RibbonModel(props:Props){
   return Math.min(window.devicePixelRatio||1,low?1:mobile?1.6:1.75)
  })
  return <ModelBoundary onFailure={props.onFailure}>
-  <Canvas frameloop="demand" dpr={dpr} gl={{alpha:true,antialias:true,powerPreference:'high-performance'}} camera={{position:[0,.05,10.5],fov:28,near:.1,far:50}} onCreated={({gl})=>{gl.setClearColor(0x000000,0);gl.toneMappingExposure=1.0}} fallback={null}>
+  <Canvas frameloop="demand" resize={{offsetSize:true}} dpr={dpr} gl={{alpha:true,antialias:true,powerPreference:'high-performance'}} camera={{position:[0,.05,10.5],fov:28,near:.1,far:50}} onCreated={({gl})=>{gl.setClearColor(0x000000,0);gl.toneMappingExposure=1.0}} fallback={null}>
    <Suspense fallback={null}><Studio/><Ribbon {...props}/></Suspense>
   </Canvas>
  </ModelBoundary>

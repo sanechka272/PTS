@@ -8,20 +8,44 @@ import type {RibbonMotion} from './RibbonModel'
 const King=dynamic(()=>import('./RibbonModel'),{ssr:false})
 type Route='/cases'|'/sites'
 type Registration={route:Route;target:HTMLDivElement;motion:RefObject<RibbonMotion>;render:()=>void}
-type Transfer={from:Route;to:Route;rect:DOMRect;w:number;h:number;snapshot:HTMLElement|null;frame:number;timer:number;settling:boolean;animations:Animation[];origin:Pick<RibbonMotion,'yaw'|'pitch'|'roll'|'zoom'>;destination:HTMLElement|null}
+type Transfer={from:Route;to:Route;rect:DOMRect;w:number;h:number;snapshot:HTMLElement|null;frame:number;timer:number;settling:boolean;animations:Animation[];origin:Pick<RibbonMotion,'yaw'|'pitch'|'roll'|'zoom'>;destination:HTMLElement|null;docked:boolean}
 const pose:RefObject<RibbonMotion>={current:{yaw:.72,pitch:.12,roll:-.085,zoom:1}}
 let host:HTMLDivElement|null=null,active:Registration|null=null,transfer:Transfer|null=null
+let rasterWidth=0,rasterHeight=0
 export const isKingRoute=(path:string):path is Route=>path==='/cases'||path==='/sites'
 export const isKingPair=(a:string,b:string)=>isKingRoute(a)&&isKingRoute(b)&&a!==b
 export function initialKingYaw(fallback:number){return transfer?transfer.origin.yaw:fallback}
 export function kingTransitionActive(){return !!transfer}
 const copyPose=(m:RibbonMotion)=>{pose.current.yaw=m.yaw;pose.current.pitch=m.pitch;pose.current.roll=m.roll;pose.current.zoom=m.zoom??1;pose.current.requestRender?.()}
+// Keep the drawing buffer's CSS dimensions invariant for the lifetime of the
+// shared canvas. Only a compositor transform changes its visible footprint.
+function ensureRaster(target:HTMLDivElement){
+ if(rasterWidth&&rasterHeight)return
+ rasterHeight=Math.max(1,target.offsetHeight,Math.ceil(window.innerHeight*.87))
+ rasterWidth=Math.max(1,Math.round(rasterHeight*.72))
+}
+function localBase(node:HTMLDivElement){
+ node.style.cssText='position:absolute;inset:0 auto auto 0;width:'+rasterWidth+'px;height:'+rasterHeight+'px;transform-origin:0 0;pointer-events:none;'
+}
 function place(reg:Registration){
  if(!host||!reg.target.isConnected)return
- host.style.cssText=''
- reg.target.appendChild(host)
+ ensureRaster(reg.target)
+ if(host.parentNode!==reg.target){localBase(host);reg.target.appendChild(host)}
+ // Local percentages cannot account for a fixed-size WebGL surface.
+ host.style.transform='scale('+reg.target.clientWidth/rasterWidth+','+reg.target.clientHeight/rasterHeight+')'
  reg.target.dataset.sharedMounted='true'
  pose.current.requestRender?.()
+}
+// Convert the same screen-space rectangle into either the fixed transfer
+// layer or the destination anchor's local coordinates. Both map to identical
+// pixels even when the parent has its own scale/translation.
+function paintRect(t:Transfer,node:HTMLDivElement,reg:Registration,x:number,y:number,w:number,h:number){
+ if(t.docked){
+  const r=reg.target.getBoundingClientRect()
+  const sx=r.width/Math.max(1,reg.target.offsetWidth),sy=r.height/Math.max(1,reg.target.offsetHeight)
+  if(sx<=0||sy<=0)return
+  node.style.transform='translate3d('+((x-r.left)/sx)+'px,'+((y-r.top)/sy)+'px,0) scale('+(w/t.w/sx)+','+(h/t.h/sy)+')'
+ }else node.style.transform='translate3d('+x+'px,'+y+'px,0) scale('+w/t.w+','+h/t.h+')'
 }
 function removeSnapshot(t:Transfer){cancelAnimationFrame(t.frame);clearTimeout(t.timer);t.animations.forEach(a=>a.cancel());t.destination?.removeAttribute('data-king-arrival');t.snapshot?.remove();document.documentElement.removeAttribute('data-pts-king-transfer')}
 function finish(){
@@ -50,7 +74,7 @@ function animateCards(t:Transfer,scene:HTMLElement,incoming:boolean){
   const far={translate:(x+sign*y*.28)+'px '+(y-sign*x*.18)+'px',scale:incoming?'0.72':'1.15',opacity:0}
   const rest={translate:'0px 0px',scale:'1',opacity}
   const animation=card.animate(incoming?[far,rest]:[rest,far],{
-   duration:incoming?570:470,delay:incoming?420+Math.min(i,5)*45:Math.min(i,5)*22,
+   duration:incoming?400:420,delay:incoming?660+Math.min(i,5)*30:Math.min(i,5)*20,
    easing:incoming?'cubic-bezier(.16,1,.3,1)':'cubic-bezier(.55,.05,.8,.4)',fill:'both'
   })
   t.animations.push(animation)
@@ -81,17 +105,24 @@ function settle(){
     const e=smooth(p),pulse=Math.pow(Math.sin(Math.PI*p),1.65)
     const width=t.rect.width+(rect.width-t.rect.width)*e
     const height=t.rect.height+(rect.height-t.rect.height)*e
-    const boost=1+pulse*(mobile?.12:.22)
+    const boost=1+pulse*(mobile?.08:.15)
     const w=width*boost,h=height*boost
     const x=t.rect.left+(rect.left-t.rect.left)*e-(w-width)/2+direction*pulse*Math.min(window.innerWidth*.022,38)
     const y=t.rect.top+(rect.top-t.rect.top)*e-(h-height)/2-pulse*(mobile?5:16)
-    node.style.transform='translate3d('+x+'px,'+y+'px,0) scale('+w/t.w+','+h/t.h+')'
-    pose.current.yaw=origin.yaw+direction*Math.PI*2*e
-    pose.current.pitch=origin.pitch-.16*pulse
-    pose.current.roll=origin.roll+direction*.14*pulse
-    pose.current.zoom=origin.zoom??1
+    // The old scene is completely gone before docking; the new foreground
+    // cards are still invisible. No z-order pop at the last frame.
+    if(t.snapshot)t.snapshot.style.opacity=String(1-smooth((p-.12)/.34))
+    if(!t.docked&&p>=.48){
+     localBase(node);reg.target.appendChild(node);t.docked=true
+    }
+    paintRect(t,node,reg,x,y,w,h)
+    const dest=reg.motion.current
+    const yawDelta=Math.atan2(Math.sin(dest.yaw-origin.yaw),Math.cos(dest.yaw-origin.yaw))
+    pose.current.yaw=origin.yaw+(direction*Math.PI*2+yawDelta)*e
+    pose.current.pitch=origin.pitch+(dest.pitch-origin.pitch)*e-.13*pulse
+    pose.current.roll=origin.roll+(dest.roll-origin.roll)*e+direction*.12*pulse
+    pose.current.zoom=(origin.zoom??1)+((dest.zoom??1)-(origin.zoom??1))*e
     pose.current.requestRender?.()
-    if(t.snapshot)t.snapshot.style.opacity=String(1-smooth((p-.18)/.57))
     if(p<1)t.frame=requestAnimationFrame(tick)
     else {
      // Keep the exact destination motion state: a full 2π is equivalent
@@ -122,7 +153,7 @@ export function beginKingTransition(from:string,to:string){
   document.body.appendChild(snapshot)
  }
  // The same DOM canvas, same WebGL context, same geometry and pose survive navigation.
- transfer={from,to,rect,w,h,snapshot,frame:0,timer:0,settling:false,animations:[],origin:{yaw:pose.current.yaw,pitch:pose.current.pitch,roll:pose.current.roll,zoom:pose.current.zoom},destination:null}
+ transfer={from,to,rect,w,h,snapshot,frame:0,timer:0,settling:false,animations:[],origin:{yaw:pose.current.yaw,pitch:pose.current.pitch,roll:pose.current.roll,zoom:pose.current.zoom},destination:null,docked:false}
  const t=transfer
  document.documentElement.setAttribute('data-pts-king-transfer','')
  host.style.cssText='position:fixed;inset:0 auto auto 0;width:'+w+'px;height:'+h+'px;z-index:45;transform-origin:0 0;transform:translate3d('+rect.left+'px,'+rect.top+'px,0) scale('+rect.width/w+','+rect.height/h+');pointer-events:none;'
@@ -142,7 +173,10 @@ export function useSharedKingAnchor(route:Route,target:RefObject<HTMLDivElement|
   motion.current.requestRender=render
   if(transfer?.to===route){node.dataset.sharedMounted='true';settle()}
   else if(!transfer){copyPose(motion.current);place(reg)}
+  const observer=new ResizeObserver(()=>{if(active===reg&&!transfer)place(reg)})
+  observer.observe(node)
   return()=>{
+   observer.disconnect()
    if(motion.current.requestRender===render)delete motion.current.requestRender
    node.removeAttribute('data-shared-mounted')
    if(active===reg){active=null;if(!transfer&&host?.parentNode===node)host.remove()}
@@ -161,7 +195,7 @@ export default function SharedKingLayer(){
  const onFailure=useCallback(()=>{setReady(false);setFailed(true)},[])
  useLayoutEffect(()=>{
   const node=document.createElement('div');node.className='pts-shared-king-host';node.setAttribute('aria-hidden','true')
-  host=node;setContainer(node)
+  host=node;rasterWidth=0;rasterHeight=0;setContainer(node)
   if(active){copyPose(active.motion.current);place(active)}
   return()=>{if(transfer)finish();node.remove();if(host===node)host=null}
  },[])

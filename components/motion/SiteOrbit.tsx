@@ -2,7 +2,7 @@
 import ArrowIcon from '@/components/ArrowIcon'
 import {useRef,useState,useEffect,useCallback} from 'react'
 import type {RibbonMotion} from './RibbonModel'
-import {SharedKingAnchor,useSharedKingAnchor,initialKingYaw} from './SharedKing'
+import {SharedKingAnchor,useSharedKingAnchor,initialKingYaw,kingTransitionActive} from './SharedKing'
 import {gsap,useGSAP} from '@/lib/gsap'
 import {websitePortfolio as sites} from '@/lib/website-portfolio'
 import ProjectGallery from './ProjectGallery'
@@ -388,6 +388,7 @@ export default function SiteOrbit(){
    let lastDraw=0
    const tick=(_t:number,delta:number)=>{
     if(disposed||!visible||document.hidden)return
+    if(kingTransitionActive()){target=position;twistTarget=twist;velocity=0;angularVelocity=0;lastWheel=0;lastInteraction=performance.now();return}
     if(modal.current||dialog.current?.open){updateFraming();return}
     const dt=Math.min(delta,50)/1000,now=performance.now()
     phase+=dt;drift+=(Number(free)-drift)*(1-Math.exp(-dt*2.5));if(free){spinX+=dt*.22;spinY+=dt*.31;spinZ+=dt*.16}else{spinX=.17;spinY=.42+phase*.28;spinZ=-.44}
