@@ -8,6 +8,8 @@ import SharedKingLayer,{beginKingTransition,isKingPair,kingTransitionActive} fro
 import './shared-king.css'
 
 let pending=false
+let caseCover:HTMLDivElement|null=null
+function clearCaseCover(){if(caseCover){gsap.killTweensOf(caseCover);caseCover.remove();caseCover=null}}
 let deadline:ReturnType<typeof setTimeout>|undefined
 const reset=()=>{
  pending=false;clearTimeout(deadline);deadline=undefined
@@ -33,8 +35,20 @@ export function TransitionLink({onClick,...props}:ComponentProps<typeof Link>){
   e.preventDefault()
   if(pending)return
   pending=true
-  deadline=setTimeout(reset,MOTION.deadline)
+  deadline=setTimeout(()=>{clearCaseCover();reset()},MOTION.deadline)
   const navigate=()=>{try{router.push(url.pathname+url.search+url.hash,{scroll:props.scroll})}catch{reset();window.location.assign(url.href)}}
+  if(e.currentTarget.dataset.caseEntry==='true'&&window.location.pathname==='/cases'&&url.pathname.startsWith('/cases/')){
+   const link=e.currentTarget,rect=link.getBoundingClientRect(),image=link.querySelector('img')
+   clearCaseCover()
+   if(image){
+    const cover=document.createElement('div');caseCover=cover;cover.setAttribute('aria-hidden','true')
+    Object.assign(cover.style,{position:'fixed',left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px',zIndex:'99999',overflow:'hidden',borderRadius:getComputedStyle(link).borderRadius,background:'#111',pointerEvents:'none'})
+    const clone=image.cloneNode(true) as HTMLImageElement;Object.assign(clone.style,{position:'absolute',inset:'0',width:'100%',height:'100%',objectFit:'cover',filter:'grayscale(1) brightness(.8)'})
+    cover.appendChild(clone);document.body.appendChild(cover)
+    gsap.to(cover,{left:0,top:0,width:window.innerWidth,height:window.innerHeight,borderRadius:0,duration:.72,ease:'power4.inOut',onComplete:navigate})
+    return
+   }
+  }
   gsap.to(main,{y:-20,opacity:0,clipPath:'inset(0 0 100% 0)',duration:MOTION.exit,ease:MOTION.easeIn,onComplete:navigate})
  }}/>
 }
@@ -46,8 +60,10 @@ export default function PageTransition({children}:{children:ReactNode}){
   if(previous.current!==pathname){
    const shared=isKingPair(previous.current,pathname)
    previous.current=pathname
+   const cover=caseCover
    reset()
-   if(!shared&&main&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+   if(cover){gsap.to(cover,{opacity:0,duration:.6,ease:'power2.out',onComplete:()=>{if(caseCover===cover)clearCaseCover()}})}
+   if(!cover&&!shared&&main&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
     gsap.fromTo(main,{opacity:0,y:16,clipPath:'inset(100% 0 0 0)'},{opacity:1,y:0,clipPath:'inset(0% 0 0 0)',duration:MOTION.enter,ease:MOTION.easeOut,clearProps:'opacity,transform,clipPath',onComplete:()=>ScrollTrigger.refresh()})
    }
   }
@@ -56,6 +72,6 @@ export default function PageTransition({children}:{children:ReactNode}){
   document.fonts.ready.then(refresh).catch(()=>{})
   return()=>{alive=false;cancelAnimationFrame(frame)}
  },{scope,dependencies:[pathname],revertOnUpdate:true})
- useEffect(()=>()=>{clearTimeout(deadline);pending=false;const main=scope.current?.querySelector('main');if(main)gsap.killTweensOf(main)},[])
+ useEffect(()=>()=>{clearTimeout(deadline);pending=false;clearCaseCover();const main=scope.current?.querySelector('main');if(main)gsap.killTweensOf(main)},[])
  return <div ref={scope}>{children}<SharedKingLayer/></div>
 }
