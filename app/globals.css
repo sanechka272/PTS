@@ -737,3 +737,6 @@ html{scroll-behavior:auto}
  .pts-end-cta{width:100%;justify-content:space-between}
 }
 @media(prefers-reduced-motion:reduce){.pts-opening-index a,.pts-opening-index a b,.pts-end-cta{transition:none}}
+
+/* Keep the full hero eyebrow visible at narrow phone widths. */
+@media(max-width:768px){.pts-hero-kicker{white-space:normal;max-width:100%;font-size:9px;letter-spacing:.09em;line-height:1.35;overflow-wrap:anywhere}.pts-hero-kicker>span{flex:0 0 22px}}
