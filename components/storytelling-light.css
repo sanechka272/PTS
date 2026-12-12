@@ -51,3 +51,16 @@
 @media(max-width:1250px){.approach-light .al-card h3{width:80%}.approach-light .al-detail{max-width:70%}}
 @media(max-width:1000px){.approach-light .al-orbit-spark{display:none}.approach-light .al-card h3{width:72%}.approach-light .al-detail{max-width:61%}}
 @media(max-width:520px){.approach-light .al-card h3{width:80%}.approach-light .al-detail{max-width:60%}}
+
+.approach-light .al-intro{width:43%;margin-top:2vw}
+.approach-light .al-intro h2{font-size:clamp(45px,5.5vw,108px);line-height:.96}
+.approach-light .al-description{max-width:640px;line-height:1.43}
+.approach-light .al-card{min-height:clamp(275px,20vw,380px);padding:clamp(17px,1.4vw,29px);background:linear-gradient(110deg,#fff9f0f5,#f6f1e9f0 57%,#ddd1c3c8)}
+.approach-light .al-card h3{width:100%;max-width:100%;font-size:clamp(20px,1.6vw,32px);overflow-wrap:anywhere}
+.approach-light .al-detail{max-width:100%;font-size:clamp(13px,.95vw,17px);line-height:1.43}
+.approach-light .al-object{width:46%;opacity:.16;bottom:-8%;right:-5%;z-index:0}
+.approach-light .al-card:hover .al-object{opacity:.30}
+.approach-light .al-card-arrow{margin-top:auto;padding-top:8px}
+@media(min-width:1001px){.approach-light{min-height:clamp(770px,55vw,1120px)}.approach-light .al-stage{mask-image:linear-gradient(90deg,transparent 12%,#000 43%);-webkit-mask-image:linear-gradient(90deg,transparent 12%,#000 43%)}}
+@media(max-width:1000px){.approach-light .al-intro{width:100%;margin-top:0}.approach-light .al-intro h2{font-size:clamp(45px,9.2vw,86px)}.approach-light .al-description{max-width:680px}.approach-light .al-card{min-height:250px;padding:20px}.approach-light .al-card h3{font-size:clamp(22px,3vw,32px)}.approach-light .al-detail{font-size:14px}}
+@media(max-width:520px){.approach-light .al-intro h2{font-size:clamp(35px,9.9vw,55px);letter-spacing:-.045em}.approach-light .al-card{min-height:0;padding:20px}.approach-light .al-detail{font-size:14px}.approach-light .al-object{width:40%;max-width:150px}.approach-light .al-stage{margin-top:-12px}}

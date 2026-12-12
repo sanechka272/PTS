@@ -17,7 +17,7 @@ export default function Header(){
   window.addEventListener('keydown',close);window.addEventListener('pointerdown',outside)
   return()=>{window.removeEventListener('keydown',close);window.removeEventListener('pointerdown',outside)}
  },[open])
- const active=(href:string)=>href==='/'?path==='/':path===href||path.startsWith(href+'/')
+ const active=(href:string)=>href.includes('#')?false:href==='/'?path==='/':path===href||path.startsWith(href+'/')
  return <header ref={root} className="header pts-editorial-nav" data-open={open}>
   <TransitionLink className="pen-brand" href="/" aria-label="PTS Cooperation — Performance Traffic Solutions, головна" onClick={()=>setOpen(false)}>
    <span className="pen-logo"><img src="/brand/mark-black.svg" width={338} height={221} alt=""/></span>
@@ -30,9 +30,10 @@ export default function Header(){
   <TransitionLink className="pen-contact" href="/about#contact" onClick={()=>setOpen(false)}>ОБГОВОРИТИ ПРОЄКТ <span aria-hidden="true"><ArrowIcon/></span></TransitionLink>
   <button ref={toggle} type="button" className="pen-toggle" aria-label={open?'Закрити меню':'Відкрити меню'} aria-expanded={open} aria-controls="pen-menu" onClick={()=>setOpen(v=>!v)}><span aria-hidden="true"><i/><i/><i/></span></button>
   <nav id="pen-menu" className="pen-menu" aria-label="Додаткова навігація" hidden={!open}>
-   <div className="pen-menu-caption"><span>PTS COOPERATION</span><span>МЕНЮ</span></div>
-   {menuNav.map(([href,label],i)=><TransitionLink key={href} href={href} aria-current={active(href)?'page':undefined} onClick={()=>setOpen(false)}><small>0{i+1}</small><strong>{label}</strong><span aria-hidden="true"><ArrowIcon/></span></TransitionLink>)}
-   <TransitionLink href="/about#contact" className="pen-menu-cta" onClick={()=>setOpen(false)}>ОБГОВОРИТИ ПРОЄКТ <span aria-hidden="true"><ArrowIcon/></span></TransitionLink>
+   <div className="pen-menu-art" aria-hidden="true"><img src="/brand/mark-white.svg" alt=""/><div className="pen-menu-king"/><span>YOUR NEXT MOVE<span>.</span></span></div>
+   <div className="pen-menu-links"><div className="pen-menu-caption"><span>PTS / NAVIGATION</span><span>01 — 07</span></div>
+   {menuNav.map(([href,label],i)=><TransitionLink key={href} href={href} aria-current={active(href)?'page':undefined} style={{'--pen-order':i} as React.CSSProperties} onClick={()=>setOpen(false)}><small>0{i+1}</small><strong>{label}</strong><span aria-hidden="true"><ArrowIcon/></span></TransitionLink>)}
+   <TransitionLink href="/about#contact" className="pen-menu-cta" onClick={()=>setOpen(false)}>ПОЧАТИ СПІВПРАЦЮ <span aria-hidden="true"><ArrowIcon/></span></TransitionLink></div>
   </nav>
  </header>
 }

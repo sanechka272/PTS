@@ -5,10 +5,10 @@ import {gsap,useGSAP} from '@/lib/gsap'
 import {TransitionLink} from '@/components/motion/PageTransition'
 import './storytelling-light.css'
 const steps=[
- {number:'01',title:<>PERFORMANCE<br/>MARKETING</>,description:'Стратегія, запуск і масштабування рекламних кампаній, що приносять реальні результати.',image:'performance',href:'/cases',label:'Переглянути рекламні кейси'},
- {number:'02',title:<>ВЕБРОЗРОБКА</>,description:'Сайти, лендинги й e-commerce, які конвертують трафік у клієнтів.',image:'web',href:'/sites',label:'Переглянути розроблені сайти'},
- {number:'03',title:<>КРЕАТИВ<br/>ТА ДИЗАЙН</>,description:'Візуальні рішення, що привертають увагу, формують бренд і продають.',image:'creative',href:'/about#contact',label:'Обговорити креатив і дизайн'},
- {number:'04',title:<>АНАЛІТИКА<br/>Й ОПТИМІЗАЦІЯ</>,description:'Глибокий аналіз, постійні тести та покращення, щоб ріст був стабільним і керованим.',image:'analytics',href:'/about#contact',label:'Обговорити аналітику й оптимізацію'}
+ {number:'01',title:<>PERFORMANCE<br/>MARKETING</>,description:'Розробляємо стратегії залучення клієнтів та управляємо рекламними й пошуковими каналами. Meta Ads, Google Ads, SEO та GEO з фокусом на прибутковість бізнесу.',image:'performance',href:'/cases',label:'Переглянути рекламні кейси'},
+ {number:'02',title:<>ВЕБРОЗРОБКА</>,description:'Створюємо корпоративні сайти, лендинги, інтернет-магазини, квізи та воронки продажів. Розробляємо digital-продукти, орієнтовані на конверсію та бізнес-результат.',image:'web',href:'/sites',label:'Переглянути розроблені сайти'},
+ {number:'03',title:<>КРЕАТИВ<br/>ТА ДИЗАЙН</>,description:'Розробляємо візуальні концепції, рекламні креативи та digital-дизайн, які формують сприйняття бренду, виділяють бізнес серед конкурентів і стимулюють продажі.',image:'creative',href:'/about#contact',label:'Обговорити креатив і дизайн'},
+ {number:'04',title:<>АНАЛІТИКА ТА<br/>МАСШТАБУВАННЯ</>,description:'Впроваджуємо наскрізну аналітику, контролюємо ефективність каналів залучення, оптимізуємо конверсії та масштабуємо бізнес на основі реальних даних.',image:'analytics',href:'/about#contact',label:'Обговорити аналітику й оптимізацію'}
 ]
 
 export default function Storytelling(){
@@ -67,9 +67,9 @@ export default function Storytelling(){
   <div className="al-masthead"><span>PTS COOPERATION <i/> NEXT MOVE</span><span className="al-brand">PTS<b>.</b></span><span>СТРАТЕГІЯ — ДІЯ — РЕЗУЛЬТАТ</span></div>
   <div className="al-intro">
    <p className="al-kicker"><b>[ 02 ]</b> НАШ ПІДХІД <i/></p>
-   <h2 id="story-heading"><span className="al-line"><span className="al-line-inner">НЕ ПРОСТО</span></span><span className="al-line al-red"><span className="al-line-inner">РЕКЛАМА.</span></span></h2>
-   <p className="al-description">Будуємо повну digital-систему та ведемо бізнес до масштабування: від стратегії до стабільного потоку клієнтів.</p>
-   <TransitionLink href="/about#contact" className="al-cta">ОБГОВОРИТИ ПРОЄКТ <span aria-hidden="true"><ArrowIcon/></span></TransitionLink>
+   <h2 id="story-heading"><span className="al-line"><span className="al-line-inner">АРХІТЕКТУРА</span></span><span className="al-line al-red"><span className="al-line-inner">ЗРОСТАННЯ</span></span><span className="al-line al-red"><span className="al-line-inner">БІЗНЕСУ</span></span></h2>
+   <p className="al-description">Створюємо комплексну digital-інфраструктуру бізнесу, об'єднуючи стратегію, технології, маркетинг та аналітику. Від розробки до системного залучення клієнтів і масштабування продажів.</p>
+   <TransitionLink href="/about#contact" className="al-cta">ОТРИМАТИ КОНСУЛЬТАЦІЮ <span aria-hidden="true"><ArrowIcon/></span></TransitionLink>
   </div>
   <ol className="al-services">
    {steps.map((step,i)=><li key={step.number} className={'al-service al-service-'+(i+1)}>

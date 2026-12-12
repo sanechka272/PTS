@@ -1,5 +1,7 @@
 'use client'
-import {useEffect,useRef} from 'react'
+import {useCallback,useEffect,useRef,useState} from 'react'
+import dynamic from 'next/dynamic'
+const AboutKingModel=dynamic(()=>import('./AboutKingModel'),{ssr:false})
 import {TransitionLink} from '@/components/motion/PageTransition'
 import ArrowIcon from '@/components/ArrowIcon'
 
@@ -16,6 +18,9 @@ function DirectionIcon({kind}:{kind:typeof directions[number]['icon']}){
 }
 export default function AboutExperience(){
  const root=useRef<HTMLElement>(null)
+ const [ready,setReady]=useState(false),[failed,setFailed]=useState(false)
+ const onReady=useCallback(()=>setReady(true),[])
+ const onFailure=useCallback(()=>{setReady(false);setFailed(true)},[])
  useEffect(()=>{
   const el=root.current;if(!el)return
   const media=window.matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)')
@@ -42,7 +47,7 @@ export default function AboutExperience(){
  },[])
  return <section ref={root} className="pts-about-experience" aria-labelledby="pts-about-heading">
   <div className="pa-atmosphere" aria-hidden="true"><div className="pa-slab pa-slab-left"/><div className="pa-slab pa-slab-center"/><div className="pa-slab pa-slab-right"/><div className="pa-floor"/></div>
-  <div className="pa-art" aria-hidden="true">
+  <div className="pa-art" data-model-ready={ready} aria-hidden="true">
    <svg className="pa-king-art" viewBox="0 0 780 760" fill="none" xmlns="http://www.w3.org/2000/svg">
     <defs>
      <linearGradient id="pa-back-metal" x1="0" y1="1" x2="1" y2="0"><stop stopColor="#080606"/><stop offset=".42" stopColor="#39100e"/><stop offset=".73" stopColor="#070707"/><stop offset="1" stopColor="#58504e"/></linearGradient>
@@ -67,12 +72,13 @@ export default function AboutExperience(){
      <text x="68" y="25" fontFamily="Arial,Helvetica,sans-serif" fontSize="23" fontWeight="700" letterSpacing=".5">PTS COOPERATION</text>
     </g>
    </svg>
+   {!failed&&<div className="pa-webgl"><AboutKingModel onReady={onReady} onFailure={onFailure}/></div>}
    <div className="pa-crosshair"/><div className="pa-corner"/>
   </div>
   <div className="pa-signature" aria-hidden="true">PTS<br/>FULL CYCLE</div>
   <div className="pa-copy">
    <p className="pa-kicker"><i/>ПРО PTS COOPERATION</p>
-   <h1 id="pts-about-heading"><span>МИСЛИМО</span><span className="pa-red">СТРАТЕГІЧНО<span className="pa-period">.</span></span></h1>
+   <h1 id="pts-about-heading"><span><b>МИСЛИМО</b></span><span className="pa-red"><b>СТРАТЕГІЧНО<span className="pa-period">.</span></b></span></h1>
    <p className="pa-description">PTS Cooperation — performance-маркетингова команда.<br className="pa-desktop-break"/> Поєднуємо стратегію, дизайн, розробку, рекламу та аналітику в єдину екосистему зростання бізнесу.</p>
    <div className="pa-actions" id="contact">
     <a className="pa-primary" href="https://t.me/pts_leadmanager" target="_blank" rel="noopener noreferrer">ОБГОВОРИТИ ПРОЄКТ <ArrowIcon/></a>
