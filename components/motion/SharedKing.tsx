@@ -8,12 +8,13 @@ import type {RibbonMotion} from './RibbonModel'
 const King=dynamic(()=>import('./RibbonModel'),{ssr:false})
 type Route='/cases'|'/sites'
 type Registration={route:Route;target:HTMLDivElement;motion:RefObject<RibbonMotion>;render:()=>void}
-type Transfer={from:Route;to:Route;rect:DOMRect;w:number;h:number;snapshot:HTMLElement|null;frame:number;timer:number;settling:boolean}
+type Transfer={from:Route;to:Route;rect:DOMRect;w:number;h:number;snapshot:HTMLElement|null;frame:number;timer:number;settling:boolean;animations:Animation[];origin:Pick<RibbonMotion,'yaw'|'pitch'|'roll'|'zoom'>;destination:HTMLElement|null}
 const pose:RefObject<RibbonMotion>={current:{yaw:.72,pitch:.12,roll:-.085,zoom:1}}
 let host:HTMLDivElement|null=null,active:Registration|null=null,transfer:Transfer|null=null
 export const isKingRoute=(path:string):path is Route=>path==='/cases'||path==='/sites'
 export const isKingPair=(a:string,b:string)=>isKingRoute(a)&&isKingRoute(b)&&a!==b
-export function initialKingYaw(fallback:number){return transfer?pose.current.yaw:fallback}
+export function initialKingYaw(fallback:number){return transfer?transfer.origin.yaw:fallback}
+export function kingTransitionActive(){return !!transfer}
 const copyPose=(m:RibbonMotion)=>{pose.current.yaw=m.yaw;pose.current.pitch=m.pitch;pose.current.roll=m.roll;pose.current.zoom=m.zoom??1;pose.current.requestRender?.()}
 function place(reg:Registration){
  if(!host||!reg.target.isConnected)return
@@ -22,33 +23,81 @@ function place(reg:Registration){
  reg.target.dataset.sharedMounted='true'
  pose.current.requestRender?.()
 }
-function removeSnapshot(t:Transfer){cancelAnimationFrame(t.frame);clearTimeout(t.timer);t.snapshot?.remove();document.documentElement.removeAttribute('data-pts-king-transfer')}
+function removeSnapshot(t:Transfer){cancelAnimationFrame(t.frame);clearTimeout(t.timer);t.animations.forEach(a=>a.cancel());t.destination?.removeAttribute('data-king-arrival');t.snapshot?.remove();document.documentElement.removeAttribute('data-pts-king-transfer')}
 function finish(){
  const t=transfer;if(!t)return
  transfer=null;removeSnapshot(t)
  if(active?.target.isConnected){place(active);copyPose(active.motion.current)}
  else if(host){host.remove();host.style.cssText=''}
 }
+const smooth=(v:number)=>{const t=Math.max(0,Math.min(1,v));return t*t*(3-2*t)}
+const cardSelector='.co-case-card,.ref-orbit-card'
+function animateCards(t:Transfer,scene:HTMLElement,incoming:boolean){
+ const bounds=scene.getBoundingClientRect()
+ const mobile=window.matchMedia('(max-width:768px)').matches
+ const cards=Array.from(scene.querySelectorAll<HTMLElement>(cardSelector)).filter(card=>{
+  const r=card.getBoundingClientRect(),style=getComputedStyle(card)
+  return style.visibility!=='hidden'&&Number(style.opacity)>.025&&r.width>1&&r.height>1&&r.right>bounds.left&&r.left<bounds.right&&r.bottom>bounds.top&&r.top<bounds.bottom
+ })
+ cards.sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top)
+ cards.forEach((card,i)=>{
+  const r=card.getBoundingClientRect(),opacity=Number(getComputedStyle(card).opacity)
+  let x=r.left+r.width/2-(bounds.left+bounds.width/2),y=r.top+r.height/2-(bounds.top+bounds.height/2)
+  if(Math.abs(x)<16)x=i%2?40:-40
+  const length=Math.max(1,Math.hypot(x,y)),distance=Math.min(mobile?110:300,bounds.width*(mobile?.27:.18))
+  x=x/length*distance;y=y/length*distance*.8
+  const sign=t.to==='/sites'?1:-1
+  const far={translate:(x+sign*y*.28)+'px '+(y-sign*x*.18)+'px',scale:incoming?'0.72':'1.15',opacity:0}
+  const rest={translate:'0px 0px',scale:'1',opacity}
+  const animation=card.animate(incoming?[far,rest]:[rest,far],{
+   duration:incoming?570:470,delay:incoming?420+Math.min(i,5)*45:Math.min(i,5)*22,
+   easing:incoming?'cubic-bezier(.16,1,.3,1)':'cubic-bezier(.55,.05,.8,.4)',fill:'both'
+  })
+  t.animations.push(animation)
+ })
+}
 function settle(){
  const t=transfer,reg=active,node=host
  if(!t||!reg||!node||reg.route!==t.to||t.settling)return
  t.settling=true
- // Allow the destination's layout effects and responsive scene sizing to finish.
+ // The live WebGL object stays mounted while the galleries exchange their cards.
  t.frame=requestAnimationFrame(()=>{
   if(transfer!==t)return
   t.frame=requestAnimationFrame(()=>{
-   if(transfer!==t||active!==reg)return
-   const start=performance.now(),duration=660
+   if(transfer!==t||active!==reg){if(transfer===t)finish();return}
+   const scene=reg.target.closest<HTMLElement>('.co-case-orbit,.ref-orbit')
+   if(scene){t.destination=scene;scene.dataset.kingArrival='true';animateCards(t,scene,true)}
+   if(t.snapshot)animateCards(t,t.snapshot,false)
+   const start=performance.now(),duration=1240
+   const direction=t.to==='/sites'?1:-1
+   const mobile=window.matchMedia('(max-width:768px)').matches
+   const origin=t.origin
+   // Make a full revolution; the ending orientation is physically identical to
+   // the starting yaw, so handing control back to either gallery never snaps.
    const tick=(now:number)=>{
     if(transfer!==t)return
-    if(!reg.target.isConnected){finish();return}
+    if(!reg.target.isConnected||active!==reg){finish();return}
     const rect=reg.target.getBoundingClientRect(),p=Math.min(1,(now-start)/duration)
-    const e=p*p*(3-2*p)
-    const x=t.rect.left+(rect.left-t.rect.left)*e,y=t.rect.top+(rect.top-t.rect.top)*e
-    const w=t.rect.width+(rect.width-t.rect.width)*e,h=t.rect.height+(rect.height-t.rect.height)*e
+    const e=smooth(p),pulse=Math.pow(Math.sin(Math.PI*p),1.65)
+    const width=t.rect.width+(rect.width-t.rect.width)*e
+    const height=t.rect.height+(rect.height-t.rect.height)*e
+    const boost=1+pulse*(mobile?.12:.22)
+    const w=width*boost,h=height*boost
+    const x=t.rect.left+(rect.left-t.rect.left)*e-(w-width)/2+direction*pulse*Math.min(window.innerWidth*.022,38)
+    const y=t.rect.top+(rect.top-t.rect.top)*e-(h-height)/2-pulse*(mobile?5:16)
     node.style.transform='translate3d('+x+'px,'+y+'px,0) scale('+w/t.w+','+h/t.h+')'
-    if(t.snapshot)t.snapshot.style.opacity=String(1-e)
-    if(p<1)t.frame=requestAnimationFrame(tick);else finish()
+    pose.current.yaw=origin.yaw+direction*Math.PI*2*e
+    pose.current.pitch=origin.pitch-.16*pulse
+    pose.current.roll=origin.roll+direction*.14*pulse
+    pose.current.zoom=origin.zoom??1
+    pose.current.requestRender?.()
+    if(t.snapshot)t.snapshot.style.opacity=String(1-smooth((p-.18)/.57))
+    if(p<1)t.frame=requestAnimationFrame(tick)
+    else {
+     // Keep the exact destination motion state: a full 2π is equivalent
+     // to its original yaw. Do not introduce a second camera move on handoff.
+     finish()
+    }
    }
    t.frame=requestAnimationFrame(tick)
   })
@@ -56,7 +105,7 @@ function settle(){
 }
 export function beginKingTransition(from:string,to:string){
  if(!isKingRoute(from)||!isKingRoute(to)||from===to||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
- if(transfer)finish()
+ if(transfer)return
  if(!host||!active||active.route!==from||!host.isConnected)return
  const rect=host.getBoundingClientRect(),w=host.offsetWidth,h=host.offsetHeight
  if(!w||!h||!rect.width||!rect.height)return
@@ -73,7 +122,7 @@ export function beginKingTransition(from:string,to:string){
   document.body.appendChild(snapshot)
  }
  // The same DOM canvas, same WebGL context, same geometry and pose survive navigation.
- transfer={from,to,rect,w,h,snapshot,frame:0,timer:0,settling:false}
+ transfer={from,to,rect,w,h,snapshot,frame:0,timer:0,settling:false,animations:[],origin:{yaw:pose.current.yaw,pitch:pose.current.pitch,roll:pose.current.roll,zoom:pose.current.zoom},destination:null}
  const t=transfer
  document.documentElement.setAttribute('data-pts-king-transfer','')
  host.style.cssText='position:fixed;inset:0 auto auto 0;width:'+w+'px;height:'+h+'px;z-index:45;transform-origin:0 0;transform:translate3d('+rect.left+'px,'+rect.top+'px,0) scale('+rect.width/w+','+rect.height/h+');pointer-events:none;'
@@ -89,7 +138,7 @@ export function useSharedKingAnchor(route:Route,target:RefObject<HTMLDivElement|
   const render=()=>{if(active===reg&&!transfer)copyPose(motion.current)}
   const reg:Registration={route,target:node,motion,render}
   active=reg
-  if(transfer){motion.current.yaw=pose.current.yaw;motion.current.pitch=pose.current.pitch;motion.current.roll=pose.current.roll;motion.current.zoom=pose.current.zoom}
+  if(transfer){motion.current.yaw=transfer.origin.yaw;motion.current.pitch=transfer.origin.pitch;motion.current.roll=transfer.origin.roll;motion.current.zoom=transfer.origin.zoom}
   motion.current.requestRender=render
   if(transfer?.to===route){node.dataset.sharedMounted='true';settle()}
   else if(!transfer){copyPose(motion.current);place(reg)}

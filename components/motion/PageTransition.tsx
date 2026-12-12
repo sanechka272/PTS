@@ -4,7 +4,7 @@ import {usePathname,useRouter} from 'next/navigation'
 import {useEffect,useRef,type ReactNode,type ComponentProps} from 'react'
 import {gsap,ScrollTrigger,useGSAP} from '@/lib/gsap'
 import {MOTION} from '@/lib/motion'
-import SharedKingLayer,{beginKingTransition,isKingPair} from './SharedKing'
+import SharedKingLayer,{beginKingTransition,isKingPair,kingTransitionActive} from './SharedKing'
 import './shared-king.css'
 
 let pending=false
@@ -23,6 +23,7 @@ export function TransitionLink({onClick,...props}:ComponentProps<typeof Link>){
   if(url.origin!==window.location.origin||url.pathname===window.location.pathname||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
   if(isKingPair(window.location.pathname,url.pathname)){
    e.preventDefault()
+   if(kingTransitionActive())return
    beginKingTransition(window.location.pathname,url.pathname)
    router.push(url.pathname+url.search+url.hash,{scroll:props.scroll})
    return
