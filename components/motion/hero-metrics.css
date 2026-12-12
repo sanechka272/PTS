@@ -17,3 +17,7 @@
  .pts-hero-editorial .pts-general-metrics span{font-size:10px;line-height:1.3}
  .pts-hero-editorial .pts-general-metrics>div{padding-inline:5px}
 }
+
+/* One compact shared qualifier for the two calculated metrics. */
+.pts-general-metrics>.pts-metric-context{grid-column:1/3;display:block;padding:6px clamp(5px,1vw,18px) 0;color:#e1d7d1;font-size:11px;line-height:1.3;font-weight:400;letter-spacing:0}
+@media(max-width:768px){.pts-general-metrics>.pts-metric-context{padding:5px 5px 0;font-size:10px}}
