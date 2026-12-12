@@ -1,7 +1,7 @@
 import ArrowIcon from '@/components/ArrowIcon'
 import HeroMetrics from '@/components/motion/HeroMetrics'
 import HomeHero from '@/components/motion/HomeHero'
-import SplitHeading from '@/components/motion/SplitHeading'
+import OpeningHeadlineCarousel from '@/components/motion/OpeningHeadlineCarousel'
 import {TransitionLink} from '@/components/motion/PageTransition'
 import Storytelling from '@/components/Storytelling'
 import PortfolioDiptych from '@/components/PortfolioDiptych'
@@ -18,8 +18,8 @@ export default function Home(){return <>
 <section id="intro" className="pts-home-opening" aria-labelledby="pts-opening-title">
  <div className="pts-opening-top"><p><i/> PTS / DIGITAL PARTNER</p><span>01 — 04 / SELECT YOUR NEXT MOVE</span></div>
  <div className="pts-opening-statement">
-  <div className="pts-opening-title" id="pts-opening-title"><SplitHeading>ВЕСЬ DIGITAL.<br/>ОДНА КОМАНДА<span className="dot">.</span></SplitHeading></div>
-  <div className="pts-opening-side"><span aria-hidden="true" className="pts-opening-notation">01<span>.</span></span><p>Стратегія, креатив, реклама та аналітика. Об'єднуємо їх в одну систему з вимірним результатом.</p></div>
+  <div className="pts-opening-title" id="pts-opening-title"><OpeningHeadlineCarousel/></div>
+  <div className="pts-opening-side"><span aria-hidden="true" className="pts-opening-notation">01<span>.</span></span><p>Стратегія, дизайн, розробка, performance-маркетинг та аналітика. Повний цикл digital-рішень під управлінням однієї команди.</p></div>
  </div>
  <nav className="pts-opening-index" aria-label="Розділи головної сторінки">
   <a href="#home-cases"><span>01 / РЕЗУЛЬТАТ</span><strong>Кейси</strong><b aria-hidden="true"><ArrowIcon down/></b></a>
