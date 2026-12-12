@@ -4,10 +4,11 @@ import {TransitionLink} from '@/components/motion/PageTransition'
 import ArrowIcon from '@/components/ArrowIcon'
 import type {RibbonMotion} from '@/components/motion/RibbonModel'
 import {publishedCases} from '@/lib/performance-cases'
+import {caseLogos} from '@/lib/case-logos'
 
 import {SharedKingAnchor,useSharedKingAnchor,initialKingYaw,kingTransitionActive} from '@/components/motion/SharedKing'
-const logos:Record<string,string>={"reset-clinic":"/case-logos/reset-clinic.webp","the-camp":"/case-logos/the-camp.webp","811-dental-service":"/case-logos/811-dental-service.png","annsavi-clinic":"/case-logos/annsavi-clinic.png","cottage-town":"/case-logos/cottage-town.png","aris-limassol":"/case-logos/aris-limassol.png","cyprus-real-estate":"/case-logos/cyprus-real-estate.png","do-laser":"https://srsdivgjehttuypggmvl.supabase.co/storage/v1/object/public/code-assets/logos/fa365881b842c42d43eee4ba.png"}
-function CaseBrand({slug,name}:{slug:string;name:string}){const [failed,setFailed]=useState(false);const src=logos[slug];return <div className="co-case-brand" data-brand={slug}>{src&&!failed?<img src={src} alt={name} draggable={false} decoding="async" onError={()=>setFailed(true)}/>:<span className="co-case-wordmark">{name}</span>}</div>}
+
+function CaseBrand({slug,name}:{slug:string;name:string}){const [failed,setFailed]=useState(false);const src=caseLogos[slug];return <div className="co-case-brand" data-brand={slug}>{src&&!failed?<img src={src} alt={name} draggable={false} decoding="async" onError={()=>setFailed(true)}/>:<span className="co-case-wordmark">{name}</span>}</div>}
 const records=publishedCases
 const order=['the-camp','do-laser','reset-clinic','aris-limassol','annsavi-clinic','811-dental-service','cyprus-real-estate','cottage-town']
 const cases=[...order.flatMap(slug=>records.filter(p=>p.slug===slug)),...records.filter(p=>!order.includes(p.slug))]

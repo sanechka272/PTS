@@ -3,7 +3,7 @@ import {useCallback,useEffect,useRef,useState} from 'react'
 import {gsap,ScrollTrigger} from '@/lib/gsap'
 import RibbonModel,{type RibbonMotion} from './RibbonModel'
 
-const SESSION='pts-intro-spiral-v3'
+const SESSION='pts-intro-spiral-v4'
 
 export default function OpeningIntro(){
  const root=useRef<HTMLDivElement>(null)
@@ -37,17 +37,17 @@ export default function OpeningIntro(){
    gsap.set(query('.si-title-line'),{y:0,yPercent:114})
    gsap.set(query('.si-mask'),{y:0,yPercent:101})
    tl=gsap.timeline({onComplete:finish})
-   tl.to(query('.si-model'),{opacity:1,duration:.5,ease:'power2.out'},0)
-     .to(p,{yaw:.72+Math.PI*2,pitch:.09,roll:-.05,zoom:.98,duration:2.5,ease:'sine.inOut',onUpdate:()=>{p.requestRender?.()}},0)
-     .to(query('.si-title-line'),{yPercent:0,duration:.65,stagger:.13,ease:'power3.out'},.2)
-     .to(meter,{value:100,duration:2.55,ease:'none',onUpdate:()=>{if(counter)counter.textContent=String(Math.floor(meter.value)).padStart(2,'0')}},0)
-     .to(query('.si-progress i'),{scaleX:1,duration:2.55,ease:'none'},0)
-     .to(query('.si-title'),{opacity:0,duration:.3,ease:'sine.inOut'},2.1)
-     .to(query('.si-meta,.si-bottom'),{opacity:0,duration:.2,ease:'sine.inOut'},2.25)
-     .to(query('.si-mask'),{yPercent:0,duration:.42,ease:'power2.inOut'},2.2)
-     .to(query('.si-brand'),{opacity:1,duration:.3,ease:'power2.out'},2.65)
-     .to(query('.si-brand'),{opacity:0,duration:.23,ease:'sine.inOut'},3.35)
-     .to(el,{clipPath:'inset(0 0 100% 0)',duration:.5,ease:'power2.inOut'},3.5)
+   tl.to(query('.si-model'),{opacity:1,duration:.28,ease:'power2.out'},0)
+     .to(p,{yaw:.72+Math.PI*2,pitch:.09,roll:-.05,zoom:.98,duration:1.45,ease:'sine.inOut',onUpdate:()=>{p.requestRender?.()}},0)
+     .to(query('.si-title-line'),{yPercent:0,duration:.48,stagger:.1,ease:'power3.out'},.2)
+     .to(meter,{value:100,duration:1.6,ease:'none',onUpdate:()=>{if(counter)counter.textContent=String(Math.floor(meter.value)).padStart(2,'0')}},0)
+     .to(query('.si-progress i'),{scaleX:1,duration:1.6,ease:'none'},0)
+     .to(query('.si-title'),{opacity:0,duration:.22,ease:'sine.inOut'},1.35)
+     .to(query('.si-meta,.si-bottom'),{opacity:0,duration:.2,ease:'sine.inOut'},1.5)
+     .to(query('.si-mask'),{yPercent:0,duration:.3,ease:'power2.inOut'},1.55)
+     .to(query('.si-brand'),{opacity:1,duration:.2,ease:'power2.out'},1.8)
+     .to(query('.si-brand'),{opacity:0,duration:.18,ease:'sine.inOut'},2.12)
+     .to(el,{clipPath:'inset(0 0 100% 0)',duration:.38,ease:'power2.inOut'},2.24)
   }
   const skip=(e:KeyboardEvent)=>{if(e.key==='Escape')finish()}
   const change=()=>{if(media.matches)finish()}
@@ -55,8 +55,8 @@ export default function OpeningIntro(){
   startRef.current=start
   if(media.matches)finish()
   else{
-   deadline=window.setTimeout(finish,5200)
-   wait=window.setTimeout(start,600)
+   deadline=window.setTimeout(finish,3200)
+   wait=window.setTimeout(start,180)
    setMounted(true)
   }
   return()=>{alive=false;startRef.current=()=>{};clearTimeout(wait);clearTimeout(deadline);cancelAnimationFrame(frame);tl?.kill();window.removeEventListener('keydown',skip);media.removeEventListener('change',change)}

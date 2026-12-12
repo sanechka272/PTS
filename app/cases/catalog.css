@@ -66,3 +66,6 @@ body:has(.pr-cases-page) .pts-reference{padding-top:var(--pts-nav-height)}
  .pr-cases-page .pr-catalog-hero .pr-hero-visual:after{content:'';position:absolute;inset:0;background:linear-gradient(118deg,transparent 0 76%,#d50000a8 76% 87%,transparent 87%);pointer-events:none}
  .pr-cases-page .pr-filterbar{padding-top:14px;padding-bottom:14px;min-height:0}
 }
+
+.pr-card-brand{display:grid;place-items:center;align-self:start;width:clamp(112px,12vw,185px);height:clamp(55px,6vw,82px);padding:8px 13px;background:#fff;border-radius:8px}
+.pr-card-brand img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}

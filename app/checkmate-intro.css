@@ -3,7 +3,7 @@
  background:radial-gradient(ellipse at 70% 38%,#545454 0%,#242424 24%,#0a0a0a 59%,#030303 100%);
  color:#fff;font-family:Arial,Helvetica,sans-serif;isolation:isolate;overflow:hidden;
 }
-html[data-pts-intro=pending] .opening-intro.pts-spiral-intro{animation:pts-opening-deadline 5.4s step-end forwards}
+html[data-pts-intro=pending] .opening-intro.pts-spiral-intro{animation:pts-opening-deadline 3.3s step-end forwards}
 .si-model{position:absolute;left:48%;right:2%;top:5%;bottom:6%;opacity:0;pointer-events:none}
 .si-model>div{opacity:0;transition:opacity .35s ease}
 .si-model[data-ready=true]>div{opacity:1}
