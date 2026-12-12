@@ -4,6 +4,8 @@ import {performanceCases} from '@/lib/performance-cases'
 import {caseEditorial} from '@/lib/case-editorial'
 import CaseMotion from '@/components/reference/CaseMotion'
 import ImmersiveCase from '@/components/reference/ImmersiveCase'
+import CampCase from '@/components/reference/CampCase'
+import './camp-case.css'
 import '../../pts-reference.css'
 import '../motion.css'
 import './editorial.css'
@@ -21,5 +23,6 @@ export default async function Case({params}:{params:Promise<{slug:string}>}){
  const category=e?.category||p.category
  const results=p.metrics.length?p.metrics:e?.outputs||[]
  const url='url'in p?p.url:undefined
+ if(slug==='the-camp')return <CampCase name={p.name} url={url} gallery={gallery} previous={{name:prev.name,slug:prev.slug}} next={{name:next.name,slug:next.slug}}/>
  return <CaseMotion key={slug}><ImmersiveCase name={p.name} index={i+1} summary={e?.summary||p.description} category={category} geo={p.geo} task={e?.task||p.task} solutions={e?.solutions||[p.description]} steps={e?.steps||[]} metrics={results} numericResults={p.metrics.length>0} images={images} gallery={gallery} url={url} previous={{name:prev.name,slug:prev.slug}} next={{name:next.name,slug:next.slug}}/></CaseMotion>
 }
