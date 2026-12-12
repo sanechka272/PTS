@@ -79,7 +79,7 @@ export default function PortfolioDiptych(){
     <div className="pts-case-carousel" aria-label="Галерея кейсів">
      <button type="button" className="pts-case-nav pts-case-prev" aria-label="Попередні кейси" onClick={()=>move(-1)}>‹</button>
      <div ref={track} className="pts-case-cards" onScroll={sync} tabIndex={0} aria-label="Кейси — гортайте горизонтально" onKeyDown={e=>{if(e.target!==e.currentTarget)return;if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();move(e.key==="ArrowLeft"?-1:1)}}}>
-      {cases.map((p,i)=><TransitionLink href={'/cases/'+p.slug} key={p.slug} aria-label={p.category+': '+p.name} className={'pts-case-card'+(i===active?' is-active':'')}><span className="pts-case-category"><i aria-hidden="true"/>{p.category}</span><span className="pts-case-logo"><img src={caseLogos[p.slug]} alt={p.name} loading={i<4?"eager":"lazy"} decoding="async"/></span><span className="pts-case-card-label">{p.name}</span><span className="pts-case-arrow" aria-hidden="true"><ArrowIcon/></span></TransitionLink>)}
+      {cases.map((p,i)=><TransitionLink href={'/cases/'+p.slug} key={p.slug} aria-label={p.category+': '+p.name} className={'pts-case-card'+(i===active?' is-active':'')} data-brand={p.slug}><span className="pts-case-category"><i aria-hidden="true"/>{p.category}</span><span className="pts-case-logo"><img src={caseLogos[p.slug]} alt={p.name} loading={i<4?"eager":"lazy"} decoding="async"/></span><span className="pts-case-card-label">{p.name}</span><span className="pts-case-arrow" aria-hidden="true"><ArrowIcon/></span></TransitionLink>)}
      </div>
      <button type="button" className="pts-case-nav pts-case-next" aria-label="Наступні кейси" onClick={()=>move(1)}>›</button>
     </div>

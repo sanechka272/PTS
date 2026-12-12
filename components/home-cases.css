@@ -104,3 +104,6 @@
 .pts-case-cinematic .pts-case-arrow{color:#151515;z-index:2;right:8%;bottom:7%}
 .pts-case-cinematic .pts-case-card:hover .pts-case-logo img,.pts-case-cinematic .pts-case-card:focus-visible .pts-case-logo img{transform:none!important}
 .pts-case-cinematic .pts-case-category{z-index:3}
+
+.pts-case-cinematic .pts-case-card[data-brand="do-laser"],.pts-case-cinematic .pts-case-card[data-brand="do-laser"] .pts-case-logo{background:#181818}
+.pts-case-cinematic .pts-case-card[data-brand="do-laser"] .pts-case-arrow{color:#fff}
