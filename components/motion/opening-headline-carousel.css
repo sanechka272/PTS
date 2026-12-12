@@ -11,15 +11,18 @@
  .pts-opening-slide[data-slide="1"]{font-size:clamp(23px,7.7cqw,115px)}
  .pts-opening-slide[data-slide="4"]{font-size:clamp(23px,8.4cqw,125px)}
 }
-.pts-opening-carousel[data-enabled=true] .pts-opening-slide{animation-name:pts-opening-cube-down;animation-duration:20s;animation-timing-function:linear;animation-iteration-count:infinite;animation-fill-mode:both;animation-play-state:paused}
-.pts-opening-carousel[data-running=true] .pts-opening-slide{animation-play-state:running}
-/* Four-second spacing, with a 0.64-second overlap between exiting and entering faces. */
+/* A single shared 20-second CSS clock. The first face is readable immediately,
+   every next face enters from above while the preceding face turns downward.
+   Negative phase offsets prevent delayed initial flashes or a blank first frame. */
+.pts-opening-carousel .pts-opening-slide{animation:pts-opening-cube-down 20s linear infinite both;animation-play-state:running}
+.pts-opening-carousel[data-paused=true] .pts-opening-slide{animation-play-state:paused}
 @keyframes pts-opening-cube-down{
- 0%{opacity:0;visibility:visible;transform:translateY(-46%) rotateX(70deg);animation-timing-function:cubic-bezier(.22,.75,.18,1)}
- 3.2%,20%{opacity:1;visibility:visible;transform:translateY(0) rotateX(0deg)}
- 20%{animation-timing-function:cubic-bezier(.55,.02,.82,.42)}
- 23.2%{opacity:0;visibility:visible;transform:translateY(46%) rotateX(-70deg)}
- 23.21%,100%{opacity:0;visibility:hidden;transform:translateY(-46%) rotateX(70deg)}
+ 0%,16.8%{opacity:1;visibility:visible;transform:translateY(0) rotateX(0deg)}
+ 16.8%{animation-timing-function:cubic-bezier(.55,.02,.82,.42)}
+ 20%{opacity:0;visibility:visible;transform:translateY(58%) rotateX(-78deg)}
+ 20.01%,96.79%{opacity:0;visibility:hidden;transform:translateY(-58%) rotateX(78deg)}
+ 96.8%{opacity:0;visibility:visible;transform:translateY(-58%) rotateX(78deg);animation-timing-function:cubic-bezier(.22,.75,.18,1)}
+ 100%{opacity:1;visibility:visible;transform:translateY(0) rotateX(0deg)}
 }
 .pts-opening-carousel-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .pts-opening-carousel-toggle{position:absolute;top:-34px;right:0;width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:#686460;display:grid;place-items:center;cursor:pointer;padding:0}
