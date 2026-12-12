@@ -7,5 +7,5 @@ export const caseLogos:Record<string,string>={
  'cottage-town':'/case-logos/cottage-town.png',
  'aris-limassol':'/case-logos/aris-limassol.png',
  'cyprus-real-estate':'/case-logos/cyprus-real-estate.png',
- 'do-laser':'https://srsdivgjehttuypggmvl.supabase.co/storage/v1/object/public/code-assets/logos/fa365881b842c42d43eee4ba.png',
+ 'do-laser':'/case-logos/do-laser.png',
 }
