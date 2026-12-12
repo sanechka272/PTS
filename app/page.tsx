@@ -10,8 +10,8 @@ import NextMove from '@/components/motion/NextMove'
 export default function Home(){return <>
 <HomeHero>
  <p className="pts-hero-kicker"><span aria-hidden="true"/>PERFORMANCE-МАРКЕТИНГОВА КОМАНДА / PTS COOPERATION</p>
- <h1 className="pts-hero-heading"><span>СТРАТЕГІЯ,</span><span>ЩО ПРИНОСИТЬ</span><span className="pts-hero-red">РЕЗУЛЬТАТ<span className="pts-hero-period">.</span></span></h1>
- <p className="pts-hero-description">Запускаємо, масштабуємо та оптимізуємо digital-кампанії, що конвертують у реальний бізнес.</p>
+ <h1 className="pts-hero-heading"><span>ПЕРЕТВОРЮЄМО</span><span>КОМПАНІЇ</span><span className="pts-hero-red">НА ЛІДЕРІВ РИНКУ</span></h1>
+ <p className="pts-hero-description">Об'єднуємо маркетинг, дизайн, розробку та аналітику в єдину екосистему зростання бізнесу. Від створення digital-продуктів до системного залучення клієнтів і масштабування продажів.</p>
  <div className="pts-hero-actions"><TransitionLink href="/about#contact" className="pts-hero-primary">ОБГОВОРИТИ ПРОЄКТ <span aria-hidden="true"><ArrowIcon/></span></TransitionLink></div>
  <HeroMetrics/>
 </HomeHero>

@@ -19,9 +19,9 @@ export default function Header(){
  },[open])
  const active=(href:string)=>href==='/'?path==='/':path===href||path.startsWith(href+'/')
  return <header ref={root} className="header pts-editorial-nav" data-open={open}>
-  <TransitionLink className="pen-brand" href="/" aria-label="PTS Cooperation — performance-маркетингова команда, головна" onClick={()=>setOpen(false)}>
+  <TransitionLink className="pen-brand" href="/" aria-label="PTS Cooperation — Performance Traffic Solutions, головна" onClick={()=>setOpen(false)}>
    <span className="pen-logo"><img src="/brand/mark-black.svg" width={338} height={221} alt=""/></span>
-   <span className="pen-wordmark"><span><strong>PTS</strong> Cooperation</span><small>PERFORMANCE-МАРКЕТИНГОВА КОМАНДА</small></span>
+   <span className="pen-wordmark"><span><strong>PTS</strong> Cooperation</span><small>PERFORMANCE TRAFFIC SOLUTIONS</small></span>
   </TransitionLink>
   <nav className="pen-desktop" aria-label="Основна навігація">
    {nav.map(([href,label])=><TransitionLink key={href} href={href} aria-current={active(href)?'page':undefined} onClick={()=>setOpen(false)}>{label}</TransitionLink>)}
