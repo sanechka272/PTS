@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>DOOM 64 — PTS Secret Arcade</title>
+<style>
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;background:#0c0b0b;color:#f3eee6;font-family:Arial,sans-serif}
+body{overflow:hidden}
+[hidden]{display:none!important}
+#game{position:absolute;inset:0;width:100%;height:100%}
+#launcher{position:absolute;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;text-align:center;gap:clamp(9px,2vh,20px);padding:20px;overflow:auto;background:radial-gradient(ellipse at 50% 80%,#4b1714 0%,#180e0e 45%,#0a0909 80%)}
+#launcher:before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.17;background:repeating-linear-gradient(0deg,transparent 0 3px,#000 3px 4px)}
+#launcher>*{position:relative}
+.kicker{font:700 11px monospace;letter-spacing:.22em;color:#e45c4d}
+h1{font:900 clamp(48px,13vw,134px)/.8 Impact,'Arial Black',sans-serif;letter-spacing:-.055em;margin:0;color:#dedbd3;text-shadow:0 3px #7a2820,0 7px #1c0b0b}
+h1 span{color:#e13f2f}
+.sub{font:700 11px monospace;letter-spacing:.19em;color:#a9a39f}
+p{font-size:clamp(12px,2vw,15px);line-height:1.45;margin:0;max-width:440px}
+button,.pick{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 17px;border:1px solid #f35c4e;background:#b92019;color:white;font:700 12px monospace;cursor:pointer;letter-spacing:.04em;border-radius:3px}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,.pick:focus-within{outline:2px solid white;outline-offset:4px}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+#status{min-height:1.2em;color:#e6b4a9;font-size:12px}
+.note{font-size:11px;color:#a9a39f}
+@media(max-height:420px){#launcher{gap:7px;padding:12px}h1{font-size:clamp(35px,10vw,80px)}.note{display:none}}
+</style>
+</head>
+<body>
+<div id="game" aria-label="Емулятор Nintendo 64"></div>
+<section id="launcher" aria-label="Запуск DOOM 64">
+ <div class="kicker">PTS / SECRET LEVEL 03</div>
+ <h1>DOOM <span>64</span></h1>
+ <div class="sub">NINTENDO 64 / ORIGINAL GAME</div>
+ <p>Виберіть власний легально отриманий ROM оригінальної гри DOOM 64 для Nintendo 64.</p>
+ <label class="pick">ОБРАТИ ROM (.Z64 / .N64 / .V64)<input id="rom" type="file" accept=".z64,.n64,.v64,.rom,.bin"></label>
+ <button id="retry" type="button" hidden>СПРОБУВАТИ ЗНОВУ ↻</button>
+ <p id="status" role="status" aria-live="polite"></p>
+ <p class="note">Файл читається локально в браузері. ROM не входить до складу сайту. Емулятор завантажується лише після вибору файлу.</p>
+</section>
+<script>
+(function(){
+ 'use strict';
+ const input=document.getElementById('rom'),launcher=document.getElementById('launcher'),status=document.getElementById('status'),retry=document.getElementById('retry');
+ let url=null,timeout=0,busy=false;
+ const fail=function(message){clearTimeout(timeout);status.textContent=message;launcher.hidden=false;retry.hidden=false;input.disabled=true;};
+ retry.addEventListener('click',function(){location.reload()});
+ input.addEventListener('change',async function(){
+  const file=input.files&&input.files[0];if(!file||busy)return;
+  if(file.size<1024||file.size>64*1024*1024){status.textContent='Неприпустимий розмір ROM (максимум 64 МБ).';input.value='';return}
+  try{
+   const h=new Uint8Array(await file.slice(0,64).arrayBuffer());
+   const magic=Array.from(h.slice(0,4)).map(b=>b.toString(16).padStart(2,'0')).join('');
+   if(!['80371240','37804012','40123780'].includes(magic)){status.textContent='Файл не є підтримуваним ROM Nintendo 64.';input.value='';return}
+   // N64 header is stored in one of three byte orders. Normalize before checking title.
+   if(magic==='37804012'){for(let i=0;i<h.length;i+=2){const a=h[i];h[i]=h[i+1];h[i+1]=a}}
+   if(magic==='40123780'){for(let i=0;i<h.length;i+=4){const a=h[i],b=h[i+1];h[i]=h[i+3];h[i+1]=h[i+2];h[i+2]=b;h[i+3]=a}}
+   const title=String.fromCharCode(...h.slice(32,52)).replace(/[^A-Z0-9]/gi,'').toUpperCase();
+   if(!title.includes('DOOM64')){status.textContent='Виберіть ROM саме DOOM 64 для Nintendo 64.';input.value='';return}
+   busy=true;input.disabled=true;status.textContent='Завантаження емулятора…';
+   url=URL.createObjectURL(file);
+   window.EJS_player='#game';
+   window.EJS_core='n64';
+   window.EJS_gameName='DOOM 64';
+   window.EJS_gameUrl=url;
+   window.EJS_pathtodata='https://cdn.emulatorjs.org/4.2.3/data/';
+   window.EJS_startOnLoaded=false;
+   window.EJS_threads=false;
+   window.EJS_color='#cc2920';
+   window.EJS_backgroundColor='#0c0b0b';
+   window.EJS_ready=function(){clearTimeout(timeout);launcher.hidden=true};
+   window.EJS_onGameStart=function(){clearTimeout(timeout);launcher.hidden=true};
+   window.EJS_onExit=function(){location.reload()};
+   timeout=window.setTimeout(function(){fail('Не вдалося ініціалізувати емулятор. Перевірте інтернет і підтримку WebGL.')},45000);
+   const script=document.createElement('script');
+   script.src=window.EJS_pathtodata+'loader.js';
+   script.onerror=function(){fail('Не вдалося завантажити EmulatorJS.')};
+   document.head.appendChild(script);
+  }catch(e){fail('Не вдалося прочитати або запустити ROM.')}
+ });
+ window.addEventListener('pagehide',function(){clearTimeout(timeout);if(url)URL.revokeObjectURL(url)});
+})();
+</script>
+</body>
+</html>
