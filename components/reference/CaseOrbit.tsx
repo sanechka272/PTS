@@ -27,7 +27,7 @@ export default function CaseOrbit(){
  const [active,setActive]=useState(0)
  const scene=useRef<HTMLElement>(null)
  const kingTarget=useRef<HTMLDivElement>(null)
- const motion=useRef<RibbonMotion>({yaw:initialKingYaw(.48),roll:-.085,pitch:.12,zoom:1})
+ const motion=useRef<RibbonMotion>({yaw:initialKingYaw(.48),roll:0,pitch:0,zoom:1})
  const angle=useRef(motion.current.yaw),target=useRef(motion.current.yaw),raf=useRef(0),lastFrame=useRef(0)
  const gesture=useRef<{id:number;x:number;y:number;moved:boolean}|null>(null),suppressClick=useRef(0)
  const move=useCallback((delta:number)=>{

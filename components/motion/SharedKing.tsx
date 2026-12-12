@@ -169,7 +169,9 @@ export function useSharedKingAnchor(route:Route,target:RefObject<HTMLDivElement|
   const render=()=>{if(active===reg&&!transfer)copyPose(motion.current)}
   const reg:Registration={route,target:node,motion,render}
   active=reg
-  if(transfer){motion.current.yaw=transfer.origin.yaw;motion.current.pitch=transfer.origin.pitch;motion.current.roll=transfer.origin.roll;motion.current.zoom=transfer.origin.zoom}
+  // Preserve the incoming route's pitch, roll and zoom. Only yaw is shared;
+  // settle() interpolates to this route's own resting pose without a snap.
+  if(transfer){motion.current.yaw=transfer.origin.yaw}
   motion.current.requestRender=render
   if(transfer?.to===route){node.dataset.sharedMounted='true';settle()}
   else if(!transfer){copyPose(motion.current);place(reg)}

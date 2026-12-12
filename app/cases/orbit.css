@@ -63,3 +63,14 @@ body:has(.co-case-orbit) .footer{display:none}
  .co-case-progress button{width:clamp(18px,6vw,30px)}
 }
 @media(prefers-reduced-motion:reduce){.co-case-orbit *{transition:none!important;animation:none!important}}
+
+/* Rest the upright king on the center of the top ellipse of the pedestal.
+   The camera fit places the base center at approximately 91% of the canvas.
+   Align that point, rather than the canvas edge, with the pedestal surface.
+   The shared anchor's measured rect includes this translation during handoff. */
+.co-case-king{top:auto;bottom:14.64%;height:87%}
+.co-case-king .pts-king-anchor{place-items:end center}
+.co-case-king .pts-king-target{transform:translateY(9%)}
+@media(max-width:768px){
+ .co-case-king{top:auto;bottom:20.8%;height:72%}
+}
