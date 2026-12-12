@@ -193,7 +193,7 @@ export default function SharedKingLayer(){
  const previous=useRef(pathname)
  const [container,setContainer]=useState<HTMLDivElement|null>(null)
  const [ready,setReady]=useState(false),[failed,setFailed]=useState(false),[retry,setRetry]=useState(0)
- const onReady=useCallback(()=>setReady(true),[])
+ const onReady=useCallback(()=>{setReady(true);setFailed(false)},[])
  const onFailure=useCallback(()=>{setReady(false);setFailed(true)},[])
  useLayoutEffect(()=>{
   const node=document.createElement('div');node.className='pts-shared-king-host';node.setAttribute('aria-hidden','true')
