@@ -91,7 +91,3 @@ body:has(.co-case-orbit) .pts-reference-footer{display:none!important}
 /* Preserve the actual client marks and their aspect ratios. */
 .co-case-card .co-case-brand{padding:10% 13% 14%}.co-case-card .co-case-brand img{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;filter:none!important}.co-case-brand[data-brand="aris-limassol"] img{height:80%;width:auto}.co-case-brand[data-brand="do-laser"] img{width:88%;height:auto}.co-case-brand[data-brand="cottage-town"] img,.co-case-brand[data-brand="cyprus-real-estate"] img{width:100%;border-radius:3px}.co-case-brand[data-brand="annsavi-clinic"] img,.co-case-brand[data-brand="811-dental-service"] img{width:100%}.co-case-brand[data-brand="the-camp"] img{width:96%}
 @media(max-width:768px){.co-case-card .co-case-brand{padding:12% 13% 18%}.co-case-brand[data-brand="aris-limassol"] img{height:85%}}
-
-/* DO LASER supplies a white transparent wordmark. Preserve its original colors. */
-.co-case-card[data-brand="do-laser"],.co-case-card[data-brand="do-laser"]:hover{background:#181818;border-color:#292929}
-.co-case-card[data-brand="do-laser"] .co-case-card-arrow{color:#111;background:#fff;border-color:#fff}
