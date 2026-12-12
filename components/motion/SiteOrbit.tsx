@@ -106,7 +106,7 @@ export default function SiteOrbit(){
  const onModelFailure=useCallback(()=>{setModelFailed(true);setModelReady(false)},[])
 
  const approach=useRef(0),chooseTimer=useRef<ReturnType<typeof setTimeout>|null>(null)
- const chooseProject=useCallback((i:number)=>{if(chooseTimer.current!==null||modal.current)return;const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;approach.current=1;if(reduced){setSelected(i);return}chooseTimer.current=setTimeout(()=>{chooseTimer.current=null;setSelected(i)},480)},[])
+ const chooseProject=useCallback((i:number)=>{if(chooseTimer.current!==null||modal.current)return;const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;approach.current=1;root.current?.setAttribute('data-project-focus','true');if(reduced){setSelected(i);return}chooseTimer.current=setTimeout(()=>{chooseTimer.current=null;setSelected(i)},360)},[])
  useEffect(()=>()=>{if(chooseTimer.current!==null)clearTimeout(chooseTimer.current)},[])
  const [selected,setSelected]=useState<number|null>(null),[focused,setFocused]=useState(0),[floating,setFloating]=useState(false)
  const actions=useRef({choose:(_i:number)=>{},gravity:(_v:boolean)=>{},step:(_dir:number)=>{}})
@@ -117,7 +117,7 @@ export default function SiteOrbit(){
   const d=dialog.current;if(!d?.open||closeAnimation.current)return
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){setSelected(null);return}
   d.dataset.closing='true'
-  const anim=d.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(12px) scale(.965)'}],{duration:280,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'})
+  const anim=d.animate([{opacity:1,transform:'none'},{opacity:0,transform:'none'}],{duration:280,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'})
   closeAnimation.current=anim
   anim.onfinish=()=>{closeAnimation.current=null;setSelected(null)}
   anim.oncancel=()=>{closeAnimation.current=null;delete d.dataset.closing}
@@ -136,19 +136,17 @@ export default function SiteOrbit(){
    modal.current=true
    previousFocus.current=document.activeElement instanceof HTMLElement?document.activeElement:null
    if(!d.open){delete d.dataset.closing;d.showModal();d.querySelector<HTMLElement>('.ref-project-heading')?.focus({preventScroll:true})
-    const from=clickRect.current;clickRect.current=null
+    clickRect.current=null
     if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-     const bounds=d.getBoundingClientRect()
-     const x=from?clamp((from.left+from.width/2-bounds.left)/Math.max(1,bounds.width)*100,12,88):50
-     const y=from?clamp((from.top+from.height/2-bounds.top)/Math.max(1,bounds.height)*100,12,88):50
-     d.style.transformOrigin=x+'% '+y+'%'
-     animation=d.animate([{opacity:0,transform:'translateY(22px) scale(.91)'},{opacity:1,transform:'none'}],{duration:520,easing:'cubic-bezier(.16,1,.3,1)'})
+     // Fade only: transforms on the dialog interfere with iframe layout and fixed fullscreen.
+     animation=d.animate([{opacity:0},{opacity:1}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'})
     }
    }
    if(gallery.current)gallery.current.scrollTop=0
   }else{
    modal.current=false
    approach.current=0
+   root.current?.removeAttribute('data-project-focus')
    if(d.open)d.close()
    delete d.dataset.closing;d.getAnimations().forEach(a=>a.cancel());d.style.transformOrigin=''
    previousFocus.current?.focus({preventScroll:true})
@@ -184,6 +182,38 @@ export default function SiteOrbit(){
    const step=.155
    const span=slides.length*step
    let ribbonTravel=0,previousPosition=position,previousTwist=twist
+   // Compute the framing against the same right-aligned panel geometry used by CSS.
+   // Once open, measure the actual panel edge; keep the sculpture clear of it.
+   const updateFraming=()=>{
+    const motion=figureFraming.current,focus=approach.current
+    const f=figure.current
+    if(!f)return
+    const desktop=w>=1024
+    let desiredOffset=0,desiredZoom=.84+clamp(Math.abs(target-position)*.9,0,.025)
+    if(focus&&desktop){
+     const stageBounds=area.getBoundingClientRect()
+     const panel=dialog.current
+     const expanded=!!panel?.querySelector('.pts-browser-expanded')
+     const panelLeft=panel?.open&&!expanded?panel.getBoundingClientRect().left:window.innerWidth*.98-Math.min(window.innerWidth*.72,1600)
+     const available=Math.max(0,Math.min(w,panelLeft-stageBounds.left))
+     const safe=Math.max(0,available-40)
+     desiredOffset=w*.5-available*.5
+     // Fit the entire canvas in the available left-hand region, not behind the dialog.
+     const fit=Math.min(1.04,safe/Math.max(1,f.offsetWidth))
+     desiredZoom=.84*Math.max(.28,fit)
+    }
+    motion.zoom+=(desiredZoom-motion.zoom)*.16
+    motion.offset+=(desiredOffset-motion.offset)*.16
+    if(Math.abs(desiredZoom-motion.zoom)<.0002)motion.zoom=desiredZoom
+    if(Math.abs(desiredOffset-motion.offset)<.15)motion.offset=desiredOffset
+    f.style.setProperty('--focus-x',String(-motion.offset)+'px')
+    f.style.setProperty('--focus-scale',String(motion.zoom/.84))
+    // Camera zoom remains constant during a panel transition. Translate and
+    // scale the complete canvas so that WebGL and its fallback frame identically.
+    f.style.setProperty('--camera-shift','0px')
+    f.style.setProperty('--camera-scale','1')
+    kingMotion.current.zoom=1
+   }
    const draw=()=>{
     if(light&&w&&h){light.setTransform(lightScale,0,0,lightScale,0,0);light.clearRect(0,0,w,h)}
     let best=-1,bestScore=-Infinity
@@ -244,13 +274,8 @@ export default function SiteOrbit(){
     })
     if(best>=0&&best!==active){active=best;setFocused(best)}
     // Ribbon rotates with the smoothed gallery position; no autonomous spin.
-    const motion=figureFraming.current,focus=approach.current
-    const desiredZoom=.84+clamp(Math.abs(target-position)*1.2,0,.035)+focus*.075
-    const desiredOffset=w>820?focus*w*.22:0
-    motion.zoom+=(desiredZoom-motion.zoom)*.12
-    motion.offset+=(desiredOffset-motion.offset)*.12
-    if(figure.current){figure.current.style.setProperty('--camera-scale',String(motion.zoom/.84));figure.current.style.setProperty('--camera-shift',String(-motion.offset)+'px')}
-    const km=kingMotion.current;km.zoom=motion.zoom/.84
+    updateFraming()
+    const km=kingMotion.current
     ribbonTravel+=wrap(position-previousPosition+span/2,span)-span/2
     ribbonTravel+=(twist-previousTwist)*.12
     previousPosition=position;previousTwist=twist
@@ -365,7 +390,8 @@ export default function SiteOrbit(){
    actions.current={choose:chooseProject,gravity:v=>{free=v;setFloating(v)},step:dir=>{const next=wrap((active<0?0:active)+dir,slides.length);target=position+wrap(next*step-position+span/2,span)-span/2;const azimuth=next*angleStep-target*angleStep/step+twist;twistTarget=twist+Math.atan2(Math.sin(-azimuth),Math.cos(-azimuth));lastInteraction=performance.now()}}
    let lastDraw=0
    const tick=(_t:number,delta:number)=>{
-    if(disposed||!visible||document.hidden||modal.current||dialog.current?.open)return
+    if(disposed||!visible||document.hidden)return
+    if(modal.current||dialog.current?.open){updateFraming();return}
     const dt=Math.min(delta,50)/1000,now=performance.now()
     phase+=dt;drift+=(Number(free)-drift)*(1-Math.exp(-dt*2.5));if(free){spinX+=dt*.22;spinY+=dt*.31;spinZ+=dt*.16}else{spinX=.17;spinY=.42+phase*.28;spinZ=-.44}
     frameCount++;frameSum+=delta;frameWorst=Math.max(frameWorst,delta);if(frameCount>=120){el.dataset.frameMs=(frameSum/frameCount).toFixed(2);el.dataset.frameMaxMs=frameWorst.toFixed(2);frameCount=0;frameSum=0;frameWorst=0}
@@ -379,7 +405,7 @@ export default function SiteOrbit(){
     normalize()
     const moving=drag||now-lastInteraction<320||Math.abs(target-position)>.0005||Math.abs(twistTarget-twist)>.001
     if(mobile){
-     const framing=figureFraming.current,desired=.84+clamp(Math.abs(target-position)*1.2,0,.035)+approach.current*.075
+     const framing=figureFraming.current,desired=.84+clamp(Math.abs(target-position)*.9,0,.025)
      const settling=Math.abs(framing.zoom-desired)>.0005||Math.abs(framing.offset)>.1||Math.abs(drift-Number(free))>.001
      if(!moving&&!free&&!settling&&now-lastDraw<350)return
     }else if(!capable&&!moving&&approach.current===0&&now-lastDraw<32)return

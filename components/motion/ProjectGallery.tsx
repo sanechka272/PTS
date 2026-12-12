@@ -54,55 +54,7 @@ export default function ProjectGallery({project,scrollRef}:{project:WebsitePortf
   document.addEventListener('keydown',onKey,true)
   return()=>document.removeEventListener('keydown',onKey,true)
  },[expanded])
- // Cylindrical screen-space projection: each horizontal image slice bends
- // according to its actual position in the viewport, not the image's center.
- // Native scrolling remains the source of truth (including Safari).
- useEffect(()=>{
-  const scroller=staticScroll.current
-  if(mode!=='gallery'||!scroller)return
-  const media=window.matchMedia('(prefers-reduced-motion: no-preference) and (min-width:769px)')
-  const frames=Array.from(scroller.querySelectorAll<HTMLElement>('.ref-gallery-frame'))
-  let raf=0
-  const reset=()=>frames.forEach(frame=>{delete frame.dataset.warpReady})
-  const draw=()=>{
-   raf=0
-   if(!media.matches){reset();return}
-   const bounds=scroller.getBoundingClientRect(),height=Math.max(1,scroller.clientHeight)
-   const center=bounds.top+height/2
-   const dpr=Math.min(window.devicePixelRatio||1,1.5)
-   for(const frame of frames){
-    const image=frame.querySelector('img'),canvas=frame.querySelector('canvas')
-    if(!image||!canvas||!image.complete||!image.naturalWidth)continue
-    const rect=frame.getBoundingClientRect()
-    if(rect.bottom<bounds.top-40||rect.top>bounds.bottom+40)continue
-    const w=Math.round(rect.width*dpr),h=Math.round(rect.height*dpr)
-    if(w<2||h<2)continue
-    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
-    const ctx=canvas.getContext('2d');if(!ctx)continue
-    ctx.clearRect(0,0,w,h)
-    ctx.imageSmoothingEnabled=true
-    ctx.imageSmoothingQuality='high'
-    const strip=Math.max(2,Math.round(3*dpr))
-    // Each row is widest at the viewport equator and smoothly contracts
-    // toward its upper/lower poles. All neighboring rows remain connected.
-    for(let y=0;y<h;y+=strip){
-     const rows=Math.min(strip,h-y)
-     const relative=(rect.top+(y+rows*.5)/dpr-center)/(height*.52)
-     const t=Math.min(1.25,Math.abs(relative))
-     const widthScale=1-.112*Math.min(1,t*t)
-     const dw=w*widthScale,dx=(w-dw)*.5
-     const sy=y/h*image.naturalHeight,sh=rows/h*image.naturalHeight
-     ctx.drawImage(image,0,sy,image.naturalWidth,sh,dx,y,dw,rows)
-    }
-    frame.dataset.warpReady='true'
-   }
-  }
-  const schedule=()=>{if(!raf)raf=requestAnimationFrame(draw)}
-  const observer=new ResizeObserver(schedule);observer.observe(scroller)
-  frames.forEach(frame=>{observer.observe(frame);frame.querySelector('img')?.addEventListener('load',schedule)})
-  scroller.addEventListener('scroll',schedule,{passive:true});media.addEventListener('change',schedule);schedule()
-  return()=>{cancelAnimationFrame(raf);observer.disconnect();scroller.removeEventListener('scroll',schedule);media.removeEventListener('change',schedule);frames.forEach(frame=>frame.querySelector('img')?.removeEventListener('load',schedule));reset()}
- },[mode,project.slug])
+ // Project previews retain their original proportions; native scrolling handles navigation.
  const reload=()=>{setLoading(true);setTimedOut(false);setRevision(v=>v+1)}
  const showLive=()=>setMode('live')
  const showGallery=()=>{setMode('gallery');if(staticScroll.current)staticScroll.current.scrollTop=0}
@@ -132,7 +84,7 @@ export default function ProjectGallery({project,scrollRef}:{project:WebsitePortf
    {valid&&framePolicy!=='blocked'&&<div className="pts-browser-live" hidden={mode!=='live'}>
     <div ref={viewport} className="pts-browser-viewport">
      <div className="pts-browser-screen" style={{width:size.width?width*scale:'100%',height:'100%'}}>
-      <iframe key={revision} title={'Інтерактивний перегляд '+project.name} src={url.href} loading="eager" sandbox="allow-scripts allow-same-origin" referrerPolicy="strict-origin-when-cross-origin" tabIndex={loading||mode!=='live'?-1:0} style={{width,height:Math.ceil((size.height||640)/scale),transform:scale===1?'none':'scale('+scale+')',opacity:loading?0:1,pointerEvents:loading?'none':'auto'}} onLoad={()=>{setLoading(false);setTimedOut(false);window.dispatchEvent(new Event('pts:preview-ready'))}} onError={()=>{setLoading(false);setTimedOut(true);setMode('gallery')}}/>
+      <iframe key={revision} title={'Інтерактивний перегляд '+project.name} src={url.href} loading="eager" sandbox="allow-scripts allow-same-origin" referrerPolicy="strict-origin-when-cross-origin" tabIndex={loading||mode!=='live'?-1:0} style={{width,height:Math.ceil((size.height||640)/scale),transform:scale===1?'none':'scale('+scale+')',opacity:loading||!size.width||!size.height?0:1,pointerEvents:loading||!size.width||!size.height?'none':'auto'}} onLoad={()=>{setLoading(false);setTimedOut(false);window.dispatchEvent(new Event('pts:preview-ready'))}} onError={()=>{setLoading(false);setTimedOut(true);setMode('gallery')}}/>
      </div>
      {loading&&<div className="pts-browser-loading">
       {poster?<img className="pts-browser-poster" src={poster} alt={'Збережене прев’ю '+project.name} decoding="async" loading="eager" fetchPriority="high"/>:<div className="pts-browser-empty"><strong>{project.name}</strong><span>PTS / WEBSITE PREVIEW</span></div>}
@@ -143,7 +95,7 @@ export default function ProjectGallery({project,scrollRef}:{project:WebsitePortf
     </div>
     <div className="pts-browser-footer"><span><i className={loading?'is-loading':''}/>{loading?'ПІДКЛЮЧЕННЯ':'IFRAME PREVIEW'}</span><span>Демонстрація · не вводьте персональні дані.</span><button type="button" onClick={showGallery}>Не відображається? <ArrowIcon/></button><a href={project.url} target="_blank" rel="noopener noreferrer">Відкрити сайт <ArrowIcon/></a></div>
    </div>}{(mode==='gallery'||!valid)&&<div ref={staticScroll} className="pts-browser-static"><div className="ref-gallery-content">{framePolicy==='blocked'&&<p role="status" className="ref-portfolio-gallery-note">Сайт забороняє вбудований перегляд. Доступні збережені скриншоти та оригінальний сайт.</p>}
-    {images.length?images.map((src,i)=><figure key={src} className="ref-gallery-frame"><img src={src} alt={project.name+' — '+(i===0?'головна сторінка':'секція '+(i+1))} width={1600} height={1000} decoding="async" loading={i<2?'eager':'lazy'}/><canvas className="pts-gallery-warp" aria-hidden="true"/></figure>):<div className="ref-portfolio-gallery-note">Прев’ю проєкту тимчасово недоступне.</div>}
+    {images.length?images.map((src,i)=><figure key={src} className="ref-gallery-frame"><img src={src} alt={project.name+' — '+(i===0?'головна сторінка':'секція '+(i+1))} width={1600} height={1000} decoding="async" loading={i<2?'eager':'lazy'}/></figure>):<div className="ref-portfolio-gallery-note">Прев’ю проєкту тимчасово недоступне.</div>}
     <a className="ref-gallery-visit" href={project.url} target="_blank" rel="noopener noreferrer">ВІДКРИТИ ВЕБСАЙТ <ArrowIcon/></a>
    </div></div>}
   </div>

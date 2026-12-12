@@ -204,3 +204,38 @@ html.pts-zero-gravity .ref-project-dialog[open]{filter:invert(1)}
  .ref-orbit-live .ref-orbit-card img,.ref-orbit-live .ref-orbit-card:hover img{box-shadow:0 6px 17px #1616161a;transition:none}
 }
 @media(prefers-reduced-motion:reduce){.ref-orbit-live .ref-spiral-king .ref-king-fallback .ref-brand-king{transform:none!important}}
+
+/* Project focus: explicit viewport geometry; the dialog never overflows its right edge. */
+.ref-orbit-live .ref-figure.ref-spiral-king{transform:translateX(var(--focus-x,0px)) scale(var(--focus-scale,1));transform-origin:50% 50%;will-change:transform}
+.ref-orbit-live .ref-spiral-king .ref-king-canvas,.ref-orbit-live .ref-spiral-king .ref-king-fallback .ref-brand-king{transform:none!important}
+.ref-orbit-live[data-project-focus=true] .ref-orbit-card{visibility:hidden!important;pointer-events:none!important}
+.ref-orbit-live[data-project-focus=true] .ref-orbit-diffusion{opacity:0}
+.ref-orbit-live[data-project-focus=true] .ref-left-note,.ref-orbit-live[data-project-focus=true] .ref-featured{opacity:0;pointer-events:none}
+.ref-project-dialog[open]{box-sizing:border-box;position:fixed;inset:0 2vw 0 auto;margin:auto 0;max-inline-size:calc(100vw - 4vw);width:min(72vw,1600px);height:min(88dvh,1000px);max-height:calc(100dvh - 24px);overflow:hidden;transform:none!important}
+.ref-project-dialog[open] .ref-project-panel{box-sizing:border-box;width:100%;max-width:100%;height:100%;min-width:0;min-height:0;display:grid;grid-template-columns:minmax(0,27%) minmax(0,73%);grid-template-rows:minmax(0,1fr);overflow:hidden}
+.ref-project-dialog .ref-project-info{min-width:0;width:100%;padding:clamp(18px,2vw,36px);overflow:auto}
+.ref-project-dialog .ref-project-info h2{font-size:clamp(22px,2.45vw,46px);line-height:1.03;overflow-wrap:anywhere;word-break:normal}
+.ref-project-dialog .ref-project-meta{grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:8px}
+.ref-project-dialog .ref-project-meta>*{min-width:0;overflow-wrap:anywhere}
+.ref-project-dialog .ref-project-gallery.pts-browser-gallery{box-sizing:border-box;width:100%;max-width:100%;min-width:0;min-height:0;padding:12px 12px 12px 0;overflow:hidden}
+.ref-project-dialog .pts-browser{width:100%;max-width:100%;min-width:0;min-height:0}
+.ref-project-dialog .pts-browser-viewport{width:100%;max-width:100%;min-width:0}
+.ref-project-dialog[open] .ref-project-info,.ref-project-dialog[open] .pts-browser:not(.pts-browser-expanded){animation:none!important}
+.ref-project-dialog .pts-browser-static .ref-gallery-frame img{opacity:1!important;transform:none!important;object-fit:contain;aspect-ratio:auto}
+.ref-project-dialog .pts-browser-static .pts-gallery-warp{display:none!important}
+.ref-project-dialog[open]:has(.pts-browser-expanded){inset:0;margin:0;width:100vw;max-inline-size:100vw;height:100dvh;max-height:100dvh;border-radius:0}
+.ref-project-dialog:has(.pts-browser-expanded) .ref-project-panel,.ref-project-dialog:has(.pts-browser-expanded) .ref-project-gallery{overflow:visible}
+@media(max-width:1023px){
+ .ref-project-dialog[open]{inset:0;margin:auto;width:calc(100vw - 20px);max-inline-size:calc(100vw - 20px);height:calc(100dvh - 24px);max-height:calc(100dvh - 24px)}
+ .ref-project-dialog[open] .ref-project-panel{grid-template-columns:minmax(0,27%) minmax(0,73%)}
+}
+@media(max-width:768px){
+ .ref-project-dialog[open]{inset:0;margin:0;width:100vw;max-inline-size:100vw;height:100dvh;max-height:100dvh;border-radius:0}
+ .ref-project-dialog[open] .ref-project-panel{display:flex;flex-direction:column}
+ .ref-project-dialog .ref-project-info{flex:0 0 auto;max-height:30dvh;padding:12px 16px;overflow:auto}
+ .ref-project-dialog .ref-project-info h2{font-size:clamp(23px,6.5vw,32px)}
+ .ref-project-dialog .ref-project-info>p{margin-top:5px}
+ .ref-project-dialog .ref-project-meta{padding:8px 0 0}
+ .ref-project-dialog .ref-project-gallery.pts-browser-gallery{flex:1 1 0;min-height:0;padding:6px 8px max(8px,env(safe-area-inset-bottom,0px))}
+}
+@media(prefers-reduced-motion:reduce){.ref-orbit-live .ref-figure.ref-spiral-king{transform:none!important}}
