@@ -7,15 +7,8 @@ import {performanceCases} from '@/lib/performance-cases'
 import {projects} from '@/lib/projects'
 
 import {SharedKingAnchor,useSharedKingAnchor,initialKingYaw,kingTransitionActive} from '@/components/motion/SharedKing'
-const art:Record<string,string>={
- 'cyprus-real-estate':'/redesign/catalog-villa.webp',
- 'cottage-town':'/redesign/catalog-houses.webp',
- 'renovation-usa':'/redesign/catalog-renovation.webp',
- 'reset-clinic':'/redesign/catalog-reception.webp',
- 'the-camp':'/portfolio/gallery/the-camp-hero.jpg',
- 'aqua-crystal':'/portfolio/gallery/aqua-crystal-hero.jpg',
- 'mk-invest':'/portfolio/gallery/mk-invest-hero.jpg'
-}
+const logos:Record<string,string>={'reset-clinic':'/case-logos/reset-clinic.webp','the-camp':'/case-logos/the-camp.webp','aqua-crystal':'/case-logos/aqua-crystal.svg','mk-invest':'/case-logos/mk-invest.png'}
+function CaseBrand({slug,name}:{slug:string;name:string}){const [failed,setFailed]=useState(false);const src=logos[slug];return <div className="co-case-brand">{src&&!failed?<img src={src} alt={name} draggable={false} onError={()=>setFailed(true)}/>:<span className="co-case-wordmark">{name}</span>}</div>}
 const records=[...performanceCases,...projects.filter(p=>!performanceCases.some(c=>c.slug===p.slug))]
 const order=['reset-clinic','mk-invest','aqua-crystal','the-camp','renovation-usa','cyprus-real-estate','cottage-town']
 const cases=[...order.flatMap(slug=>records.filter(p=>p.slug===slug)),...records.filter(p=>!order.includes(p.slug))]
@@ -87,17 +80,14 @@ export default function CaseOrbit(){
   <h1>КЕЙСИ<span>.</span></h1>
   <div className="co-case-floor" aria-hidden="true"/>
   <div className="co-case-plinth" aria-hidden="true"><i/><b/></div>
-  <svg className="co-case-orbit-line" viewBox="0 0 1600 720" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="co-orbit-stroke" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#ffffff" stopOpacity=".2"/><stop offset=".55" stopColor="#ffffff"/><stop offset="1" stopColor="#ffffff" stopOpacity=".75"/></linearGradient></defs><ellipse cx="805" cy="372" rx="733" ry="146" transform="rotate(-5 805 372)" fill="none" stroke="url(#co-orbit-stroke)" strokeWidth="2.5" vectorEffect="non-scaling-stroke"/></svg>
+  <svg className="co-case-orbit-line" viewBox="0 0 1600 720" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="co-orbit-stroke" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#b9b9b9" stopOpacity=".2"/><stop offset=".55" stopColor="#c8c8c8"/><stop offset="1" stopColor="#b9b9b9" stopOpacity=".6"/></linearGradient></defs><ellipse cx="805" cy="372" rx="733" ry="146" transform="rotate(-5 805 372)" fill="none" stroke="url(#co-orbit-stroke)" strokeWidth="2.5" vectorEffect="non-scaling-stroke"/></svg>
   <div className="co-case-king" aria-hidden="true">
    <SharedKingAnchor target={kingTarget}/>
   </div>
   <div className="co-case-cards">{cases.map((p,i)=>{
    const s=slot(i,active)
    return <TransitionLink key={p.slug} href={'/cases/'+p.slug} className="co-case-card" data-case-entry="true" data-slot={s} aria-label={'Детальніше: '+p.name} tabIndex={Math.abs(s)>2?-1:0} onClick={click} draggable={false}>
-    <img src={art[p.slug]||p.art} alt="" draggable={false} decoding="async"/>
-    <span className="co-case-card-shade"/>
-    <span className="co-case-card-title">{p.name}</span><span className="co-case-card-arrow"><ArrowIcon/></span>
-    <span className="co-case-illustration">Ілюстрація</span>
+    <CaseBrand slug={p.slug} name={p.name}/><span className="co-case-card-arrow"><ArrowIcon/></span>
    </TransitionLink>
   })}</div>
   <div className="co-case-controls">

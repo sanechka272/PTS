@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 88" role="img" aria-labelledby="title desc">
+  <title id="title">Aqua Crystal</title>
+  <desc id="desc">Aqua Crystal water delivery logo</desc>
+  <defs>
+    <linearGradient id="drop" x1="8" y1="6" x2="66" y2="78" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#c9f1f4"/>
+      <stop offset=".48" stop-color="#0a8391"/>
+      <stop offset="1" stop-color="#07606b"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(4 4)">
+    <path d="M38 2C50.5 18.7 62 30.7 62 46.2 62 60.8 51.4 71 38 71S14 60.8 14 46.2C14 30.7 25.5 18.7 38 2Z" fill="url(#drop)"/>
+    <path d="M28.6 51.2 36.6 29h3.9l7.9 22.2h-5.2l-1.4-4.4h-6.8l-1.4 4.4h-5Zm7.6-8.6h4.3L38.4 36l-2.2 6.6Z" fill="#fff"/>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="92" y="39" fill="#0b252b" font-size="28" font-weight="800" letter-spacing="5">AQUA</text>
+    <text x="92" y="67" fill="#0a8391" font-size="22" font-weight="700" letter-spacing="7">CRYSTAL</text>
+  </g>
+</svg>

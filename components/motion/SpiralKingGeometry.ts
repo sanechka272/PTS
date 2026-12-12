@@ -6,8 +6,8 @@ export function createSpiralKing(){
  const model=new THREE.Group()
  model.name='PTS Spiral King'
  const material=new THREE.MeshPhysicalMaterial({
-  name:'Black satin ceramic',color:0x070707,metalness:.28,roughness:.34,
-  clearcoat:.25,clearcoatRoughness:.32,envMapIntensity:.85
+  name:'Black satin ceramic',color:0x070707,metalness:.36,roughness:.24,
+  clearcoat:.65,clearcoatRoughness:.2,envMapIntensity:1.15
  })
  const add=(g:THREE.BufferGeometry,name:string)=>{
   const mesh=new THREE.Mesh(g,material);mesh.name=name;model.add(mesh);return mesh

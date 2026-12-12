@@ -24,3 +24,6 @@ html[data-pts-king-transfer] .co-case-orbit:not(.pts-king-scene-snapshot) *,html
 
 /* Never paint a flat stand-in during ordinary WebGL initialization. */
 .pts-king-placeholder{display:none!important}.pts-shared-king-canvas{opacity:0;transition:opacity .18s ease-out}.pts-shared-king-canvas.is-ready{opacity:1}.pts-shared-king-fallback{opacity:1;visibility:visible}
+
+/* No 2D king, even on WebGL failure. */
+.pts-shared-king-fallback,.pts-king-placeholder{display:none!important}.pts-shared-king-canvas{opacity:0;transition:none}.pts-shared-king-canvas.is-ready{opacity:1}.pts-king-retry{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:1px solid #aaa;border-radius:99px;background:#fff;color:#111;font:600 13px Arial;padding:12px 18px;white-space:nowrap;pointer-events:auto;cursor:pointer}

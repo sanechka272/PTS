@@ -192,7 +192,7 @@ export default function SharedKingLayer(){
  const pathname=usePathname()
  const previous=useRef(pathname)
  const [container,setContainer]=useState<HTMLDivElement|null>(null)
- const [ready,setReady]=useState(false),[failed,setFailed]=useState(false)
+ const [ready,setReady]=useState(false),[failed,setFailed]=useState(false),[retry,setRetry]=useState(0)
  const onReady=useCallback(()=>setReady(true),[])
  const onFailure=useCallback(()=>{setReady(false);setFailed(true)},[])
  useLayoutEffect(()=>{
@@ -213,5 +213,5 @@ export default function SharedKingLayer(){
   return()=>window.removeEventListener('popstate',pop)
  },[])
  if(!container||!isKingRoute(pathname))return null
- return createPortal(<>{failed&&<img src="/brand/spiral-king.svg" className="pts-shared-king-fallback" alt=""/>}{!failed&&<div className={'pts-shared-king-canvas'+(ready?' is-ready':'')}><King motion={pose} onReady={onReady} onFailure={onFailure}/></div>}</>,container)
+ return createPortal(<><div className={'pts-shared-king-canvas'+(ready?' is-ready':'')}><King key={retry} motion={pose} onReady={onReady} onFailure={onFailure}/></div>{failed&&<button className="pts-king-retry" type="button" onClick={()=>{setFailed(false);setRetry(n=>n+1)}}>Відновити 3D ↻</button>}</>,container)
 }
