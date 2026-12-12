@@ -1,9 +1,8 @@
 'use client'
 import ArrowIcon from '@/components/ArrowIcon'
 import {useRef,useState,useEffect,useCallback} from 'react'
-import dynamic from 'next/dynamic'
 import type {RibbonMotion} from './RibbonModel'
-const RibbonModel=dynamic(()=>import('./RibbonModel'),{ssr:false})
+import {SharedKingAnchor,useSharedKingAnchor,initialKingYaw} from './SharedKing'
 import {gsap,useGSAP} from '@/lib/gsap'
 import {websitePortfolio as sites} from '@/lib/website-portfolio'
 import ProjectGallery from './ProjectGallery'
@@ -100,10 +99,8 @@ function ChessFigure(){return <svg className="ref-figure-svg" viewBox="0 0 400 7
 export default function SiteOrbit(){
  const root=useRef<HTMLElement>(null),stage=useRef<HTMLDivElement>(null),figure=useRef<HTMLDivElement>(null),dialog=useRef<HTMLDialogElement>(null),gallery=useRef<HTMLDivElement>(null)
  const figureFraming=useRef({zoom:.84,offset:0})
- const kingMotion=useRef<RibbonMotion>({yaw:.72,roll:-.085,pitch:.12,zoom:1})
- const [modelEnabled,setModelEnabled]=useState(false),[modelReady,setModelReady]=useState(false),[modelFailed,setModelFailed]=useState(false)
- const onModelReady=useCallback(()=>setModelReady(true),[])
- const onModelFailure=useCallback(()=>{setModelFailed(true);setModelReady(false)},[])
+ const kingTarget=useRef<HTMLDivElement>(null)
+ const kingMotion=useRef<RibbonMotion>({yaw:initialKingYaw(.72),roll:-.085,pitch:.12,zoom:1})
 
  const approach=useRef(0),chooseTimer=useRef<ReturnType<typeof setTimeout>|null>(null)
  const chooseProject=useCallback((i:number)=>{if(chooseTimer.current!==null||modal.current)return;const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;approach.current=1;root.current?.setAttribute('data-project-focus','true');if(reduced){setSelected(i);return}chooseTimer.current=setTimeout(()=>{chooseTimer.current=null;setSelected(i)},360)},[])
@@ -162,7 +159,6 @@ export default function SiteOrbit(){
    const nav=navigator as Navigator&{deviceMemory?:number}
    const mobile=window.matchMedia('(max-width:768px)').matches
    const capable=(nav.hardwareConcurrency||8)>=(mobile?6:4)&&(nav.deviceMemory||8)>=(mobile?4:4)
-   setModelEnabled(true)
    const cards=Array.from(area.querySelectorAll<HTMLElement>('.ref-orbit-card'))
    const diffusion=area.querySelector<HTMLCanvasElement>('.ref-orbit-diffusion')
    const light=mobile?null:diffusion?.getContext('2d')
@@ -181,6 +177,7 @@ export default function SiteOrbit(){
 
    const step=.155
    const span=slides.length*step
+   const startYaw=kingMotion.current.yaw
    let ribbonTravel=0,previousPosition=position,previousTwist=twist
    // Compute the framing against the same right-aligned panel geometry used by CSS.
    // Once open, measure the actual panel edge; keep the sculpture clear of it.
@@ -279,8 +276,8 @@ export default function SiteOrbit(){
     ribbonTravel+=wrap(position-previousPosition+span/2,span)-span/2
     ribbonTravel+=(twist-previousTwist)*.12
     previousPosition=position;previousTwist=twist
-    km.yaw=.72+ribbonTravel/step*.48
-    km.pitch=.12+.035*Math.sin(km.yaw-.72)
+    km.yaw=startYaw+ribbonTravel/step*.48
+    km.pitch=.12
     km.roll=-.085
     figure.current?.style.setProperty('--ribbon-yaw',km.yaw+'rad')
 
@@ -415,7 +412,7 @@ export default function SiteOrbit(){
    area.addEventListener('pointerdown',down);area.addEventListener('pointermove',move,{passive:false});area.addEventListener('pointerup',end);area.addEventListener('pointercancel',end);area.addEventListener('lostpointercapture',end);el.addEventListener('keydown',key)
    area.addEventListener('touchstart',touchStart,{passive:true});area.addEventListener('touchmove',touchMove,{passive:false});area.addEventListener('touchend',touchEnd,{passive:false});area.addEventListener('touchcancel',touchEnd,{passive:false})
    gsap.ticker.add(tick);draw()
-   return()=>{disposed=true;ro.disconnect();io.disconnect();window.removeEventListener('resize',resize);el.style.removeProperty('--orbit-header-space');gsap.ticker.remove(tick);el.removeEventListener('wheel',wheel,true);area.removeEventListener('pointerdown',down);area.removeEventListener('pointermove',move);area.removeEventListener('pointerup',end);area.removeEventListener('pointercancel',end);area.removeEventListener('lostpointercapture',end);area.removeEventListener('touchstart',touchStart);area.removeEventListener('touchmove',touchMove);area.removeEventListener('touchend',touchEnd);area.removeEventListener('touchcancel',touchEnd);el.removeEventListener('keydown',key);el.classList.remove('ref-orbit-live');setModelEnabled(false);setModelReady(false);delete area.dataset.dragging;cards.forEach(c=>{c.removeAttribute('tabindex');c.style.pointerEvents='';c.style.visibility='';c.style.transform='';c.style.opacity='';c.style.zIndex=''});actions.current={choose:i=>setSelected(i),gravity:v=>setFloating(v),step:()=>{}}}
+   return()=>{disposed=true;ro.disconnect();io.disconnect();window.removeEventListener('resize',resize);el.style.removeProperty('--orbit-header-space');gsap.ticker.remove(tick);el.removeEventListener('wheel',wheel,true);area.removeEventListener('pointerdown',down);area.removeEventListener('pointermove',move);area.removeEventListener('pointerup',end);area.removeEventListener('pointercancel',end);area.removeEventListener('lostpointercapture',end);area.removeEventListener('touchstart',touchStart);area.removeEventListener('touchmove',touchMove);area.removeEventListener('touchend',touchEnd);area.removeEventListener('touchcancel',touchEnd);el.removeEventListener('keydown',key);el.classList.remove('ref-orbit-live');delete area.dataset.dragging;cards.forEach(c=>{c.removeAttribute('tabindex');c.style.pointerEvents='';c.style.visibility='';c.style.transform='';c.style.opacity='';c.style.zIndex=''});actions.current={choose:i=>setSelected(i),gravity:v=>setFloating(v),step:()=>{}}}
   })
   return()=>mm.revert()
  },{scope:root})
@@ -424,13 +421,13 @@ export default function SiteOrbit(){
  const cancelWarm=()=>{if(warmTimer.current!==null){clearTimeout(warmTimer.current);warmTimer.current=null}}
  const scheduleWarm=(url:string)=>{cancelWarm();warmTimer.current=setTimeout(()=>warmProject(url),220)}
  useEffect(()=>()=>{if(warmTimer.current!==null)clearTimeout(warmTimer.current)},[])
+ useSharedKingAnchor('/sites',kingTarget,kingMotion)
  return <section ref={root} className="ref-orbit" aria-label="Портфоліо сайтів" data-lenis-prevent>
   <h1 className="ref-sr-only">Наші сайти — PTS Cooperation</h1>
   <div className="ref-orbit-stage" ref={stage}>
    <canvas className="ref-orbit-diffusion" aria-hidden="true"/>
    <div className="ref-figure ref-spiral-king" ref={figure}>
-    <div className={'ref-king-fallback'+(modelReady?' is-hidden':'')} aria-hidden="true"><img className="ref-brand-king" src="/brand/spiral-king.svg" alt="" decoding="async"/></div>
-    {modelEnabled&&!modelFailed&&<div className={'ref-king-canvas'+(modelReady?' is-ready':'')} aria-hidden="true"><RibbonModel motion={kingMotion} onReady={onModelReady} onFailure={onModelFailure}/></div>}
+    <SharedKingAnchor target={kingTarget}/>
    </div>
    {slides.map((slide,i)=>{const p=sites[slide.project];return <a key={slide.id} className="ref-orbit-card" href={p.url} target="_blank" rel="noopener noreferrer" aria-label={'Переглянути '+p.name} onPointerEnter={e=>{if(e.pointerType==='mouse')scheduleWarm(p.url)}} onPointerLeave={cancelWarm} onFocus={()=>scheduleWarm(p.url)} onBlur={cancelWarm} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();if(blocked.current){blocked.current=false;return}cancelWarm();warmProject(p.url);clickRect.current=e.currentTarget.getBoundingClientRect();chooseProject(slide.project)}}>{slide.image?<img src={slide.image} alt={'Сайт '+p.name} width={640} height={400} draggable={false} decoding="async" loading="lazy"/>:<div className="ref-portfolio-no-preview"><strong>{p.name}</strong><span>ВЕБСАЙТ <ArrowIcon/></span></div>}<span className="ref-card-label"><span>{p.name} <ArrowIcon/></span></span></a>})}
   </div>

@@ -1,5 +1,4 @@
 'use client'
-import dynamic from 'next/dynamic'
 import {useCallback,useEffect,useRef,useState,type PointerEvent as ReactPointerEvent,type MouseEvent as ReactMouseEvent} from 'react'
 import {TransitionLink} from '@/components/motion/PageTransition'
 import ArrowIcon from '@/components/ArrowIcon'
@@ -7,7 +6,7 @@ import type {RibbonMotion} from '@/components/motion/RibbonModel'
 import {performanceCases} from '@/lib/performance-cases'
 import {projects} from '@/lib/projects'
 
-const King=dynamic(()=>import('@/components/motion/RibbonModel'),{ssr:false})
+import {SharedKingAnchor,useSharedKingAnchor,initialKingYaw} from '@/components/motion/SharedKing'
 const art:Record<string,string>={
  'cyprus-real-estate':'/redesign/catalog-villa.webp',
  'cottage-town':'/redesign/catalog-houses.webp',
@@ -25,10 +24,11 @@ const mod=(n:number,m:number)=>((n%m)+m)%m
 const slot=(i:number,active:number)=>mod(i-active+Math.floor(total/2),total)-Math.floor(total/2)
 function NavArrow({left=false}:{left?:boolean}){return <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={left?{transform:'rotate(180deg)'}:undefined}><path d="M4 12h15m-6-6 6 6-6 6"/></svg>}
 export default function CaseOrbit(){
- const [active,setActive]=useState(0),[ready,setReady]=useState(false),[failed,setFailed]=useState(false)
+ const [active,setActive]=useState(0)
  const scene=useRef<HTMLElement>(null)
- const motion=useRef<RibbonMotion>({yaw:.48,roll:0,pitch:.06,zoom:1.04})
- const angle=useRef(.48),target=useRef(.48),raf=useRef(0),lastFrame=useRef(0)
+ const kingTarget=useRef<HTMLDivElement>(null)
+ const motion=useRef<RibbonMotion>({yaw:initialKingYaw(.48),roll:-.085,pitch:.12,zoom:1})
+ const angle=useRef(motion.current.yaw),target=useRef(motion.current.yaw),raf=useRef(0),lastFrame=useRef(0)
  const gesture=useRef<{id:number;x:number;y:number;moved:boolean}|null>(null),suppressClick=useRef(0)
  const move=useCallback((delta:number)=>{
   if(!delta)return
@@ -82,16 +82,14 @@ export default function CaseOrbit(){
   try{if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId)}catch{}
  }
  const click=(e:ReactMouseEvent<HTMLAnchorElement>)=>{if(performance.now()<suppressClick.current)e.preventDefault()}
- const onReady=useCallback(()=>setReady(true),[])
- const onFailure=useCallback(()=>setFailed(true),[])
+ useSharedKingAnchor('/cases',kingTarget,motion)
  return <section ref={scene} className="co-case-orbit" aria-label="Інтерактивна галерея кейсів" data-lenis-prevent onPointerDown={down} onPointerMove={drag} onPointerUp={up} onPointerCancel={()=>{gesture.current=null}} onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowRight'?1:-1)}}}>
   <h1>КЕЙСИ<span>.</span></h1>
   <div className="co-case-floor" aria-hidden="true"/>
   <div className="co-case-plinth" aria-hidden="true"><i/><b/></div>
   <svg className="co-case-orbit-line" viewBox="0 0 1600 720" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="co-orbit-stroke" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#ffffff" stopOpacity=".2"/><stop offset=".55" stopColor="#ffffff"/><stop offset="1" stopColor="#ffffff" stopOpacity=".75"/></linearGradient></defs><ellipse cx="805" cy="372" rx="733" ry="146" transform="rotate(-5 805 372)" fill="none" stroke="url(#co-orbit-stroke)" strokeWidth="2.5" vectorEffect="non-scaling-stroke"/></svg>
   <div className="co-case-king" aria-hidden="true">
-   <img className={'co-case-fallback'+(ready&&!failed?' is-hidden':'')} src="/brand/spiral-king.svg" alt=""/>
-   {!failed&&<div className="co-case-webgl"><King motion={motion} onReady={onReady} onFailure={onFailure}/></div>}
+   <SharedKingAnchor target={kingTarget}/>
   </div>
   <div className="co-case-cards">{cases.map((p,i)=>{
    const s=slot(i,active)

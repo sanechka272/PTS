@@ -4,6 +4,8 @@ import {usePathname,useRouter} from 'next/navigation'
 import {useEffect,useRef,type ReactNode,type ComponentProps} from 'react'
 import {gsap,ScrollTrigger,useGSAP} from '@/lib/gsap'
 import {MOTION} from '@/lib/motion'
+import SharedKingLayer,{beginKingTransition,isKingPair} from './SharedKing'
+import './shared-king.css'
 
 let pending=false
 let deadline:ReturnType<typeof setTimeout>|undefined
@@ -19,6 +21,12 @@ export function TransitionLink({onClick,...props}:ComponentProps<typeof Link>){
   if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.currentTarget.hasAttribute('download')||(e.currentTarget.target&&e.currentTarget.target!=='_self'))return
   const url=new URL(e.currentTarget.href)
   if(url.origin!==window.location.origin||url.pathname===window.location.pathname||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  if(isKingPair(window.location.pathname,url.pathname)){
+   e.preventDefault()
+   beginKingTransition(window.location.pathname,url.pathname)
+   router.push(url.pathname+url.search+url.hash,{scroll:props.scroll})
+   return
+  }
   const main=document.querySelector('main')
   if(!main)return
   e.preventDefault()
@@ -35,9 +43,10 @@ export default function PageTransition({children}:{children:ReactNode}){
   let alive=true
   const main=scope.current?.querySelector('main')
   if(previous.current!==pathname){
+   const shared=isKingPair(previous.current,pathname)
    previous.current=pathname
    reset()
-   if(main&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+   if(!shared&&main&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
     gsap.fromTo(main,{opacity:0,y:16,clipPath:'inset(100% 0 0 0)'},{opacity:1,y:0,clipPath:'inset(0% 0 0 0)',duration:MOTION.enter,ease:MOTION.easeOut,clearProps:'opacity,transform,clipPath',onComplete:()=>ScrollTrigger.refresh()})
    }
   }
@@ -47,5 +56,5 @@ export default function PageTransition({children}:{children:ReactNode}){
   return()=>{alive=false;cancelAnimationFrame(frame)}
  },{scope,dependencies:[pathname],revertOnUpdate:true})
  useEffect(()=>()=>{clearTimeout(deadline);pending=false;const main=scope.current?.querySelector('main');if(main)gsap.killTweensOf(main)},[])
- return <div ref={scope}>{children}</div>
+ return <div ref={scope}>{children}<SharedKingLayer/></div>
 }
