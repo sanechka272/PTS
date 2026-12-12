@@ -1,0 +1,38 @@
+'use client'
+import {useState,useRef,useEffect} from 'react'
+import type {CSSProperties} from 'react'
+import AnimatedMetric from '@/components/motion/AnimatedMetric'
+import type {CaseMetric,CaseContent,Workstream} from '@/lib/case-content'
+import './case-overview-analytics.css'
+type Point={label:string;value:number;display?:string}
+type Plot={title:string;unit:string;points:Point[];kind:'bars'|'percent'|'count';note?:string}
+const data:Record<string,Plot[]>={
+ 'annsavi-clinic':[{title:'Від звернення до консультації',unit:'звернень',kind:'bars',points:[{label:'Ліди',value:3232},{label:'MQL',value:1674,display:'≈ 1 674'},{label:'Записи / консультації',value:634}],note:'MQL розраховано за часткою 51,79%. Записи та консультації наведено сукупно.'},{title:'Частка кваліфікованих заявок',unit:'%',kind:'percent',points:[{label:'Lead → MQL',value:51.79}]}],
+ 'cyprus-real-estate':[{title:'Якість залучення клієнтів',unit:'заявок',kind:'bars',points:[{label:'Ліди',value:3789},{label:'MQL',value:3372,display:'≈ 3 372'}],note:'Оцінка MQL за часткою 89%.'},{title:'Кваліфікація звернень',unit:'%',kind:'percent',points:[{label:'Lead → MQL',value:89},{label:'CTR',value:14.81}],note:'Показники мають різні знаменники.'},{title:'Завдатки у представленій вибірці',unit:'завдатків',kind:'count',points:[{label:'Завдатки',value:18}],note:'Не прирівнювати до продажів або місячної конверсії.'}],
+ 'aris-limassol':[{title:'Залучення та продажі квитків',unit:'результатів',kind:'bars',points:[{label:'Ліди',value:650,display:'650+'},{label:'Продажі',value:65}],note:'Показники звітного місяця. Конверсію між ними не розраховано.'},{title:'Вартість результатів',unit:'USD',kind:'bars',points:[{label:'CPL',value:11,display:'≈ $11'},{label:'CPA продажу',value:111.03,display:'$111,03'}],note:'Вартість різних типів результату.'}],
+ '811-dental-service':[{title:'Залучення пацієнтів',unit:'результатів',kind:'bars',points:[{label:'Ліди · Meta + Google',value:245},{label:'Візити · українська аудиторія',value:38}],note:'Різні аудиторії; не воронка та не розрахунок конверсії.'},{title:'Пошукова реклама',unit:'%',kind:'percent',points:[{label:'CTR Google Search',value:12.41}]}],
+ 'cottage-town':[{title:'Щомісячна лідогенерація',unit:'лідів / міс.',kind:'count',points:[{label:'Заявки',value:470,display:'470+'}]}],
+ 'renovation-usa':[{title:'Щомісячна лідогенерація',unit:'лідів / міс.',kind:'count',points:[{label:'Заявки',value:280,display:'280+'}]}]
+}
+const number=(n:number)=>n.toLocaleString('uk-UA',{maximumFractionDigits:2})
+const display=(p:Point,unit:string)=>p.display||(unit==='%'?number(p.value)+'%':unit==='USD'?'$'+number(p.value):number(p.value))
+function niceMax(n:number){const p=Math.pow(10,Math.floor(Math.log10(Math.max(n,1))));return ([1,2,2.5,5,10].find(x=>x*p>=n)||10)*p}
+function Metric({m}:{m:CaseMetric}){const chars=Array.from(m.value).length;return <div className="co-metric" style={{'--co-fit':Math.min(19,150/Math.max(1,chars))+'cqw'} as CSSProperties}><AnimatedMetric value={m.value}/><p>{m.label}</p>{m.detail&&<small>{m.detail}</small>}</div>}
+export default function CaseOverviewAnalytics({slug,metrics,outputs,work,content}:{slug:string;metrics:CaseMetric[];outputs:CaseMetric[];work:Workstream[];content:CaseContent}){
+ const plots=data[slug]||(content.funnel?.length?[{title:'Структура результатів',unit:'заявок',kind:'bars' as const,points:content.funnel.map(r=>({label:r.label,value:r.value,display:(r.approx?'≈ ':'')+number(r.value)}))}]:[])
+ const [tab,setTab]=useState(0),[active,setActive]=useState(0),[full,setFull]=useState(false)
+ const modal=useRef<HTMLDialogElement>(null)
+ const plot=plots[tab]||plots[0],point=plot?.points[active]||plot?.points[0]
+ const items=metrics.length?metrics:outputs
+ useEffect(()=>{if(!full)return;modal.current?.showModal();const old=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{document.body.style.overflow=old}},[full])
+ const max=plot?(plot.kind==='percent'?100:niceMax(Math.max(...plot.points.map(p=>p.value)))):1
+ function download(){const rows=[['Показник','Значення'],...items.map(m=>[m.label,m.value]),...plots.flatMap(q=>q.points.map(p=>[q.title+' / '+p.label,display(p,q.unit)]))];const csv=rows.map(r=>r.map(v=>'"'+v.replaceAll('"','""')+'"').join(',')).join('\n');const url=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=slug+'-results.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+ const body=<div className="co-dashboard">
+ <header className="co-head"><div><p className="cx-tag">04 / РЕЗУЛЬТАТИ</p><h2>{metrics.length?'РЕЗУЛЬТАТИ':'РЕАЛІЗОВАНІ'} <em>{metrics.length?'КАМПАНІЙ.':'РІШЕННЯ.'}</em></h2>{content.analyticsPeriod&&<p>{content.analyticsPeriod}</p>}</div><div className="co-controls">{items.length>0&&<button onClick={download}>↓ Експорт CSV</button>}<button onClick={()=>setFull(!full)} aria-label={full?'Закрити':'На весь екран'}>{full?'×':'⤢'}</button></div></header>
+ {items.length>0&&<div className="co-metrics">{items.map(m=><Metric key={m.label} m={m}/>)}</div>}
+ {plot?<div className="co-panel co-plot-panel"><div className="co-panel-head"><div><p className="cx-tag">АНАЛІТИКА</p><h3>{plot.title}</h3></div><div className="co-tabs" role="group" aria-label="Показники">{plots.map((q,i)=><button aria-pressed={tab===i} key={q.title} onClick={()=>{setTab(i);setActive(0)}}>{q.title}</button>)}</div></div>
+ {plot.kind==='count'?<div className="co-count"><div className="co-count-orbit" aria-hidden="true"><i/><i/><i/></div><div><AnimatedMetric value={display(point,plot.unit)}/><p>{plot.unit}</p></div><span>Щомісячний показник</span></div>:plot.kind==='percent'?<div className="co-rings" key={tab}>{plot.points.map((r,i)=><button key={r.label} className="co-ring-item" aria-pressed={i===active} onClick={()=>setActive(i)}><span className="co-ring" style={{'--co-percent':r.value+'%'} as CSSProperties}><span><AnimatedMetric value={display(r,plot.unit)}/></span></span><b>{r.label}</b></button>)}</div>:<div className="co-bars" key={tab}><div className="co-y-axis">{Array.from({length:5},(_,i)=><span key={i}>{number(max*(1-i/4))}</span>)}</div><div className="co-bar-grid">{plot.points.map((r,i)=><button aria-label={r.label+': '+display(r,plot.unit)} aria-pressed={i===active} onMouseEnter={()=>setActive(i)} onFocus={()=>setActive(i)} onClick={()=>setActive(i)} key={r.label}><span className="co-bar-value" style={{bottom:Math.min(89,r.value/max*100)+'%'}}>{display(r,plot.unit)}</span><i style={{height:r.value/max*100+'%',animationDelay:i*.12+'s'}}/><span className="co-x-label">{r.label}</span></button>)}</div></div>}
+ <div className="co-selected" aria-live="polite"><span>{point.label}</span><strong>{display(point,plot.unit)}</strong><small>{plot.unit}</small></div>{plot.note&&<p className="co-note">{plot.note}</p>}</div>:work.length>0?<div className="co-panel co-delivery"><div className="co-panel-head"><div><p className="cx-tag">DIGITAL DELIVERY</p><h3>Що реалізовано</h3></div><small>Напрями роботи, не рекламні KPI</small></div><div className="co-flow">{work.map((w,i)=><button key={i} aria-pressed={active===i} onClick={()=>setActive(i)}><span>{String(i+1).padStart(2,'0')}</span><b>{w.label}</b><i>↗</i></button>)}</div>{work[active]&&<div className="co-flow-detail" key={active}><h3>{work[active].title}</h3><p>{work[active].text}</p>{work[active].points.length>0&&<ul>{work[active].points.map(x=><li key={x}>{x}</li>)}</ul>}</div>}</div>:null}
+ {content.analyticsNote&&<p className="co-note">{content.analyticsNote}</p>}</div>
+ return full?<dialog ref={modal} className="co-dialog" aria-label="Результати проєкту" onCancel={()=>setFull(false)}>{body}</dialog>:body
+}
