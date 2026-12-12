@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 760"><title>PTS Spiral King</title><defs>
+<linearGradient id="body" x1="0" y1=".15" x2="1" y2=".75"><stop stop-color="#090909"/><stop offset=".28" stop-color="#292929"/><stop offset=".52" stop-color="#101010"/><stop offset=".82" stop-color="#080808"/><stop offset="1" stop-color="#414141"/></linearGradient>
+<linearGradient id="band" x1="0" y1="0" x2="1" y2=".8"><stop stop-color="#080808"/><stop offset=".28" stop-color="#1b1b1b"/><stop offset=".55" stop-color="#3d3d3d"/><stop offset=".75" stop-color="#151515"/><stop offset="1" stop-color="#050505"/></linearGradient>
+<linearGradient id="rear"><stop stop-color="#111"/><stop offset=".55" stop-color="#2c2c2c"/><stop offset="1" stop-color="#090909"/></linearGradient>
+</defs><g stroke-linejoin="round"><path d="M171 31L205 20 236 31 236 77 277 77 284 87 284 120 236 120 236 169 187 169 187 120 135 120 135 87 171 77Z" fill="url(#body)" stroke="#191919"/><path d="M109 164C109 126 311 126 311 164L264 250Q210 280 157 250Z" fill="url(#body)" stroke="#454545" stroke-width="1"/><ellipse cx="210" cy="164" rx="101" ry="27" fill="#111" stroke="#4b4b4b"/>
+<path d="M156 249C291 216 338 300 292 334C242 365 105 382 105 421C105 451 145 466 178 475L153 520C47 492 37 431 82 389C145 333 294 318 279 285C269 260 210 255 156 274Z" fill="url(#rear)"/>
+<path d="M160 244C260 251 265 319 228 391C194 460 169 549 270 650L152 650C91 560 167 458 183 383C196 316 154 291 160 244Z" fill="url(#body)"/>
+<path d="M138 274C187 244 257 267 291 298C309 314 300 335 282 350C230 393 128 429 101 463C77 491 91 515 135 532L108 572C49 548 49 498 74 456C113 393 228 359 272 315C288 297 207 274 138 288Z" fill="url(#band)" stroke="#444" stroke-width="1"/>
+<path d="M110 550C153 525 252 511 300 475L300 523C273 559 160 591 117 628C99 644 113 656 149 666L126 694C73 681 73 648 89 622C116 580 224 548 257 528C194 550 148 568 110 586Z" fill="url(#band)" stroke="#393939" stroke-width="1"/>
+<path d="M111 663C111 638 309 638 309 663L323 686Q210 721 97 686Z" fill="url(#body)"/><path d="M95 680Q210 707 325 680L335 698 335 722Q210 753 85 722L85 698Z" fill="url(#body)" stroke="#353535"/><ellipse cx="210" cy="699" rx="125" ry="23" fill="url(#body)" opacity=".55"/>
+</g></svg>

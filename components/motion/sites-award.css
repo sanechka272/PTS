@@ -188,3 +188,19 @@ html.pts-zero-gravity .ref-project-dialog[open]{filter:invert(1)}
  .ref-orbit-live .ref-orbit-card{touch-action:none;transition:none}
  .ref-orbit-live .ref-orbit-card img{transition:none;pointer-events:none}
 }
+
+/* Spiral king and rounded portfolio cards, only on the Sites scene. */
+.ref-orbit-live .ref-figure.ref-spiral-king{width:min(37vw,62svh,650px);height:min(73svh,86%);left:50%;top:50%;overflow:visible;pointer-events:none;filter:none}
+.ref-orbit-live .ref-spiral-king .ref-king-canvas{overflow:visible}
+.ref-orbit-live .ref-spiral-king .ref-king-fallback .ref-brand-king{width:100%;height:100%;object-fit:contain;transform:translateX(var(--camera-shift,0px)) scale(var(--camera-scale,1))}
+.ref-orbit-live .ref-orbit-card{border-radius:clamp(14px,1.45vw,30px);background:transparent;overflow:visible;box-shadow:none}
+.ref-orbit-live .ref-orbit-card img,.ref-orbit-live .ref-orbit-card .ref-portfolio-no-preview{display:block;border-radius:inherit;box-shadow:0 12px 30px #16161619,0 2px 7px #1616160d;outline:1px solid #11111108;outline-offset:-1px}
+.ref-orbit-live .ref-orbit-card:hover img,.ref-orbit-live .ref-orbit-card:focus-visible img{box-shadow:0 16px 34px #16161626,0 0 0 1px #1111111a}
+.ref-orbit-live .ref-orbit-card .ref-card-label{border-radius:0 0 clamp(14px,1.45vw,30px) clamp(14px,1.45vw,30px)}
+.ref-orbit:not(.ref-orbit-live) .ref-orbit-card img{border-radius:16px}
+@media(max-width:768px){
+ .ref-orbit-live .ref-figure.ref-spiral-king{width:min(77vw,58svh,355px);height:min(70%,425px);top:49%;left:50%;z-index:116}
+ .ref-orbit-live .ref-orbit-card{border-radius:clamp(11px,3.7vw,18px)}
+ .ref-orbit-live .ref-orbit-card img,.ref-orbit-live .ref-orbit-card:hover img{box-shadow:0 6px 17px #1616161a;transition:none}
+}
+@media(prefers-reduced-motion:reduce){.ref-orbit-live .ref-spiral-king .ref-king-fallback .ref-brand-king{transform:none!important}}

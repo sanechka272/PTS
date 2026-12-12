@@ -2,7 +2,7 @@
 import {Canvas,useFrame,useThree} from '@react-three/fiber'
 import {Component,Suspense,useEffect,useMemo,useRef,useState,type ReactNode,type RefObject} from 'react'
 import * as THREE from 'three'
-import {createGlassRibbon} from './GlassRibbonGeometry'
+import {createSpiralKing} from './SpiralKingGeometry'
 
 export type RibbonMotion={yaw:number;roll:number;pitch:number;zoom?:number;requestRender?:()=>void}
 type Props={motion:RefObject<RibbonMotion>;onReady:()=>void;onFailure:()=>void}
@@ -50,7 +50,7 @@ function Studio(){
 }
 function Ribbon({motion,onReady,onFailure}:Props){
  const group=useRef<THREE.Group>(null)
- const model=useMemo(createGlassRibbon,[])
+ const model=useMemo(createSpiralKing,[])
  useEffect(()=>()=>{const materials=new Set<THREE.Material>();model.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>materials.add(m))}});materials.forEach(m=>m.dispose())},[model])
  const ready=useRef(false)
  const slow=useRef(0),last=useRef(0),reduced=useRef(false),samples=useRef<number[]>([])
@@ -59,11 +59,12 @@ function Ribbon({motion,onReady,onFailure}:Props){
   if(!(camera instanceof THREE.PerspectiveCamera))return
   // Fit to both dimensions, with a safe margin for tilted silhouettes and narrow canvases.
   // Fit a full bounding sphere at every yaw, including the maximum project zoom.
-  const sphere=new THREE.Box3().setFromObject(model).getBoundingSphere(new THREE.Sphere())
+  const bounds=new THREE.Box3().setFromObject(model),dims=bounds.getSize(new THREE.Vector3())
+  // The sculpture is tall, not spherical: fit its real silhouette at every yaw.
+  const radius=Math.max(dims.x,dims.z)*.53,halfH=dims.y*.5
   const vfov=THREE.MathUtils.degToRad(camera.fov/2),aspect=Math.max(.15,size.width/Math.max(1,size.height))
-  const halfFov=Math.min(vfov,Math.atan(Math.tan(vfov)*aspect))
-  const compact=window.matchMedia('(max-width:768px)').matches
-  const distance=sphere.radius/Math.sin(halfFov)*(compact?1.03:1.16)
+  const tanV=Math.tan(vfov),tanH=tanV*aspect
+  const distance=Math.max((halfH+radius*.18)/tanV,(radius+halfH*.11)/tanH)*1.04+radius*.65
   camera.position.set(0,.035,distance);camera.lookAt(0,0,0);camera.updateProjectionMatrix();invalidate()
  },[camera,size.width,size.height,model,invalidate])
  useEffect(()=>{
@@ -82,7 +83,7 @@ function Ribbon({motion,onReady,onFailure}:Props){
   if(dt>28&&dt<140)slow.current++;else slow.current=Math.max(0,slow.current-1)
   if(slow.current>22&&!reduced.current){reduced.current=true;setDpr(Math.min(1,gl.getPixelRatio()))}
  })
- return <group ref={group} rotation={[.38,.72,-.32]} dispose={null}><primitive object={model}/></group>
+ return <group ref={group} rotation={[.12,.72,-.085]} dispose={null}><primitive object={model}/></group>
 }
 export default function RibbonModel(props:Props){
  const [dpr]=useState(()=>{

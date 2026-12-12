@@ -100,7 +100,7 @@ function ChessFigure(){return <svg className="ref-figure-svg" viewBox="0 0 400 7
 export default function SiteOrbit(){
  const root=useRef<HTMLElement>(null),stage=useRef<HTMLDivElement>(null),figure=useRef<HTMLDivElement>(null),dialog=useRef<HTMLDialogElement>(null),gallery=useRef<HTMLDivElement>(null)
  const figureFraming=useRef({zoom:.84,offset:0})
- const kingMotion=useRef<RibbonMotion>({yaw:.72,roll:-.32,pitch:.38,zoom:1})
+ const kingMotion=useRef<RibbonMotion>({yaw:.72,roll:-.085,pitch:.12,zoom:1})
  const [modelEnabled,setModelEnabled]=useState(false),[modelReady,setModelReady]=useState(false),[modelFailed,setModelFailed]=useState(false)
  const onModelReady=useCallback(()=>setModelReady(true),[])
  const onModelFailure=useCallback(()=>{setModelFailed(true);setModelReady(false)},[])
@@ -255,8 +255,8 @@ export default function SiteOrbit(){
     ribbonTravel+=(twist-previousTwist)*.12
     previousPosition=position;previousTwist=twist
     km.yaw=.72+ribbonTravel/step*.48
-    km.pitch=.38+.07*Math.sin(km.yaw-.72)
-    km.roll=-.32
+    km.pitch=.12+.035*Math.sin(km.yaw-.72)
+    km.roll=-.085
     figure.current?.style.setProperty('--ribbon-yaw',km.yaw+'rad')
 
     km.requestRender?.()
@@ -402,8 +402,8 @@ export default function SiteOrbit(){
   <h1 className="ref-sr-only">Наші сайти — PTS Cooperation</h1>
   <div className="ref-orbit-stage" ref={stage}>
    <canvas className="ref-orbit-diffusion" aria-hidden="true"/>
-   <div className="ref-figure ref-ribbon-figure" ref={figure}>
-    <div className={'ref-king-fallback'+(modelReady?' is-hidden':'')} aria-hidden="true"><img className="ref-brand-king" src="/brand/glass-ribbon.svg" alt="" decoding="async"/></div>
+   <div className="ref-figure ref-spiral-king" ref={figure}>
+    <div className={'ref-king-fallback'+(modelReady?' is-hidden':'')} aria-hidden="true"><img className="ref-brand-king" src="/brand/spiral-king.svg" alt="" decoding="async"/></div>
     {modelEnabled&&!modelFailed&&<div className={'ref-king-canvas'+(modelReady?' is-ready':'')} aria-hidden="true"><RibbonModel motion={kingMotion} onReady={onModelReady} onFailure={onModelFailure}/></div>}
    </div>
    {slides.map((slide,i)=>{const p=sites[slide.project];return <a key={slide.id} className="ref-orbit-card" href={p.url} target="_blank" rel="noopener noreferrer" aria-label={'Переглянути '+p.name} onPointerEnter={e=>{if(e.pointerType==='mouse')scheduleWarm(p.url)}} onPointerLeave={cancelWarm} onFocus={()=>scheduleWarm(p.url)} onBlur={cancelWarm} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();if(blocked.current){blocked.current=false;return}cancelWarm();warmProject(p.url);clickRect.current=e.currentTarget.getBoundingClientRect();chooseProject(slide.project)}}>{slide.image?<img src={slide.image} alt={'Сайт '+p.name} width={640} height={400} draggable={false} decoding="async" loading="lazy"/>:<div className="ref-portfolio-no-preview"><strong>{p.name}</strong><span>ВЕБСАЙТ <ArrowIcon/></span></div>}<span className="ref-card-label"><span>{p.name} <ArrowIcon/></span></span></a>})}
