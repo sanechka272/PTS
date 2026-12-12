@@ -113,10 +113,17 @@ html{scroll-padding-top:calc(var(--pts-nav-height,64px) + 12px)}
  .pts-opening-index a strong{font-size:16px}
 }
 
-/* Keep Ukrainian uppercase accents clear of neighboring lines in the home hero. */
-.pts-hero-editorial .pts-hero-editorial-copy .pts-hero-heading{line-height:1.15;letter-spacing:-.025em}
-.pts-hero-editorial .pts-hero-heading>span{overflow:visible}
+/* Explicit clearance for Oswald's tall Ukrainian diaeresis (Ї).
+   Keep the extra space only above the second line, not across the whole hero. */
+.pts-hero-editorial .pts-hero-editorial-copy .pts-hero-heading{
+ display:flex;flex-direction:column;align-items:flex-start;
+ line-height:1.14;letter-spacing:-.025em;overflow:visible;
+}
+.pts-hero-editorial .pts-hero-heading>span{display:block;overflow:visible}
+.pts-hero-editorial .pts-hero-heading>span:nth-child(2){margin-block-start:.27em}
+.pts-hero-editorial .pts-hero-heading>span:nth-child(3){margin-block-start:.04em}
 @media(max-width:768px){
  .pts-hero-editorial .pts-hero-editorial-copy .pts-hero-heading{font-size:clamp(26px,7.8vw,60px);line-height:1.16;letter-spacing:-.025em}
- .pts-hero-editorial .pts-hero-heading>span{white-space:normal;word-break:normal;overflow-wrap:normal}
+ .pts-hero-editorial .pts-hero-heading>span{white-space:normal;word-break:normal;overflow-wrap:normal;max-width:100%}
+ .pts-hero-editorial .pts-hero-heading>span:nth-child(2){margin-block-start:.25em}
 }
