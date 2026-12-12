@@ -61,7 +61,7 @@ export default function PortfolioDiptych(){
     tl.fromTo(q('.pts-case-art img'),{scale:1.045,xPercent:0},{scale:1,xPercent:0,ease:'none',duration:1},0)
     tl.fromTo(q('.pts-case-carousel'),{y:28,opacity:.65},{y:0,opacity:1,duration:.65,ease:'power2.out',clearProps:'transform,opacity'},.08)
     tl.fromTo(q('.pts-case-results'),{y:16,opacity:.75},{y:0,opacity:1,duration:.35,ease:'power2.out'},.64)
-    gsap.fromTo(q('.pts-case-card img'),{scale:1.09},{scale:1,duration:.8,stagger:.08,ease:'power3.out',clearProps:'transform',scrollTrigger:{trigger:q('.pts-case-carousel')[0],start:'top 88%',once:true}})
+    gsap.fromTo(q('.pts-case-card > img'),{scale:1.09},{scale:1,duration:.8,stagger:.08,ease:'power3.out',clearProps:'transform',scrollTrigger:{trigger:q('.pts-case-carousel')[0],start:'top 88%',once:true}})
    })
    desktop.add('(max-width:900px)',()=>{
     gsap.fromTo(q('.pts-case-carousel'),{y:18,opacity:.75},{y:0,opacity:1,duration:.6,ease:'power2.out',clearProps:'transform,opacity',scrollTrigger:{trigger:q('.pts-case-carousel')[0],start:'top 92%',once:true}})
