@@ -1,7 +1,7 @@
 /* A reversible, site-wide negative. Use the document root rather than a
    transformed content wrapper: the fixed header and the orbit retain their
    viewport positioning. Images and embeds are compensated independently. */
-html[data-pts-inverted="true"]{filter:invert(1);color-scheme:dark}
+html[data-pts-inverted="true"]{filter:invert(1)}
 
 /* Keep photographic content, client logos, WebGL and live website previews
    original. The PTS mono marks intentionally invert with their surroundings. */
@@ -9,9 +9,9 @@ html[data-pts-inverted="true"] :is(img:not([src^="/brand/mark-"]):not([src^="/br
 
 /* Preserve existing photographic treatments before applying compensation. */
 html[data-pts-inverted="true"] .pt-team-portrait img{filter:invert(1) grayscale(1)!important}
-html[data-pts-inverted="true"] .project-art img{filter:invert(1) grayscale(1) contrast(1.18)!important}
-html[data-pts-inverted="true"] .ref-orbit-live .ref-orbit-card img{filter:invert(1) brightness(var(--orbit-depth,1))!important}
-html[data-pts-inverted="true"] .ref-orbit-live .ref-orbit-card:hover img,html[data-pts-inverted="true"] .ref-orbit-live .ref-orbit-card:focus-visible img{filter:invert(1) brightness(1)!important}
+html[data-pts-inverted="true"] .project-art img{filter:grayscale(1) contrast(1.18) invert(1)!important}
+html[data-pts-inverted="true"] .ref-orbit-live .ref-orbit-card img{filter:brightness(var(--orbit-depth,1)) invert(1)!important}
+html[data-pts-inverted="true"] .ref-orbit-live .ref-orbit-card:hover img,html[data-pts-inverted="true"] .ref-orbit-live .ref-orbit-card:focus-visible img{filter:brightness(1) invert(1)!important}
 html[data-pts-inverted="true"] .ref-project-logo img{filter:invert(1) brightness(0)!important}
 html[data-pts-inverted="true"] .pp-scene-king{filter:invert(1) drop-shadow(10px 17px 18px #fff5)!important}
 
