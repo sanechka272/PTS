@@ -78,3 +78,40 @@ body:has(.pp-page) .pts-reference-footer{border-top:1px solid #ffffff25}
 html[data-pts-inverted="true"] .pp-page .pp-logo-adaptive .pp-product-logo:not(.pp-logo-inverted){display:none}
 html[data-pts-inverted="true"] .pp-page .pp-logo-adaptive .pp-logo-inverted{display:block}
 @media(max-width:768px){.pp-page .pp-product-logo{height:44px;max-width:calc(100% - 35px)}.pp-page .pp-product-dark .pp-product-logo{height:35px}.pp-page .pp-product-copy h2{min-height:44px}}
+
+/* Product previews occupy their own grid cell, never the copy's hit area.
+   Reserve room for the device rotation, bezel, caption and corner link. */
+.pp-page .pp-product{display:grid;grid-template-columns:minmax(0,42fr) minmax(0,58fr);align-items:center;column-gap:clamp(10px,1.1vw,20px);padding:clamp(22px,2.2vw,38px);min-height:clamp(310px,23vw,440px)}
+.pp-page .pp-product-copy{width:auto;min-width:0;padding:0;gap:clamp(12px,1.15vw,20px)}
+.pp-page .pp-product-copy p{width:100%;max-width:100%;overflow-wrap:anywhere;text-wrap:pretty}
+.pp-page .pp-product-copy h2{min-width:0}
+.pp-page .pp-product-logo{max-width:100%}
+.pp-page .pp-tags{width:100%;max-width:100%;row-gap:6px}
+.pp-page .pp-tags li{max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.15}
+.pp-page .pp-product-link{white-space:normal;min-width:0;overflow-wrap:anywhere;padding-inline:clamp(10px,1.1vw,20px)}
+.pp-page .pp-product-link svg{flex:none}
+.pp-page .pp-devices{position:relative;inset:auto;width:100%;min-width:0;align-self:end;overflow:visible;margin:0!important;padding:clamp(18px,2vw,35px) 0 0}
+.pp-page .pp-device-link{position:relative;display:grid;align-items:end;grid-template-columns:minmax(0,1fr);padding:9% 8% 7%;isolation:isolate}
+.pp-page .pp-laptop{width:85%;max-width:100%;transform:perspective(750px) rotateY(-5deg) rotateX(2deg) rotateZ(-3deg);transform-origin:50% 85%}
+.pp-page .pp-phone{right:5%;bottom:5%;width:29%;transform:perspective(550px) rotateY(-3deg) rotateZ(2deg)}
+.pp-page .pp-devices figcaption{padding:8px 0 0;max-width:100%;overflow-wrap:anywhere;font-size:10px;line-height:1.35}
+.pp-page .pp-product-corner{right:clamp(15px,1.6vw,30px);top:clamp(15px,1.5vw,28px)}
+/* At medium desktop widths, the two cards remain side by side, with each
+   preview beneath its copy rather than compressing both into narrow columns. */
+@media(min-width:769px) and (max-width:1180px){
+ .pp-page .pp-product{grid-template-columns:minmax(0,1fr);align-content:start;align-items:start;row-gap:12px;padding:24px;min-height:0}
+ .pp-page .pp-product-copy{padding-right:25px;gap:12px}
+ .pp-page .pp-product-copy p{max-width:100%}
+ .pp-page .pp-devices{padding:0;align-self:end}
+ .pp-page .pp-device-link{padding:4% 8% 6%}
+}
+@media(max-width:768px){
+ .pp-page .pp-product{grid-template-columns:minmax(0,1fr);align-items:start;gap:12px;padding:22px 20px 16px;min-height:0}
+ .pp-page .pp-product-copy{padding:0 24px 0 0;gap:11px}
+ .pp-page .pp-product-logo{max-width:100%}
+ .pp-page .pp-devices{padding:0}
+ .pp-page .pp-device-link{padding:4% 6% 7%}
+ .pp-page .pp-laptop{width:84%;transform:perspective(750px) rotateY(-4deg) rotateZ(-2deg)}
+ .pp-page .pp-phone{width:28%;right:4%;bottom:4%}
+ .pp-page .pp-devices figcaption{font-size:10px;padding:4px 0 0}
+}
