@@ -1,100 +1,70 @@
-/* PTS team — approved sculpture reference. All styles scoped to this route. */
-.pts-team-page{--team-red:#e40008;--team-pad:clamp(20px,4.3vw,82px);font-family:Inter,Arial,sans-serif;color:#101010;background:#fafafa;padding-top:var(--pts-nav-height,64px);overflow:clip}
+/* Approved dark team exhibition. Entire old light-card layout is replaced. */
+.pts-team-page{--team-red:#f0171e;--team-pad:clamp(16px,2.5vw,52px);position:relative;isolation:isolate;overflow:clip;background:#101010;color:#f7f6f6;padding-top:var(--pts-nav-height,64px);padding-bottom:clamp(16px,1.6vw,32px);font-family:Inter,Arial,sans-serif}
 .pts-team-page *{box-sizing:border-box}
-.pts-team-page h1,.pts-team-page h2,.pts-team-page h3{font-family:Inter,Arial,sans-serif;text-transform:none;letter-spacing:-.055em;line-height:1.02;margin:0;font-weight:850}
+.pts-team-page h1,.pts-team-page h2,.pts-team-page h3{font-family:Inter,Arial,sans-serif;text-transform:none;letter-spacing:-.045em;line-height:1.08;margin:0;font-weight:800;color:inherit}
 .pts-team-page p{margin:0}
-.pts-team-page button,.pts-team-page a{font-family:inherit}
-.pts-team-page button:focus-visible,.pts-team-page a:focus-visible{outline:2px solid var(--team-red);outline-offset:3px}
-.pt-team-hero{position:relative;isolation:isolate;display:flex;align-items:center;min-height:clamp(268px,20vw,390px);padding:clamp(25px,2.45vw,46px) calc(var(--team-pad) + 1vw);background:linear-gradient(110deg,#fafafa,#f4f4f4);overflow:hidden}
-.pt-team-hero-art{position:absolute;inset:0 0 0 36.3%;clip-path:polygon(20.5% 0,100% 0,100% 100%,0 100%);pointer-events:none;background:#e4e4e4;z-index:-1}
-.pt-team-hero-art img{display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:cover;object-position:55% 50%}
-.pt-team-hero-copy{position:relative;z-index:1;max-width:42%}
-.pt-team-kicker{display:flex;align-items:center;gap:11px;font-size:clamp(12px,1.15vw,19px);font-weight:750;margin-bottom:clamp(16px,1.45vw,28px)!important}
-.pt-team-kicker:before{content:'';width:22px;height:3px;background:var(--team-red);flex:none}
-.pt-team-hero h1{font-size:clamp(60px,6.9vw,132px);line-height:.97;letter-spacing:-.065em;white-space:nowrap}
+.pts-team-page a{color:inherit;text-decoration:none}
+.pts-team-page a:focus-visible{outline:2px solid var(--team-red);outline-offset:4px}
+.pt-team-scene{position:absolute;inset:0 0 auto;height:clamp(370px,34vw,680px);pointer-events:none;overflow:hidden;z-index:-1;background:linear-gradient(125deg,#080808 0%,#171717 27%,#ccc9c9 58%,#f5f2f2 100%)}
+.pt-team-scene:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#080808a0,transparent 48%),linear-gradient(0deg,#101010 0%,#10101000 35%);z-index:4}
+.pt-team-scene-light{position:absolute;inset:0;background:linear-gradient(125deg,transparent 0 43%,#ffffff15 43% 61%,#ffffff66 61% 100%)}
+.pt-team-rock{position:absolute;background:linear-gradient(125deg,#5e5b5b,#111 48%,#292929 49%,#090909);filter:drop-shadow(0 7px 8px #0005)}
+.pt-team-rock-one{right:-3%;bottom:10%;width:37%;height:73%;clip-path:polygon(64% 0,100% 34%,100% 100%,0 100%,22% 44%)}
+.pt-team-rock-two{left:36%;bottom:6%;width:31%;height:51%;clip-path:polygon(12% 11%,100% 80%,100% 100%,0 100%)}
+.pt-team-rock-three{right:40%;top:25%;width:5%;height:12%;clip-path:polygon(48% 0,100% 53%,52% 100%,0 50%)}
+.pt-team-hero-king{position:absolute;left:69%;top:9%;transform:translateX(-50%);height:87%;width:auto;max-width:40%;object-fit:contain;object-position:top center;z-index:2;filter:drop-shadow(4px 2px 4px #d80d17a0) drop-shadow(12px 20px 22px #0007)}
+.pt-team-hero-orbit{position:absolute;left:68%;top:41%;width:clamp(280px,34vw,690px);height:clamp(100px,13vw,250px);transform:translateX(-50%) rotate(-22deg);border:2px solid #ffffffaa;border-bottom:3px solid #ff3344;border-radius:50%;background:linear-gradient(180deg,#fff1,#23070b62);box-shadow:0 5px 12px #fd1028aa,inset 0 -3px 14px #ff263d55;z-index:1}
+.pt-team-hero-orbit-front{z-index:3;clip-path:polygon(0 52%,100% 52%,100% 100%,0 100%);background:linear-gradient(180deg,transparent 45%,#4f101a66 65%,#e72b4938);box-shadow:0 9px 24px #f00b}
+.pt-team-hero{position:relative;min-height:clamp(220px,14vw,300px);padding:clamp(28px,3.2vw,58px) clamp(25px,6vw,120px) 22px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;max-width:62%}
+.pt-team-kicker{display:flex;align-items:center;gap:9px;font-size:clamp(11px,.86vw,16px);font-weight:700;margin-bottom:12px!important;letter-spacing:.01em}
+.pt-team-kicker:before{content:'';width:10px;height:10px;background:var(--team-red)}
+.pt-team-hero h1{font-size:clamp(47px,4.2vw,90px);letter-spacing:-.05em;line-height:1}
 .pt-team-hero h1 span,.pt-team-recruit h2 span{color:var(--team-red)}
-.pt-team-intro{font-size:clamp(15px,1.35vw,24px);line-height:1.35;max-width:480px;margin-top:clamp(14px,1.15vw,22px)!important}
-.pt-team-directory{padding:clamp(22px,1.8vw,36px) var(--team-pad) clamp(30px,2.45vw,48px)}
-.pt-team-sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.pt-team-filters{display:flex;flex-wrap:wrap;align-items:center;gap:clamp(10px,1vw,22px);padding:0 .4vw;margin-bottom:clamp(26px,2.6vw,48px)}
-.pt-team-filters button{display:inline-flex;align-items:center;justify-content:center;background:transparent;border:1px solid #d0d0d0;color:#111;border-radius:13px;padding:9px clamp(18px,2.35vw,44px);min-height:40px;white-space:nowrap;font-size:clamp(13px,1vw,18px);font-weight:500;cursor:pointer;transition:background .18s,color .18s,border-color .18s}
-.pt-team-filters button:hover{border-color:#111}
-.pt-team-filters button[aria-pressed=true]{background:#0b0b0b;border-color:#0b0b0b;color:#fff;font-weight:650}
-.pt-team-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.35vw,25px) clamp(12px,1.05vw,20px);align-items:stretch;scroll-margin-top:calc(var(--pts-nav-height,64px) + 12px)}
-.pt-team-card{min-width:0;position:relative;isolation:isolate;display:flex;min-height:clamp(170px,12vw,235px);border:1px solid #e2e2e2;border-radius:10px;background:#fafafa;animation:pt-team-in .38s both;animation-delay:calc(min(var(--pt-team-order,0),6)*35ms);transition:border-color .2s,box-shadow .25s}
-.pt-team-card:hover{border-color:#bdbdbd;box-shadow:0 5px 18px #0000000c}
-.pt-team-card-link{position:relative;display:grid;grid-template-columns:46% minmax(0,54%);width:100%;color:#111;text-decoration:none;overflow:hidden;border-radius:inherit}
-.pt-team-portrait{position:relative;min-width:0;overflow:hidden;clip-path:polygon(0 0,100% 0,69% 100%,0 100%);background:#c1c1c1}
-.pt-team-portrait img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:fill;filter:grayscale(1);transition:transform .5s cubic-bezier(.2,.7,.2,1)}
-.pt-team-card:hover .pt-team-portrait img{transform:scale(1.025)}
-.pt-team-card-copy{min-width:0;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(18px,1.55vw,30px) clamp(15px,1.65vw,30px) clamp(16px,1.7vw,30px) 3%;gap:12px}
-.pt-team-card-heading{position:relative;padding-left:clamp(16px,1.65vw,27px);padding-right:17px;min-height:clamp(55px,4.5vw,82px)}
-.pt-team-card-heading:before{content:'';position:absolute;top:1px;left:6px;width:2px;height:22px;background:var(--team-red);transform:rotate(25deg)}
-.pt-team-card h3{font-size:clamp(19px,1.5vw,29px);line-height:1.05;letter-spacing:-.045em;overflow-wrap:anywhere;hyphens:auto}
-.pt-team-role{font-size:clamp(11px,.82vw,14px);line-height:1.25;margin-top:5px!important;color:#555}
-.pt-team-description{font-size:clamp(12px,.94vw,17px);line-height:1.32;padding-top:10px;border-top:1px solid #c7c7c7}
-.pt-team-arrow{position:absolute;top:15px;right:17px;width:19px;height:19px;display:grid;place-items:center;color:#111;transition:transform .25s,color .25s}
-.pt-team-arrow svg{width:17px;height:17px}
-.pt-team-card:hover .pt-team-arrow{transform:translate(2px,-2px);color:var(--team-red)}
-.pt-team-recruit{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1.35fr) auto;align-items:center;gap:clamp(18px,2.5vw,46px);margin:0 0 26px 1.7%;min-height:clamp(115px,8vw,170px);padding:clamp(14px,1.2vw,24px) 8% clamp(14px,1.4vw,28px) 5.65%;background:#f1f1f1;color:#111;clip-path:polygon(4.3% 0,100% 0,100% 100%,0 100%);overflow:hidden}
-.pt-team-recruit-art{position:absolute;inset:0 0 0 62%;z-index:-1;pointer-events:none;background:#c40008 url('/art/pts-hero-cgi.webp') right bottom/auto 460% no-repeat;clip-path:polygon(53% 0,100% 0,100% 100%,0 100%);}
-.pt-team-recruit h2{font-size:clamp(28px,2.9vw,54px);letter-spacing:-.06em;line-height:1.03}
-.pt-team-recruit p{position:relative;font-size:clamp(14px,1.15vw,20px);line-height:1.35;max-width:430px;padding-left:clamp(24px,3vw,55px)}
-.pt-team-recruit p:before{content:'';position:absolute;left:0;top:50%;height:clamp(60px,5vw,90px);width:1.5px;background:#111;transform:translateY(-50%) rotate(24deg)}
-.pt-team-recruit-link{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:46px;padding:12px 20px;background:#0a0a0a;color:white;font-weight:650;font-size:clamp(13px,1vw,17px);border:1px solid #fff;border-radius:7px;white-space:nowrap;transition:background .18s}
-.pt-team-recruit-link:hover{background:#c80003}
-@keyframes pt-team-in{from{opacity:.65;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
-body:has(.pts-team-page) .pts-reference-footer{background:#fafafa;color:#111;border-top:1px solid #e5e5e5;padding-block:clamp(18px,2.2vw,38px)}
-body:has(.pts-team-page) .pts-reference-footer img{filter:invert(1)}
-body:has(.pts-team-page) .pts-reference-footer small{color:#555}
-@media(max-width:1100px){.pt-team-hero-copy{max-width:46%}.pt-team-hero h1{font-size:clamp(52px,7.5vw,84px)}.pt-team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pt-team-card h3{font-size:clamp(20px,2vw,26px)}.pt-team-filters{gap:9px}.pt-team-filters button{padding-inline:16px}.pt-team-recruit{padding-right:4%;gap:20px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) auto}.pt-team-recruit p{padding-left:18px}.pt-team-recruit h2{font-size:clamp(25px,3.2vw,40px)}}
-@media(max-width:650px){.pts-team-page{--team-pad:18px}.pt-team-hero{min-height:0;align-items:flex-start;padding:26px var(--team-pad) 185px}.pt-team-hero-copy{max-width:100%}.pt-team-kicker{font-size:11px;margin-bottom:13px!important}.pt-team-hero h1{font-size:clamp(55px,14vw,80px)}.pt-team-intro{font-size:15px;line-height:1.4;max-width:95%;margin-top:12px!important}.pt-team-hero-art{inset:auto 0 0 8%;height:177px;clip-path:polygon(17% 0,100% 0,100% 100%,0 100%)}.pt-team-hero-art img{object-position:right center}.pt-team-directory{padding-top:17px;padding-bottom:25px}.pt-team-filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#aaa transparent;padding:3px 2px 8px;gap:7px;margin-bottom:16px;overscroll-behavior-x:contain}.pt-team-filters button{flex:none;min-height:40px;padding:8px 14px;font-size:13px;border-radius:9px}.pt-team-grid{grid-template-columns:1fr;gap:12px}.pt-team-card{min-height:174px}.pt-team-card-link{grid-template-columns:43% 57%}.pt-team-card-copy{padding:17px 15px 17px 3%;gap:8px}.pt-team-card h3{font-size:21px}.pt-team-card-heading{min-height:48px;padding-right:16px;padding-left:15px}.pt-team-description{font-size:13px;padding-top:8px}.pt-team-role{font-size:11px}.pt-team-arrow{right:12px;top:13px;width:16px;height:16px}.pt-team-recruit{margin:0 12px 22px;grid-template-columns:1fr;gap:13px;clip-path:polygon(4% 0,100% 0,100% 100%,0 100%);padding:25px 24px}.pt-team-recruit-art{left:44%;opacity:.8;clip-path:polygon(85% 0,100% 0,100% 100%,35% 100%)}.pt-team-recruit h2{font-size:32px}.pt-team-recruit p{font-size:14px;max-width:78%;padding-left:0}.pt-team-recruit p:before{display:none}.pt-team-recruit-link{justify-self:start}.pts-team-page+.pts-reference-footer{padding:20px 18px}}
-@media(prefers-reduced-motion:reduce){.pts-team-page *,.pts-team-page *:before,.pts-team-page *:after{animation:none!important;transition:none!important}}
-
-/* Team roster: names remain visible and semantic, with a scalable chess emblem per direction. */
-.pt-team-filters{gap:8px}
-.pt-team-filters button{padding-inline:clamp(12px,1.35vw,24px)}
-.pt-team-card{min-height:clamp(226px,17vw,310px)}
-.pt-team-card-link{grid-template-columns:37% minmax(0,63%)}
-.pt-team-card-copy{justify-content:flex-start;gap:12px;padding:clamp(19px,1.7vw,30px) clamp(17px,1.8vw,32px) clamp(18px,1.7vw,28px) 4%}
-.pt-team-card-heading{min-height:0;padding-left:15px;padding-right:12px}
-.pt-team-card-heading:before{left:0;height:17px}
-.pt-team-card h3{font-size:clamp(18px,1.45vw,27px);hyphens:auto}
-.pt-team-chess{display:grid;place-items:center;background:linear-gradient(145deg,#eeeeed,#b6b6b6);color:#151515}
-.pt-team-chess .pt-chess-icon{display:block;width:66%;height:auto;max-height:72%;margin-right:9%;filter:drop-shadow(3px 6px 3px #0003);transition:transform .4s cubic-bezier(.2,.7,.2,1)}
-.pt-team-card:hover .pt-chess-icon{transform:translateY(-4px)}
-.pt-team-members{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.pt-team-members li{display:flex;flex-direction:column;gap:2px;min-width:0;line-height:1.25}
-.pt-team-members strong{font-size:clamp(14px,1.05vw,19px);font-weight:750;overflow-wrap:anywhere}
-.pt-team-members span{font-size:clamp(11px,.8vw,14px);color:#555}
-.pt-team-card-copy .pt-team-description{margin-top:auto;font-size:clamp(12px,.85vw,15px);color:#444}
-.pt-team-arrow{width:24px;height:24px;right:10px;top:10px;z-index:2}
-@media(max-width:1100px){.pt-team-card{min-height:220px}.pt-team-card h3{font-size:clamp(19px,2vw,26px)}}
-@media(max-width:650px){.pt-team-card{min-height:195px}.pt-team-card-link{grid-template-columns:34% minmax(0,66%)}.pt-team-card-copy{padding:18px 20px 17px 4%;gap:10px}.pt-team-card h3{font-size:21px}.pt-team-members strong{font-size:15px}.pt-team-members span{font-size:12px}.pt-team-card-copy .pt-team-description{font-size:12px}.pt-team-chess .pt-chess-icon{width:73%;margin-right:10%}.pt-team-filters button{padding-inline:14px}}
-@media(prefers-reduced-motion:reduce){.pt-team-chess .pt-chess-icon{transition:none!important}}
-
-/* Metallic chess art. The leadership card is separated from the six working
-   directions, avoiding an orphaned final row and empty placeholder card. */
-.pts-team-page .pt-team-grid{gap:clamp(12px,1.1vw,20px)}
-.pts-team-page .pt-team-card{min-height:0;background:#fafafa;border-color:#dedede;border-radius:12px;overflow:hidden}
-.pts-team-page .pt-team-card-link{grid-template-columns:40% minmax(0,60%);align-items:stretch;min-height:clamp(192px,14vw,268px)}
-.pts-team-page .pt-team-chess{position:relative;display:block;background:#181616;clip-path:polygon(0 0,100% 0,76% 100%,0 100%);overflow:hidden;color:#fff}
-.pts-team-page .pt-chess-render{position:absolute;inset:0;width:100%;height:100%;display:block;transition:transform .5s cubic-bezier(.22,1,.36,1);transform-origin:42% 66%}
-.pts-team-page .pt-team-card:hover .pt-chess-render{transform:scale(1.035)}
-.pts-team-page .pt-team-card-copy{padding:clamp(16px,1.5vw,26px) clamp(15px,1.5vw,26px) clamp(16px,1.45vw,25px) 4%;gap:10px;justify-content:center}
-.pts-team-page .pt-team-card-heading{padding:0 12px 0 14px}
-.pts-team-page .pt-team-card-heading:before{height:18px;left:0;top:1px}
-.pts-team-page .pt-team-card h3{font-size:clamp(19px,1.55vw,29px);line-height:1.12;letter-spacing:-.04em;hyphens:none}
-.pts-team-page .pt-team-members{gap:8px}
-.pts-team-page .pt-team-members strong{font-size:clamp(15px,1.18vw,22px);line-height:1.18;font-weight:750}
-.pts-team-page .pt-team-members span{font-size:clamp(12px,.88vw,15px);line-height:1.3;color:#5a5a5a}
-.pts-team-page .pt-team-card-copy .pt-team-description{margin-top:3px;padding-top:10px;font-size:clamp(12px,.96vw,16px);line-height:1.4;border-color:#ddd;color:#444}
-.pts-team-page .pt-team-leadership{grid-column:1/-1}
-.pts-team-page .pt-team-leadership .pt-team-card-link{grid-template-columns:minmax(160px,19%) minmax(0,1fr);min-height:clamp(170px,13vw,240px)}
-.pts-team-page .pt-team-leadership .pt-team-card-copy{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr);gap:clamp(18px,3vw,55px);align-items:center;padding:clamp(20px,2.1vw,36px) 5% clamp(20px,2.1vw,36px) 2%}
-.pts-team-page .pt-team-leadership h3{font-size:clamp(23px,2vw,37px)}
-.pts-team-page .pt-team-leadership .pt-team-members{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,2vw,30px)}
-.pts-team-page .pt-team-leadership .pt-team-description{margin:0;padding:0 0 0 20px;border-top:0;border-left:1px solid #ddd}
-@media(max-width:1100px){.pts-team-page .pt-team-leadership .pt-team-card-copy{grid-template-columns:1fr 1.4fr;gap:14px}.pts-team-page .pt-team-leadership .pt-team-description{grid-column:1/-1;border:0;border-top:1px solid #ddd;padding:10px 0 0}.pts-team-page .pt-team-leadership .pt-team-card-link{grid-template-columns:26% minmax(0,1fr)}}
-@media(max-width:650px){.pts-team-page .pt-team-card-link,.pts-team-page .pt-team-leadership .pt-team-card-link{grid-template-columns:38% minmax(0,62%);min-height:175px}.pts-team-page .pt-team-card-copy,.pts-team-page .pt-team-leadership .pt-team-card-copy{display:flex;flex-direction:column;align-items:stretch;justify-content:center;padding:17px 17px 17px 4%;gap:9px}.pts-team-page .pt-team-card h3,.pts-team-page .pt-team-leadership h3{font-size:20px}.pts-team-page .pt-team-members strong{font-size:16px}.pts-team-page .pt-team-members span{font-size:12px}.pts-team-page .pt-team-leadership .pt-team-members{display:flex;flex-direction:column;gap:8px}.pts-team-page .pt-team-leadership .pt-team-description{border-left:0;padding:10px 0 0}.pts-team-page .pt-team-card-copy .pt-team-description{font-size:12px}.pts-team-page .pt-team-chess{clip-path:polygon(0 0,100% 0,82% 100%,0 100%) }}
-@media(prefers-reduced-motion:reduce){.pts-team-page .pt-chess-render{transition:none!important}}
+.pt-team-intro{margin-top:clamp(9px,.8vw,15px)!important;font-size:clamp(18px,1.47vw,30px);line-height:1.22;color:#d1cfcf}
+.pt-team-directory{position:relative;padding:0 var(--team-pad) clamp(17px,1.65vw,32px)}
+.pt-team-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.pt-team-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.05vw,21px)}
+.pt-team-card{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,40%) minmax(0,60%);align-items:center;min-width:0;min-height:clamp(174px,10.3vw,220px);overflow:hidden;border:1px solid #ffffff59;border-radius:clamp(16px,1.45vw,27px);background:radial-gradient(ellipse at 6% 0%,#77727555,transparent 44%),linear-gradient(128deg,#353233c9,#101010ef 46%,#242122e0);box-shadow:inset 0 1px 1px #ffffff25,0 5px 18px #0005;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:border-color .25s,box-shadow .3s}
+.pt-team-card:before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(146deg,#fff2,transparent 25%,transparent 70%,#ffffff08)}
+.pt-team-card:hover{border-color:#ffffffac;box-shadow:inset 0 1px 2px #fff4,0 8px 25px #0007}
+.pt-team-chess{align-self:stretch;position:relative;isolation:isolate;min-width:0;overflow:hidden;background:radial-gradient(ellipse at 15% 16%,#91888a38,transparent 72%)}
+.pt-team-orbit{position:absolute;left:50%;top:46%;width:155%;height:47%;transform:translate(-50%,-10%) rotate(-27deg);border:2px solid #ff1e30;border-radius:50%;box-shadow:0 0 13px #ff142aa0,inset 0 0 7px #ff233b66;opacity:.9;z-index:0}
+.pt-team-chess:after{content:'';position:absolute;inset:0;z-index:2;background:linear-gradient(90deg,transparent 79%,#15151566 100%);pointer-events:none}
+.pt-chess-render{position:absolute;z-index:1;left:47%;bottom:-2%;width:auto;height:101%;max-width:94%;object-fit:contain;object-position:bottom center;transform:translateX(-50%);filter:drop-shadow(0 4px 6px #0009);transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.pt-piece-king{height:108%;bottom:-5%;max-width:95%;filter:drop-shadow(2px 0 2px #ff263688)}
+.pt-team-card:hover .pt-chess-render{transform:translateX(-50%) translateY(-3px) scale(1.015)}
+.pt-team-card-copy{position:relative;z-index:3;display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;padding:clamp(15px,1.25vw,26px) clamp(15px,1.8vw,32px) clamp(15px,1.2vw,24px) 4%}
+.pt-team-card h3{position:relative;font-size:clamp(15px,1.02vw,21px);line-height:1.16;letter-spacing:-.025em;padding-left:13px;padding-right:9px;font-weight:750}
+.pt-team-card-heading:before{content:'';position:absolute;left:2px;top:2px;height:13px;width:2px;transform:rotate(24deg);background:var(--team-red)}
+.pt-team-members{display:flex;flex-direction:column;gap:5px;list-style:none;padding:0;margin:0;min-width:0}
+.pt-team-members li{display:flex;flex-direction:column;gap:1px;min-width:0;line-height:1.24}
+.pt-team-members strong{font-size:clamp(16px,1.13vw,23px);font-weight:800;letter-spacing:-.027em;overflow-wrap:anywhere}
+.pt-team-members span{font-size:clamp(12px,.82vw,16px);color:#d1cecf}
+.pt-team-description{font-size:clamp(12px,.83vw,16px);line-height:1.35;color:#c9c6c7;max-width:340px}
+.pt-team-arrow{position:absolute;top:12px;right:13px;width:25px;height:25px;display:grid;place-items:center;color:#fff;z-index:5;transition:color .2s,transform .2s}
+.pt-team-arrow svg{width:19px;height:19px}
+.pt-team-arrow:hover{color:var(--team-red);transform:translate(2px,-2px)}
+.pt-team-leadership{grid-column:1/-1;grid-template-columns:18% minmax(0,82%);min-height:clamp(140px,8.6vw,190px);background:radial-gradient(ellipse at 95% 0%,#af19274d,transparent 30%),linear-gradient(130deg,#535052b3,#111111e8 45%,#262225e3)}
+.pt-team-leadership .pt-team-chess{min-height:100%}
+.pt-team-leadership .pt-team-orbit{width:112%;height:45%;top:49%}
+.pt-team-leadership .pt-chess-render{height:116%;bottom:-14%;left:50%}
+.pt-team-leadership .pt-team-card-copy{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-rows:auto auto;column-gap:clamp(18px,3vw,60px);row-gap:9px;padding:clamp(17px,1.5vw,28px) 5% clamp(17px,1.5vw,28px) 1.5%;align-items:center}
+.pt-team-leadership h3{grid-column:1;grid-row:1}
+.pt-team-leadership .pt-team-members{grid-column:1;grid-row:2;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(15px,3vw,55px)}
+.pt-team-leadership .pt-team-members li+li{border-left:1px solid #ffffff27;padding-left:clamp(16px,3vw,55px)}
+.pt-team-leadership .pt-team-members strong{font-size:clamp(21px,1.65vw,32px)}
+.pt-team-leadership .pt-team-members span{font-size:clamp(13px,.95vw,19px)}
+.pt-team-leadership .pt-team-description{grid-column:2;grid-row:1/3;border-left:1px solid #ffffff27;padding:12px 0 12px clamp(15px,2vw,35px);max-width:none;font-size:clamp(13px,.9vw,18px)}
+.pt-team-recruit{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.3fr) auto;align-items:center;gap:clamp(15px,3.5vw,65px);margin:0 var(--team-pad);min-height:clamp(91px,5.9vw,120px);padding:clamp(15px,1.25vw,25px) clamp(23px,4.15vw,75px);border:1px solid #ffffff70;border-radius:clamp(17px,1.5vw,29px);overflow:hidden;background:#1a1819;box-shadow:inset 0 1px 1px #ffffff29}
+.pt-team-recruit-art{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#333034e8 0%,#141414 33%,#141414d0 58%,#15151522 82%),url('/art/pts-hero-cgi.webp') right bottom/auto 570% no-repeat}
+.pt-team-recruit h2{font-size:clamp(26px,2vw,42px);line-height:1;letter-spacing:-.04em}
+.pt-team-recruit p{padding-left:clamp(19px,3vw,56px);border-left:1px solid #ffffff44;font-size:clamp(13px,.92vw,18px);line-height:1.35;color:#ddd}
+.pts-team-page .pt-team-recruit-link{display:flex;align-items:center;justify-content:space-between;gap:15px;background:#fafafa;color:#111;border-radius:7px;padding:11px 17px;min-height:40px;font-size:clamp(12px,.85vw,16px);font-weight:800;white-space:nowrap;transition:background .2s,color .2s}
+.pts-team-page .pt-team-recruit-link:hover{background:var(--team-red);color:white}
+.pt-team-recruit-link svg{width:17px;height:17px;flex:none}
+body:has(.pts-team-page) .pts-reference-footer{background:#101010;color:#fff;border-top:1px solid #ffffff25}
+body:has(.pts-team-page) .pts-reference-footer small{color:#aaa}
+@media(min-width:1600px){.pt-team-hero{min-height:clamp(230px,14.8vw,320px)}}
+@media(max-width:1100px){.pt-team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pt-team-hero{min-height:240px;max-width:66%}.pt-team-card{min-height:174px}.pt-team-leadership{grid-template-columns:24% minmax(0,76%)}.pt-team-leadership .pt-team-card-copy{column-gap:18px}.pt-team-recruit{gap:20px;padding:20px}.pt-team-recruit p{padding-left:18px}}
+@media(max-width:650px){.pts-team-page{--team-pad:14px}.pt-team-scene{height:410px}.pt-team-hero{min-height:0;max-width:100%;padding:29px 20px 150px}.pt-team-hero h1{font-size:clamp(42px,10vw,65px)}.pt-team-kicker{font-size:11px;margin-bottom:12px!important}.pt-team-intro{font-size:17px}.pt-team-hero-king{left:73%;top:31%;height:70%;max-width:60%}.pt-team-hero-orbit{left:70%;top:61%;width:260px;height:90px}.pt-team-rock-one{width:55%;height:55%}.pt-team-scene:after{background:linear-gradient(90deg,#080808c0,transparent 80%),linear-gradient(0deg,#101010,transparent 28%)}.pt-team-grid{grid-template-columns:1fr;gap:11px}.pt-team-card{grid-template-columns:37% minmax(0,63%);min-height:170px;border-radius:17px}.pt-team-card-copy{padding:17px 23px 17px 4%;gap:8px}.pt-team-card h3{font-size:16px}.pt-team-members strong{font-size:18px}.pt-team-members span{font-size:13px}.pt-team-description{font-size:13px}.pt-team-leadership .pt-team-card-copy{display:flex;flex-direction:column;align-items:flex-start;padding:18px 25px 18px 4%;gap:9px}.pt-team-leadership .pt-team-members{display:flex;flex-direction:column;gap:8px}.pt-team-leadership .pt-team-members li+li{border:0;padding:0}.pt-team-leadership .pt-team-members strong{font-size:21px}.pt-team-leadership .pt-team-members span{font-size:13px}.pt-team-leadership .pt-team-description{border:0;padding:0;font-size:13px}.pt-team-leadership .pt-chess-render{height:86%;bottom:0}.pt-team-recruit{grid-template-columns:1fr;gap:13px;padding:22px}.pt-team-recruit h2{font-size:30px}.pt-team-recruit p{padding:0;border:0;font-size:14px;max-width:300px}.pt-team-recruit-link{justify-self:start}.pt-team-recruit-art{background:linear-gradient(90deg,#282326f0,#131313c0 70%,transparent),url('/art/pts-hero-cgi.webp') right bottom/auto 230% no-repeat}}
+@media(prefers-reduced-motion:reduce){.pts-team-page *{transition:none!important;animation:none!important}}
