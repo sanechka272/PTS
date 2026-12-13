@@ -22,7 +22,26 @@ export function TransitionLink({onClick,...props}:ComponentProps<typeof Link>){
   onClick?.(e)
   if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.currentTarget.hasAttribute('download')||(e.currentTarget.target&&e.currentTarget.target!=='_self'))return
   const url=new URL(e.currentTarget.href)
-  if(url.origin!==window.location.origin||url.pathname===window.location.pathname||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  if(url.origin!==window.location.origin)return
+  // Contact is a real document anchor, not a separate animated page.
+  // Bypass the exit animation so route scroll resets cannot swallow it.
+  if(url.pathname==='/about'&&url.hash==='#contact'){
+   e.preventDefault()
+   if(window.location.pathname!==url.pathname||window.location.search!==url.search){
+    window.location.assign(url.href)
+    return
+   }
+   const section=document.getElementById('contact')
+   if(!section){window.location.assign(url.href);return}
+   if(window.location.hash!==url.hash){
+    const oldURL=window.location.href
+    window.history.pushState(null,'',url.pathname+url.search+url.hash)
+    window.dispatchEvent(new HashChangeEvent('hashchange',{oldURL,newURL:url.href}))
+   }
+   section.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})
+   return
+  }
+  if(url.pathname===window.location.pathname||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
   if(isKingPair(window.location.pathname,url.pathname)){
    e.preventDefault()
    if(kingTransitionActive())return

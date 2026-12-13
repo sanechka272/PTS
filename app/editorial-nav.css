@@ -11,7 +11,7 @@
 .header.pts-editorial-nav .pen-desktop a{position:relative;display:block;padding:13px 0;border:0;color:#111;font:650 clamp(12px,.87vw,16px)/1.2 Arial,Helvetica,sans-serif;letter-spacing:0;text-transform:none;white-space:nowrap}
 .header.pts-editorial-nav .pen-desktop a:after{content:'';position:absolute;left:0;right:0;bottom:3px;height:2px;background:var(--pts-nav-red);transform:scaleX(0);transform-origin:left;transition:transform .25s cubic-bezier(.22,1,.36,1)}
 .header.pts-editorial-nav .pen-desktop a:before{display:none}
-.header.pts-editorial-nav .pen-desktop a[aria-current=page]:after,.header.pts-editorial-nav .pen-desktop a:hover:after,.header.pts-editorial-nav .pen-desktop a:focus-visible:after{transform:scaleX(1)}
+.header.pts-editorial-nav .pen-desktop a[aria-current]:after,.header.pts-editorial-nav .pen-desktop a:hover:after,.header.pts-editorial-nav .pen-desktop a:focus-visible:after{transform:scaleX(1)}
 .header.pts-editorial-nav .pts-sound-slot{justify-self:center;min-width:0}
 .header.pts-editorial-nav .pts-sound-toggle{font:700 10px/1 Arial,Helvetica,sans-serif;min-height:36px}
 .header.pts-editorial-nav .pen-contact{display:inline-flex;align-items:center;justify-content:center;gap:12px;position:relative;min-height:38px;padding:10px 16px;white-space:nowrap;background:#111;color:#fff;clip-path:none;border-radius:4px;font:700 clamp(10px,.76vw,14px)/1 Arial,Helvetica,sans-serif;letter-spacing:0;transition:background .25s}
@@ -34,7 +34,7 @@
 .pen-menu a strong{font:700 clamp(17px,1.7vw,24px)/1.1 Arial,sans-serif}
 .pen-menu a span{font-size:19px;transition:transform .25s}
 .pen-menu a:hover span{transform:translate(2px,-2px)}
-.pen-menu a[aria-current=page] strong,.pen-menu a:hover strong{color:var(--pts-nav-red)}
+.pen-menu a[aria-current] strong,.pen-menu a:hover strong{color:var(--pts-nav-red)}
 .header.pts-editorial-nav .pen-menu .pen-menu-cta{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding:14px 16px;background:#111;color:#fff;border:0;border-radius:4px;font-size:12px}
 .header.pts-editorial-nav .pen-menu .pen-menu-cta:hover{background:var(--pts-nav-red)}
 .header.pts-editorial-nav :is(a,button):focus-visible{outline:2px solid var(--pts-nav-red);outline-offset:3px}
@@ -57,7 +57,7 @@
 .header.pts-editorial-nav .pen-menu .pen-menu-links>a{grid-template-columns:30px minmax(0,1fr) auto;min-height:48px;padding:10px 0;color:#f4ebdc;border-bottom-color:#ffffff24;animation:pen-row-in .42s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(35ms * var(--pen-order,7));transition:padding .25s,color .25s,background .25s}
 .header.pts-editorial-nav .pen-menu a small{color:#f74a40;font-variant-numeric:tabular-nums}
 .header.pts-editorial-nav .pen-menu a strong{font:650 clamp(20px,2vw,32px)/1.1 var(--display);letter-spacing:-.015em}
-.header.pts-editorial-nav .pen-menu a[aria-current=page] strong,.header.pts-editorial-nav .pen-menu a:hover strong{color:#ff4035}
+.header.pts-editorial-nav .pen-menu a[aria-current] strong,.header.pts-editorial-nav .pen-menu a:hover strong{color:#ff4035}
 .header.pts-editorial-nav .pen-menu .pen-menu-links>a:hover{padding-left:8px;background:linear-gradient(90deg,#b50b1024,transparent)}
 .header.pts-editorial-nav .pen-menu .pen-menu-links .pen-menu-cta{display:flex;background:linear-gradient(120deg,#ed2119,#a70008);border:0;padding:14px 18px;margin-top:16px;color:#fff;font-weight:800;clip-path:polygon(3% 0,100% 0,97% 100%,0 100%);border-radius:0;min-height:48px}
 @keyframes pen-signature-in{from{opacity:0;clip-path:inset(0 0 100% 0);transform:translateY(-8px)}to{opacity:1;clip-path:inset(0 0 0 0);transform:none}}
@@ -65,12 +65,14 @@
 @keyframes pen-king-in{from{opacity:.25;transform:translateX(25px) rotate(4deg) scale(1.08)}to{opacity:1;transform:rotate(12deg)}}
 @media(max-width:768px){.header.pts-editorial-nav .pen-menu{display:block;width:100%;inset:100% 0 auto;max-height:calc(100dvh - var(--pts-nav-height) - env(safe-area-inset-bottom,0px));border-radius:0;padding:0}.header.pts-editorial-nav .pen-menu[hidden]{display:none}.pen-menu-art{min-height:86px;height:86px;padding:14px 20px;display:flex;flex-direction:row;align-items:center}.pen-menu-art>span{font-size:26px;max-width:145px}.pen-menu-art>img{width:40px}.pen-menu-king{inset:-60px 20% -90px 35%;background-position:center 25%;transform:none;opacity:.7;animation:none}.pen-menu-links{padding:14px 5% 20px}.header.pts-editorial-nav .pen-menu a strong{font-size:23px}.header.pts-editorial-nav .pen-menu .pen-menu-links>a{min-height:47px;padding:9px 0}}
 
-/* Keep the desktop nav from crowding at intermediate laptop widths; Contacts
-   remains available in the menu and through the existing project CTA. */
-@media(min-width:1001px) and (max-width:1190px){.header.pts-editorial-nav .pen-desktop a[href="/about#contact"]{display:none}}
 
 /* Product navigation: retain the white masthead without overlapping links. */
 @media(min-width:1001px) and (max-width:1399px){.header.pts-editorial-nav,.header.pts-editorial-nav.scrolled,.header.pts-editorial-nav[data-open=true]{padding-inline:2.5%;gap:10px}.header.pts-editorial-nav .pen-desktop{gap:12px}.header.pts-editorial-nav .pen-desktop a{font-size:12px}.header.pts-editorial-nav .pen-wordmark{font-size:15px}.header.pts-editorial-nav .pen-logo{width:34px}.header.pts-editorial-nav .pen-contact{padding:10px 11px}.header.pts-editorial-nav .pts-sound-toggle span{display:none}}
-@media(min-width:1001px) and (max-width:1200px){.header.pts-editorial-nav .pen-desktop a[href="/about#contact"]{display:none}}
-@media(min-width:1001px) and (max-width:1120px){.header.pts-editorial-nav .pen-desktop a[href="/team"]{display:none}}
 @media(min-width:1400px){.header.pts-editorial-nav .pen-desktop{gap:clamp(13px,1.3vw,24px)}}
+
+/* Never remove individual navigation destinations. Use the complete menu on
+   narrow laptops, and preserve all seven links in the wide desktop masthead. */
+@media(min-width:1001px) and (max-width:1180px){
+ .header.pts-editorial-nav,.header.pts-editorial-nav.scrolled,.header.pts-editorial-nav[data-open=true]{grid-template-columns:minmax(0,1fr) auto auto auto;gap:14px}
+ .header.pts-editorial-nav .pen-desktop{display:none}
+}
