@@ -9,14 +9,8 @@ import './team.css'
 export const metadata:Metadata={title:'Команда',description:'Спеціалісти PTS Cooperation з маркетингу, розробки, дизайну та аналітики.'}
 export default function Team(){
  return <div className="pts-team-page">
-  <div className="pt-team-scene" aria-hidden="true">
-   <div className="pt-team-scene-light"/>
-   <div className="pt-team-rock pt-team-rock-one"/><div className="pt-team-rock pt-team-rock-two"/><div className="pt-team-rock pt-team-rock-three"/>
-   <div className="pt-team-hero-orbit pt-team-hero-orbit-back"/>
-   <img className="pt-team-hero-king" src="/brand/king-isolated.webp" alt="" width={1024} height={1536} fetchPriority="high" decoding="async"/>
-   <div className="pt-team-hero-orbit pt-team-hero-orbit-front"/>
-  </div>
   <header className="pt-team-hero">
+    <div className="pt-team-scene" aria-hidden="true"><img src="/team/reference-hero.webp" alt="" width={1072} height={232} fetchPriority="high" decoding="async"/></div>
     <p className="pt-team-kicker">НАША КОМАНДА</p>
     <h1>Команда PTS<span>.</span></h1>
     <p className="pt-team-intro">Експерти, які створюють<br/>результат.</p>

@@ -1,4 +1,4 @@
 import type {ChessPiece} from '@/lib/team'
 export default function ChessPieceIcon({piece}:{piece:ChessPiece}){
- return <img className={'pt-chess-render pt-piece-'+piece} src={piece==='king'?'/brand/king-isolated.webp':'/team/piece-'+piece+'.svg'} alt="" width={220} height={334} decoding="async" aria-hidden="true"/>
+ return <img className={'pt-chess-reference pt-piece-'+piece} src={'/team/reference-'+piece+'.webp'} alt="" width={piece==='king'?295:220} height={piece==='king'?139:165} decoding="async" aria-hidden="true"/>
 }
