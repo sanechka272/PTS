@@ -1,4 +1,5 @@
-import type {Metadata} from 'next'
+import {staticMetadata,staticSchema} from '@/lib/seo'
+import JsonLd from '@/components/JsonLd'
 import SiteOrbit from '@/components/motion/SiteOrbit'
-export const metadata:Metadata={title:{absolute:'Наші сайти — PTS Cooperation'},description:'Інтерактивна просторова галерея реалізованих сайтів PTS Cooperation.'}
-export default function Sites(){return <SiteOrbit/>}
+export const metadata=staticMetadata('/sites')
+export default function Sites(){return <><JsonLd data={staticSchema('/sites')}/><SiteOrbit/></>}

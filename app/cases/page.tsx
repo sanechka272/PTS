@@ -1,5 +1,6 @@
-import type {Metadata} from 'next'
+import {staticMetadata,staticSchema} from '@/lib/seo'
+import JsonLd from '@/components/JsonLd'
 import CaseOrbit from '@/components/reference/CaseOrbit'
 import './orbit.css'
-export const metadata:Metadata={title:'Кейси',description:'Реальні проєкти PTS Cooperation та результати рекламних кампаній.'}
-export default function Cases(){return <CaseOrbit/>}
+export const metadata=staticMetadata('/cases')
+export default function Cases(){return <><JsonLd data={staticSchema('/cases')}/><CaseOrbit/></>}

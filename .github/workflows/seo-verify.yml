@@ -1,0 +1,35 @@
+name: PTS SEO and performance verification
+on:
+  push:
+    branches: ['optimization/technical-seo-performance-v2']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npm run typecheck
+      - name: Verify SEO responses
+        run: |
+          npm run start -- --hostname 127.0.0.1 > /tmp/pts-next.log 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER" || true' EXIT
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:3000/ >/dev/null && break; sleep 1; done
+          npm run verify:seo
+      - run: npm install --no-save --package-lock=false --ignore-scripts playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Existing portfolio browser smoke test
+        run: |
+          npm run start -- --hostname 127.0.0.1 > /tmp/pts-next.log 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER" || true' EXIT
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:3000/ >/dev/null && break; sleep 1; done
+          node scripts/verify-sites.mjs

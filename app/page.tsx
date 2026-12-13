@@ -1,3 +1,5 @@
+import {staticMetadata,staticSchema} from '@/lib/seo'
+import JsonLd from '@/components/JsonLd'
 import ArrowIcon from '@/components/ArrowIcon'
 import HeroMetrics from '@/components/motion/HeroMetrics'
 import HomeHero from '@/components/motion/HomeHero'
@@ -7,7 +9,8 @@ import Storytelling from '@/components/Storytelling'
 import PortfolioDiptych from '@/components/PortfolioDiptych'
 import NextMove from '@/components/motion/NextMove'
 
-export default function Home(){return <>
+export const metadata=staticMetadata('/')
+export default function Home(){return <><JsonLd data={staticSchema('/')}/>
 <HomeHero>
  <p className="pts-hero-kicker"><span aria-hidden="true"/>PERFORMANCE-МАРКЕТИНГОВА КОМАНДА / PTS COOPERATION</p>
  <h1 className="pts-hero-heading"><span>ПЕРЕТВОРЮЄМО</span><span>КОМПАНІЇ</span><span className="pts-hero-red">НА ЛІДЕРІВ РИНКУ</span></h1>

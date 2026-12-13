@@ -1,21 +1,24 @@
-import type {Metadata} from 'next'
+import {staticMetadata,staticSchema} from '@/lib/seo'
+import JsonLd from '@/components/JsonLd'
 import ReferenceMotion from '@/components/reference/ReferenceMotion'
 import {ReferenceHero,ReferenceButton} from '@/components/reference/ReferenceParts'
 import '../pts-reference.css'
 import ServiceGlassPanel from '@/components/reference/ServiceGlassPanel'
 import './glass.css'
-export const metadata:Metadata={title:'Послуги',description:'Performance-маркетинг, розробка сайтів, аналітика та digital-стратегія.'}
+export const metadata=staticMetadata('/services')
 const services=[
   {
     "id": "performance",
     "name": "Performance-маркетинг",
     "text": "Залучаємо клієнтів та масштабуємо ефективні рекламні канали.",
     "items": [
-      "Meta, Google, TikTok Ads",
-      "SEO та GEO",
-      "Рекламні креативи",
-      "Оптимізація CPA, CAC, ROAS",
-      "Масштабування реклами"
+      "Meta Ads, Google Ads, TikTok Ads",
+      "Telegram Ads, X Ads, Snapchat Ads",
+      "LinkedIn Ads, Reddit Ads",
+      "ChatGPT Ads — за доступності формату та GEO",
+      "SEO / GEO",
+      "Telegram-розсилки та Email-маркетинг",
+      "Рекламні креативи, оптимізація CPA, CAC, ROAS та масштабування"
     ],
     "symbol": "♞",
     "href": "/cases",
@@ -67,7 +70,7 @@ const services=[
     "cta": "Обговорити стратегію"
   }
 ]
-export default function Services(){return <ReferenceMotion>
+export default function Services(){return <ReferenceMotion><JsonLd data={staticSchema('/services')}/>
  <ReferenceHero variant="pr-services-hero" art="/brand/services-knight.webp" label="ПОСЛУГИ" title={<>Комплексні<br/>digital-рішення</>} description="Закриваємо повний цикл digital-потреб бізнесу: від розробки сайтів та стратегії залучення клієнтів до аналітики, автоматизації та масштабування."/>
  <div className="pr-service-panels pr-glass-panels pr-expanded-services">{services.map((s,i)=><ServiceGlassPanel id={s.id} index={i} key={s.id}><span className="pr-panel-number">[0{i+1}]</span><h2>{s.id==='performance'?<>Performance-<wbr/>маркетинг</>:s.name}</h2><p>{s.text}</p><ul>{s.items.map(t=><li key={t}>{t}</li>)}</ul><div className="pr-service-symbol" aria-hidden="true">{s.symbol}</div><ReferenceButton href={s.href}>{s.cta}</ReferenceButton></ServiceGlassPanel>)}</div>
  <section className="pr-service-cta pr-strategy-cta" data-pr-reveal><div className="pr-strategy-copy"><h2>ДІЗНАЙТЕСЯ, НАСКІЛЬКИ БІЛЬШЕ МОЖЕ ВАШ БІЗНЕС<em>.</em></h2><p>Проаналізуємо вашу digital-інфраструктуру, визначимо точки зростання та запропонуємо конкретні рішення для масштабування.</p><ReferenceButton href="/about#contact">ОТРИМАТИ СТРАТЕГІЧНУ КОНСУЛЬТАЦІЮ</ReferenceButton></div><div className="pr-strategy-art" aria-hidden="true"/></section>
