@@ -1,7 +1,9 @@
 'use client'
 import {useCallback,useEffect,useRef,useState} from 'react'
 import {gsap,ScrollTrigger} from '@/lib/gsap'
-import RibbonModel,{type RibbonMotion} from './RibbonModel'
+import dynamic from 'next/dynamic'
+import type {RibbonMotion} from './RibbonModel'
+const RibbonModel=dynamic(()=>import('./RibbonModel'),{ssr:false})
 
 const SESSION='pts-intro-spiral-v4'
 

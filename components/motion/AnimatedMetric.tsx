@@ -59,5 +59,5 @@ export default function AnimatedMetric({value,repeatMs=0,durationMs=1550}:{value
  },[value,repeatMs,durationMs])
  if(!numeric)return <strong>{value}</strong>
  const cell:CSSProperties={gridArea:'1 / 1',display:'block',font:'inherit',color:'inherit',margin:0,letterSpacing:'inherit',lineHeight:'inherit',whiteSpace:'nowrap'}
- return <strong ref={root} aria-label={value} style={{fontVariantNumeric:'tabular-nums'}}><span aria-hidden="true" style={{display:'inline-grid',font:'inherit',color:'inherit',margin:0,lineHeight:'inherit',letterSpacing:'inherit',verticalAlign:'baseline'}}><span style={{...cell,visibility:'hidden'}}>{value}</span><span style={cell}>{display}</span></span></strong>
+ return <strong ref={root} style={{fontVariantNumeric:'tabular-nums'}}><span style={{position:'absolute',width:1,height:1,padding:0,margin:-1,overflow:'hidden',clip:'rect(0,0,0,0)',whiteSpace:'nowrap',border:0}}>{value}</span><span aria-hidden="true" style={{display:'inline-grid',font:'inherit',color:'inherit',margin:0,lineHeight:'inherit',letterSpacing:'inherit',verticalAlign:'baseline'}}><span style={{...cell,visibility:'hidden'}}>{value}</span><span style={cell}>{display}</span></span></strong>
 }

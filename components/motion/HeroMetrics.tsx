@@ -23,7 +23,7 @@ export default function HeroMetrics(){
   return()=>{if(timer!==undefined)clearInterval(timer);document.removeEventListener('visibilitychange',sync);reduced.removeEventListener('change',sync)}
  },[])
  const month=numbers?monthName.format(Date.UTC(numbers.year,numbers.month-1,1)):'поточний місяць'
- return <div className="pts-hero-metrics pts-general-metrics" aria-label={'Показники за '+month}>
+ return <div className="pts-hero-metrics pts-general-metrics" role="group" aria-label={'Показники за '+month}>
   <div title="Модельне накопичення лідів за поточний місяць; не фактична статистика рекламних кабінетів"><strong aria-live="off">{numbers?number.format(numbers.leads):'—'}</strong><span>Прогноз лідів</span></div>
   <div title="Модельний бюджет за поточний місяць; не фактичні витрати рекламних кабінетів"><strong aria-live="off">{numbers?'$'+dollars.format(numbers.spendCents/100):'—'}</strong><span>Прогноз бюджету</span></div>
   <div><strong>38</strong><span>Партнери</span></div>

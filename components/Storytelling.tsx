@@ -1,5 +1,6 @@
 'use client'
 import ArrowIcon from '@/components/ArrowIcon'
+import useNearViewport from '@/components/motion/useNearViewport'
 import {useRef} from 'react'
 import {gsap,useGSAP} from '@/lib/gsap'
 import {TransitionLink} from '@/components/motion/PageTransition'
@@ -13,7 +14,9 @@ const steps=[
 
 export default function Storytelling(){
  const root=useRef<HTMLElement>(null)
+ const near=useNearViewport(root)
  useGSAP(()=>{
+  if(!near)return
   const el=root.current;if(!el)return
   const mm=gsap.matchMedia()
   mm.add({motion:'(prefers-reduced-motion: no-preference)',desktop:'(min-width: 1001px)'},context=>{
@@ -54,7 +57,7 @@ export default function Storytelling(){
    }
   })
   return()=>mm.revert()
- },{scope:root})
+ },{scope:root,dependencies:[near],revertOnUpdate:true})
  return <section id="home-approach" ref={root} className="approach-light" aria-labelledby="story-heading">
   <div className="al-stage" aria-hidden="true">
    <div className="al-disc"/>

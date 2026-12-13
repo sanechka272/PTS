@@ -1,5 +1,6 @@
 'use client'
-import King from './RibbonModel'
+import dynamic from 'next/dynamic'
+const King=dynamic(()=>import('./RibbonModel'),{ssr:false})
 import {createPortal} from 'react-dom'
 import {useEffect,useLayoutEffect,useRef,useState,useCallback,type RefObject} from 'react'
 import {usePathname} from 'next/navigation'

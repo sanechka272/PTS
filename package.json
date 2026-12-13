@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
-    "prepare:art": "node scripts/prepare-art.mjs && node scripts/prepare-story.mjs && node scripts/prepare-portfolio.mjs && node scripts/prepare-website-previews.mjs && node scripts/prepare-chess-king.mjs && node scripts/prepare-responsive-hero.mjs",
+    "prepare:art": "node scripts/prepare-art.mjs && node scripts/prepare-story.mjs && node scripts/prepare-portfolio.mjs && node scripts/prepare-website-previews.mjs && node scripts/prepare-chess-king.mjs && node scripts/prepare-responsive-hero.mjs && node scripts/prepare-home-media.mjs",
     "verify:seo": "node scripts/verify-seo.mjs"
   },
   "dependencies": {
