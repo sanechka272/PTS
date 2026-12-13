@@ -68,3 +68,9 @@
 /* Keep the desktop nav from crowding at intermediate laptop widths; Contacts
    remains available in the menu and through the existing project CTA. */
 @media(min-width:1001px) and (max-width:1190px){.header.pts-editorial-nav .pen-desktop a[href="/about#contact"]{display:none}}
+
+/* Product navigation: retain the white masthead without overlapping links. */
+@media(min-width:1001px) and (max-width:1399px){.header.pts-editorial-nav,.header.pts-editorial-nav.scrolled,.header.pts-editorial-nav[data-open=true]{padding-inline:2.5%;gap:10px}.header.pts-editorial-nav .pen-desktop{gap:12px}.header.pts-editorial-nav .pen-desktop a{font-size:12px}.header.pts-editorial-nav .pen-wordmark{font-size:15px}.header.pts-editorial-nav .pen-logo{width:34px}.header.pts-editorial-nav .pen-contact{padding:10px 11px}.header.pts-editorial-nav .pts-sound-toggle span{display:none}}
+@media(min-width:1001px) and (max-width:1200px){.header.pts-editorial-nav .pen-desktop a[href="/about#contact"]{display:none}}
+@media(min-width:1001px) and (max-width:1120px){.header.pts-editorial-nav .pen-desktop a[href="/team"]{display:none}}
+@media(min-width:1400px){.header.pts-editorial-nav .pen-desktop{gap:clamp(13px,1.3vw,24px)}}

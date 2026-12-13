@@ -4,7 +4,7 @@ import {useEffect,useRef,useState} from 'react'
 import {usePathname} from 'next/navigation'
 import {TransitionLink} from './motion/PageTransition'
 import SoundToggle from './SoundToggle'
-const nav=[['/about','Про нас'],['/services','Послуги'],['/cases','Кейси'],['/sites','Наші сайти'],['/team','Команда'],['/about#contact','Контакти']]
+const nav=[['/about','Про нас'],['/services','Послуги'],['/cases','Кейси'],['/sites','Наші сайти'],['/products','Наші продукти'],['/team','Команда'],['/about#contact','Контакти']]
 const menuNav=[['/','Головна'],...nav]
 export default function Header(){
  const path=usePathname(),[open,setOpen]=useState(false)
@@ -31,7 +31,7 @@ export default function Header(){
   <button ref={toggle} type="button" className="pen-toggle" aria-label={open?'Закрити меню':'Відкрити меню'} aria-expanded={open} aria-controls="pen-menu" onClick={()=>setOpen(v=>!v)}><span aria-hidden="true"><i/><i/><i/></span></button>
   <nav id="pen-menu" className="pen-menu" aria-label="Додаткова навігація" hidden={!open}>
    <div className="pen-menu-art" aria-hidden="true"><img src="/brand/mark-white.svg" alt=""/><div className="pen-menu-king"/><span>YOUR NEXT MOVE<span>.</span></span></div>
-   <div className="pen-menu-links"><div className="pen-menu-caption"><span>PTS / NAVIGATION</span><span>01 — 07</span></div>
+   <div className="pen-menu-links"><div className="pen-menu-caption"><span>PTS / NAVIGATION</span><span>01 — {String(menuNav.length).padStart(2,'0')}</span></div>
    {menuNav.map(([href,label],i)=><TransitionLink key={href} href={href} aria-current={active(href)?'page':undefined} style={{'--pen-order':i} as React.CSSProperties} onClick={()=>setOpen(false)}><small>0{i+1}</small><strong>{label}</strong><span aria-hidden="true"><ArrowIcon/></span></TransitionLink>)}
    <TransitionLink href="/about#contact" className="pen-menu-cta" onClick={()=>setOpen(false)}>ПОЧАТИ СПІВПРАЦЮ <span aria-hidden="true"><ArrowIcon/></span></TransitionLink></div>
   </nav>
