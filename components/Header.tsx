@@ -4,6 +4,7 @@ import {useEffect,useRef,useState} from 'react'
 import {usePathname} from 'next/navigation'
 import {TransitionLink} from './motion/PageTransition'
 import SoundToggle from './SoundToggle'
+import InversionToggle from './InversionToggle'
 const nav=[['/about','Про нас'],['/services','Послуги'],['/cases','Кейси'],['/sites','Наші сайти'],['/products','Наші продукти'],['/team','Команда'],['/about#contact','Контакти']]
 const menuNav=[['/','Головна'],...nav]
 export default function Header(){
@@ -55,7 +56,7 @@ export default function Header(){
   <nav className="pen-desktop" aria-label="Основна навігація">
    {nav.map(([href,label])=><TransitionLink key={href} href={href} aria-current={current(href)} onClick={()=>setOpen(false)}>{label}</TransitionLink>)}
   </nav>
-  <div className="pts-sound-slot"><SoundToggle/></div>
+  <div className="pts-sound-slot pts-nav-controls"><SoundToggle/><InversionToggle/></div>
   <TransitionLink className="pen-contact" href="/about#contact" onClick={()=>setOpen(false)}>ОБГОВОРИТИ ПРОЄКТ <span aria-hidden="true"><ArrowIcon/></span></TransitionLink>
   <button ref={toggle} type="button" className="pen-toggle" aria-label={open?'Закрити меню':'Відкрити меню'} aria-expanded={open} aria-controls="pen-menu" onClick={()=>setOpen(v=>!v)}><span aria-hidden="true"><i/><i/><i/></span></button>
   <nav id="pen-menu" className="pen-menu" aria-label="Додаткова навігація" hidden={!open}>
