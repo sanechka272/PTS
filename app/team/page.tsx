@@ -1,26 +1,18 @@
 import type {Metadata} from 'next'
-import {teamEntries} from '@/lib/team'
+import ReferenceMotion from '@/components/reference/ReferenceMotion'
+import {ReferenceHero} from '@/components/reference/ReferenceParts'
 import TeamDirectory from '@/components/team/TeamDirectory'
-import {TransitionLink} from '@/components/motion/PageTransition'
-import ArrowIcon from '@/components/ArrowIcon'
+import {teamEntries} from '@/lib/team'
 import '../pts-reference.css'
 import './team.css'
 
 export const metadata:Metadata={title:'Команда',description:'Спеціалісти PTS Cooperation з маркетингу, розробки, дизайну та аналітики.'}
+
 export default function Team(){
- return <div className="pts-team-page">
-  <header className="pt-team-hero">
-    <div className="pt-team-scene" aria-hidden="true"><img src="/team/reference-hero.webp" alt="" width={1072} height={232} fetchPriority="high" decoding="async"/></div>
-    <p className="pt-team-kicker">НАША КОМАНДА</p>
-    <h1>Команда PTS<span>.</span></h1>
-    <p className="pt-team-intro">Експерти, які створюють<br/>результат.</p>
-  </header>
-  <TeamDirectory entries={teamEntries}/>
-  <section className="pt-team-recruit" aria-labelledby="pt-team-recruit-title">
-   <div className="pt-team-recruit-art" aria-hidden="true"/>
-   <h2 id="pt-team-recruit-title">Приєднуйся<br/>до команди PTS<span>.</span></h2>
-   <p>Ми відкриті до співпраці зі спеціалістами, які хочуть створювати digital-проєкти.</p>
-   <TransitionLink className="pt-team-recruit-link" href="/about#contact">Приєднатися до команди <ArrowIcon/></TransitionLink>
-  </section>
- </div>
+ return <ReferenceMotion>
+  <div className="pts-team-classic">
+   <ReferenceHero label="КОМАНДА" title="Команда PTS" description="Спеціалісти з маркетингу, розробки та аналітики, які працюють над задачами бізнесу."/>
+   <TeamDirectory entries={teamEntries}/>
+  </div>
+ </ReferenceMotion>
 }
