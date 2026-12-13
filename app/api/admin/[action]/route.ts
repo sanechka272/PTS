@@ -18,6 +18,11 @@ export async function GET(req:NextRequest,{params}:Context){
   if(req.nextUrl.origin!==origin(e))throw new AdminError(403,'SEO-центр доступний лише на основному домені.')
   if(action==='session')return json({user:await getUser(db,req)})
   const user=await requireUser(db,req)
+  if(action==='audit-history'){
+   const path=pathValue(req.nextUrl.searchParams.get('path'))
+   const rows=await db.prepare('SELECT report FROM audit_results WHERE path=? ORDER BY checked_at DESC,id DESC LIMIT 30').bind(path).all<{report:string}>()
+   return json({history:rows.results.map(x=>JSON.parse(x.report))})
+  }
   if(action!=='data')throw new AdminError(404,'Невідомий розділ.')
   const period=periodValue(req.nextUrl.searchParams.get('period')||28)
   const [members,tasks,audits,inspections,activity,snapshot,history]=await Promise.all([
