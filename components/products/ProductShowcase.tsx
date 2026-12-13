@@ -5,7 +5,7 @@ export default function ProductShowcase({product}:{product:OwnedProduct}){
  return <article id={product.slug} className={'pp-product pp-product-'+product.theme} aria-labelledby={'pp-name-'+product.slug}>
   <div className="pp-card-glint" aria-hidden="true"/>
   <div className="pp-product-copy">
-   <h2 id={'pp-name-'+product.slug} className={product.invertedLogo?'pp-logo-adaptive':undefined}><img className="pp-product-logo" src={product.logo} width={product.logoWidth} height={product.logoHeight} alt={product.name} decoding="async"/>{product.invertedLogo&&<img className="pp-product-logo pp-logo-inverted" src={product.invertedLogo} width={product.logoWidth} height={product.logoHeight} alt={product.name} decoding="async"/>}</h2>
+   <h2 id={'pp-name-'+product.slug}><img className="pp-product-logo" src={product.logo} width={product.logoWidth} height={product.logoHeight} alt={product.name} decoding="async"/></h2>
    <p>{product.description}</p>
    <ul className="pp-tags" aria-label="Технології та можливості">{product.tags.map(tag=><li key={tag}>{tag}</li>)}</ul>
    <a className="pp-product-link" href={product.url} target="_blank" rel="noopener noreferrer" aria-label={'Відкрити '+product.name+' у новій вкладці'}>{new URL(product.url).hostname} <ArrowIcon/></a>

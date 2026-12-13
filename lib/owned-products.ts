@@ -5,7 +5,7 @@
  */
 export type OwnedProduct={
  slug:string;name:string;url:string;description:string;tags:readonly string[];
- logo:string;invertedLogo?:string;logoWidth:number;logoHeight:number;
+ logo:string;logoWidth:number;logoHeight:number;
  desktop:string;mobile:string;previewLabel:string;
  theme:'light'|'dark';
 }
@@ -14,7 +14,7 @@ export const ownedProducts:readonly OwnedProduct[]=[
   slug:'ecquiz',name:'ECQUIZ',url:'https://ecquiz.com/',
   description:'Платформа для створення квізів і performance-воронок.',
   tags:['No-code','Сценарії','Аналітика'],
-  logo:'/products/ecquiz-logo-dark.png',invertedLogo:'/products/ecquiz-logo-light.png',logoWidth:441,logoHeight:120,
+  logo:'/products/ecquiz-logo-dark.png',logoWidth:441,logoHeight:120,
   desktop:'/products/ecquiz-desktop.webp',mobile:'/products/ecquiz-mobile.webp',
   previewLabel:'Публічне демо конструктора ECQUIZ',theme:'light',
  },
@@ -22,7 +22,7 @@ export const ownedProducts:readonly OwnedProduct[]=[
   slug:'toolmera',name:'TOOLMERA',url:'https://toolmera.com/',
   description:'Онлайн-інструменти для файлів, даних та SEO.',
   tags:['Next.js','Browser-first','SEO'],
-  logo:'/products/toolmera-logo-light.png',invertedLogo:'/products/toolmera-logo-dark.png',logoWidth:498,logoHeight:84,
+  logo:'/products/toolmera-logo-light.png',logoWidth:498,logoHeight:84,
   desktop:'/products/toolmera-desktop.webp',mobile:'/products/toolmera-mobile.webp',
   previewLabel:'Публічний каталог інструментів TOOLMERA',theme:'dark',
  },
