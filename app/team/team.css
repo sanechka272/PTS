@@ -116,3 +116,32 @@ body:has(.pts-team-page) .pts-reference-footer small{color:#aaa}
  .pts-team-page .pt-team-people strong{font-size:17px}
  .pts-team-page .pt-team-recruit-art{background:linear-gradient(90deg,#151515,#151515bb 72%,transparent),url('/team/reference-recruit.webp') right bottom/auto 100% no-repeat}
 }
+
+/* Restore the original classic black chess symbols and diagonal silver
+   panels, without changing the current roster, hero or card structure. */
+.pts-team-page .pt-team-chess,
+.pts-team-page .pt-team-leadership .pt-team-chess{
+ display:grid;place-items:center;position:absolute;inset:0 auto 0 0;
+ height:100%;width:42%;padding:0 8% 0 0;box-sizing:border-box;
+ overflow:hidden;mask-image:none;-webkit-mask-image:none;
+ background:radial-gradient(ellipse at 25% 15%,#eee,#9a9a9a);
+ clip-path:polygon(0 0,100% 0,83% 100%,0 100%);
+}
+.pts-team-page .pt-team-leadership .pt-team-chess{width:18%;padding-right:3%}
+.pts-team-page .pt-classic-chess-symbol{
+ display:block;font-family:Georgia,"Times New Roman",serif;
+ font-size:clamp(104px,8.4vw,165px);font-weight:400;line-height:1;
+ color:#151515;text-shadow:3px 3px 0 #777,6px 12px 17px #0005;
+ transform:translateY(-2%);transition:transform .4s ease;
+}
+.pts-team-page .pt-team-card:hover .pt-classic-chess-symbol{transform:translateY(-2%) scale(1.07)}
+.pts-team-page .pt-team-leadership .pt-classic-chess-symbol{font-size:clamp(98px,7vw,140px)}
+@media(max-width:1100px){
+ .pts-team-page .pt-team-leadership .pt-team-chess{width:23%;padding-right:4%}
+ .pts-team-page .pt-classic-chess-symbol{font-size:clamp(92px,10vw,135px)}
+}
+@media(max-width:650px){
+ .pts-team-page .pt-team-chess,.pts-team-page .pt-team-leadership .pt-team-chess{width:38%;padding-right:6%}
+ .pts-team-page .pt-classic-chess-symbol,.pts-team-page .pt-team-leadership .pt-classic-chess-symbol{font-size:clamp(76px,23vw,120px)}
+}
+@media(prefers-reduced-motion:reduce){.pts-team-page .pt-classic-chess-symbol{transition:none!important;transform:none!important}}
