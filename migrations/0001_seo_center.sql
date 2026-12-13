@@ -1,0 +1,13 @@
+CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY,email TEXT NOT NULL UNIQUE COLLATE NOCASE,name TEXT NOT NULL,role TEXT NOT NULL CHECK(role IN ('owner','editor','viewer')),password_hash TEXT NOT NULL,salt TEXT NOT NULL,active INTEGER NOT NULL DEFAULT 1,created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS invites (token_hash TEXT PRIMARY KEY,email TEXT,role TEXT NOT NULL CHECK(role IN ('owner','editor','viewer')),expires_at INTEGER NOT NULL,created_by TEXT);
+CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,expires_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS sessions_user ON sessions(user_id);
+CREATE TABLE IF NOT EXISTS attempts (key TEXT PRIMARY KEY,window_start INTEGER NOT NULL,count INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS tasks (id TEXT PRIMARY KEY,title TEXT NOT NULL,url TEXT NOT NULL DEFAULT '',description TEXT NOT NULL DEFAULT '',status TEXT NOT NULL CHECK(status IN ('todo','doing','review','done')),priority TEXT NOT NULL CHECK(priority IN ('P1','P2','P3')),assignee TEXT REFERENCES users(id),due_date TEXT,created_by TEXT NOT NULL REFERENCES users(id),created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS audit_results (id INTEGER PRIMARY KEY AUTOINCREMENT,path TEXT NOT NULL,checked_at INTEGER NOT NULL,status INTEGER NOT NULL,report TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS audit_path_time ON audit_results(path,checked_at DESC,id DESC);
+CREATE TABLE IF NOT EXISTS gsc_snapshots (id TEXT PRIMARY KEY,period INTEGER NOT NULL,start_date TEXT NOT NULL,end_date TEXT NOT NULL,created_at INTEGER NOT NULL,payload TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS gsc_period_time ON gsc_snapshots(period,created_at DESC);
+CREATE TABLE IF NOT EXISTS inspections (path TEXT PRIMARY KEY,checked_at INTEGER NOT NULL,report TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS activity (id INTEGER PRIMARY KEY AUTOINCREMENT,user_id TEXT NOT NULL REFERENCES users(id),action TEXT NOT NULL,detail TEXT NOT NULL,created_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS activity_time ON activity(created_at DESC);

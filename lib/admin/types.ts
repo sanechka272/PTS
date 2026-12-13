@@ -1,0 +1,11 @@
+export type Role='owner'|'editor'|'viewer'
+export type Member={id:string;email:string;name:string;role:Role;active:number;created_at:number}
+export type Task={id:string;title:string;url:string;description:string;status:'todo'|'doing'|'review'|'done';priority:'P1'|'P2'|'P3';assignee:string|null;due_date:string|null;created_by:string;created_at:number;updated_at:number}
+export type Audit={path:string;checked_at:number;status:number;title:string;description:string;canonical:string;h1:number;robots:string;og:boolean;schema:number;images:number;missingAlt:number;ms:number;issues:string[];error?:string}
+export type Inspection={path:string;checked_at:number;verdict:string;coverageState:string;indexingState:string;robotsTxtState:string;lastCrawlTime:string;googleCanonical:string;userCanonical:string;pageFetchState:string}
+export type Metric={clicks:number;impressions:number;ctr:number;position:number}
+export type SearchRow=Metric&{keys:string[]}
+export type SearchSnapshot={period:number;start:string;end:string;previousStart:string;previousEnd:string;createdAt:number;property:string;total:Metric;previousTotal:Metric;daily:SearchRow[];queries:SearchRow[];pages:SearchRow[];pairs:SearchRow[];previousQueries:SearchRow[];previousPages:SearchRow[];capped:string[]}
+export type Activity={id:number;user_id:string;name:string;action:string;detail:string;created_at:number}
+export type AdminData={user:Member;members:Member[];tasks:Task[];audits:Audit[];inspections:Inspection[];paths:string[];activity:Activity[];snapshot:SearchSnapshot|null;history:{id:string;period:number;start_date:string;end_date:string;created_at:number;clicks:number;impressions:number}[];configured:boolean;site:string;property:string}
+export const periods=[7,28,90] as const

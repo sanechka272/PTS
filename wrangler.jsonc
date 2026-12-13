@@ -8,5 +8,13 @@
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
-  }
+  },
+  "d1_databases": [
+    {
+      "binding": "SEO_DB",
+      "database_name": "pts-seo-center",
+      "database_id": "70f3c5e8-4b31-4d92-8c9a-86428d838d2e",
+      "migrations_dir": "migrations"
+    }
+  ]
 }
