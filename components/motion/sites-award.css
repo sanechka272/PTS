@@ -239,3 +239,8 @@ html.pts-zero-gravity .ref-project-dialog[open]{filter:invert(1)}
  .ref-project-dialog .ref-project-gallery.pts-browser-gallery{flex:1 1 0;min-height:0;padding:6px 8px max(8px,env(safe-area-inset-bottom,0px))}
 }
 @media(prefers-reduced-motion:reduce){.ref-orbit-live .ref-figure.ref-spiral-king{transform:none!important}}
+
+/* Reserve the live scene geometry before hydration; retain the existing grid
+   when JavaScript is disabled, motion is reduced, or initialization fails. */
+.ref-orbit-live:not([data-orbit-ready]) .ref-orbit-card{transform:translate(-50%,-50%)}
+.ref-orbit-live:not([data-orbit-ready]) .ref-orbit-card:not(:first-of-type){visibility:hidden}

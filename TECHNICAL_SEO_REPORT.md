@@ -1,0 +1,20 @@
+# Technical SEO & GEO — звіт
+Дата 2026-12-13. Scope: 14 публічних URL. Фактичний crawl baseline — AUDIT_BASELINE.md. Код внесений у optimization/technical-seo-performance-v2, без merge/deploy. 
+## Внесено
+- lib/seo.ts — canonical, унікальні metadata, OG, Twitter card, uk_UA, JSON-LD з єдиними Organization/WebSite @id та Page/BreadcrumbList, CollectionPage для каталогу/послуг, ItemList для восьми кейсів, Service для чотирьох існуючих секцій.
+- 6 статичних та 8 case metadata, індексовані URL незмінні. Сайт українською, lang=uk; hreflang не додано без інших мовних URL.
+- sitemap.ts формує 14 URL з approved cases; без lastmod, доки немає фактичних дат. Службові /credits, /next-move-404, /api, alias виключено. robots.ts allow search, disallow /api, sitemap. Не блокувати robots для noindex сторінок; middleware додає X-Robots-Tag на непогоджених host.
+- REALTIKA legacy URL permanent redirect, dynamicParams=false; не змінено canonical slug.
+- Контекстні посилання з case contact до performance та web секцій; існуюча навігація/погоджені hero/h1 збережені. Ні кейси, ні цифри не додані.
+- Послуги: 12 каналів на чинному URL, ChatGPT Ads умовно за доступністю. Вихідний Google-документ прочитано. Вартість $300 не публікувалась (потрібне окреме підтвердження).
+## Залишилось
+1. Довести raw status/headers XML, canonical, 404, redirect, preview noindex на test deployment; перевірити Cloudflare managed robots і політику search/AI training. Старий pts-cooperation окремий Worker — не зачеплено; після рішення встановити 301 або noindex, не редиректити без перевірки старих URL.
+2. Валідувати JSON-LD Schema Markup Validator та Rich Results Test, не гарантувати snippets; немає fake reviews/LocalBusiness/awards. Відсутні підтверджені дані про юридичну адресу та профілі.
+3. GSC: підписка GSC Wizard неактивна, відсутні Performance/Index Coverage/Crawl Stats/URL Inspection/CrUX, manual actions та security reports не перевірені. Подати sitemap через GSC лише після approved prod deployment.
+4. GEO: Google AI features базуються на стандартному SEO; без штучних метатегів чи гарантій. Додати видимі експертні відповіді, авторство, підтверджені зовнішні згадки, case-service-topic links після approval. Не змінювати AI training policy без рішення власника.
+5. Аудит CRO: /about#contact — Telegram CTA, form/CRM API не знайдено в поточному tree. Події page_view, view_service, view_case, view_channel, cta_click, contact_click, phone_click, email_click, telegram_click — після підтвердження GTM/GA4 і consent; form_start і generate_lead тільки коли буде реальна форма та успішна відповідь. Не рахувати клік як lead. UTM: lowercase utm_source (google/meta/tiktok/telegram/linkedin/reddit/x/snapchat/chatgpt/email), utm_medium (cpc/paid_social/email/telegram/referral), utm_campaign (slug), utm_content (creative), utm_term (keyword); organic AI referrals окремо від paid ChatGPT. Заборонено PII в аналітиці. Не встановлено жодного tracking ID. 
+6. Cloudflare: production Worker підтверджений, previews enabled. Cache hit, Brotli, HTTP/2/3, cold/warm, CPU, security/abuse/rate limit не виміряні; не змінювалися. HTML caching лише після перевірки OpenNext RSC variants/cookies/host; versioned _next/static immutable через framework, перевірити фактичні headers. Не кешувати POST/приватні відповіді. 
+7. E-E-A-T: реальні кейси та команда — доказ; не вигадувати персональні credentials, budgets чи awards. SEO geography визначити на даних, не за географією кейсів. 
+8. Візуальний QA: повний Playwright/device/keyboard/contrast/form/visual review та regression тест перед merge. Перший CI failed без доступних logs; статус after — pending.
+ 
+Джерела стандартів: Google Search Central https://developers.google.com/search/docs/fundamentals/ai-optimization-guide ; https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data . OpenAI https://help.openai.com/en/articles/20001245-ads-manager-availability-by-country та https://openai.com/index/chatgpt-ads-expands-26-new-countries/ (платформа заявила доступність України 2026-10-21, індивідуальна eligibility PTS не перевірена). Реклама не впливає на відповіді асистента.

@@ -43,5 +43,10 @@ export function pageSchema(path: string, name: string, description: string, type
   if (path !== '/') graph.push({ '@type':'BreadcrumbList', '@id':crumbId, itemListElement:trail.map((item,i)=>({'@type':'ListItem',position:i+1,name:item.name,item:absoluteUrl(item.path)})) })
   return {'@context':'https://schema.org','@graph':graph}
 }
-export const staticSchema = (path: StaticPath) => pageSchema(path, staticPages[path].name, staticPages[path].description, staticPages[path].type)
+export function staticSchema(path: StaticPath) {
+  const schema=pageSchema(path,staticPages[path].name,staticPages[path].description,staticPages[path].type)
+  if(path==='/cases') schema['@graph'].push({'@type':'ItemList','@id':absoluteUrl('/cases#case-list'),itemListElement:publishedCases.map((p,i)=>({'@type':'ListItem',position:i+1,name:p.name,url:absoluteUrl('/cases/'+p.slug)}))})
+  return schema
+}
+export function serviceSchema(services:{id:string;name:string;text:string;items:string[]}[]){return {'@context':'https://schema.org','@graph':services.map(s=>({'@type':'Service','@id':absoluteUrl('/services#'+s.id),name:s.name,description:s.text,serviceType:s.items,provider:{'@id':organizationId},url:absoluteUrl('/services#'+s.id)}))}}
 export function caseTitle(name:string, category:string) { return 'Кейс ' + name + ' — ' + category }

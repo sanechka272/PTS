@@ -33,3 +33,16 @@ jobs:
           trap 'kill "$SERVER" || true' EXIT
           for i in $(seq 1 60); do curl -fsS http://127.0.0.1:3000/ >/dev/null && break; sleep 1; done
           node scripts/verify-sites.mjs
+      - name: Capture browser metrics and visual snapshots
+        run: |
+          npm run start -- --hostname 127.0.0.1 > /tmp/pts-next.log 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER" || true' EXIT
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:3000/ >/dev/null && break; sleep 1; done
+          node scripts/audit-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: seo-browser-audit
+          path: audit-results/
+          if-no-files-found: ignore

@@ -8,7 +8,7 @@ import {caseLogos} from '@/lib/case-logos'
 
 import {SharedKingAnchor,useSharedKingAnchor,initialKingYaw,kingTransitionActive} from '@/components/motion/SharedKing'
 
-function CaseBrand({slug,name}:{slug:string;name:string}){const [failed,setFailed]=useState(false);const src=caseLogos[slug];return <div className="co-case-brand" data-brand={slug}>{src&&!failed?<img src={src} alt={name} draggable={false} loading="lazy" decoding="async" onError={()=>setFailed(true)}/>:<span className="co-case-wordmark">{name}</span>}</div>}
+function CaseBrand({slug,name,priority}:{slug:string;name:string;priority:boolean}){const [failed,setFailed]=useState(false);const src=caseLogos[slug];return <div className="co-case-brand" data-brand={slug}>{src&&!failed?<img src={src} alt={name} draggable={false} loading={priority?'eager':'lazy'} fetchPriority={priority?'high':'auto'} decoding="async" onError={()=>setFailed(true)}/>:<span className="co-case-wordmark">{name}</span>}</div>}
 const records=publishedCases
 const order=['the-camp','do-laser','reset-clinic','aris-limassol','annsavi-clinic','811-dental-service','cyprus-real-estate','cottage-town']
 const cases=[...order.flatMap(slug=>records.filter(p=>p.slug===slug)),...records.filter(p=>!order.includes(p.slug))]
@@ -90,7 +90,7 @@ export default function CaseOrbit(){
   <div className="co-case-cards">{cases.map((p,i)=>{
    const s=slot(i,active)
    return <TransitionLink key={p.slug} href={'/cases/'+p.slug} className="co-case-card" data-brand={p.slug} data-slot={s} aria-label={'Детальніше: '+p.name} tabIndex={Math.abs(s)>2?-1:0} onClick={click} draggable={false}>
-    <CaseBrand slug={p.slug} name={p.name}/><span className="co-case-card-arrow"><ArrowIcon/></span>
+    <CaseBrand slug={p.slug} name={p.name} priority={s===0}/><span className="co-case-card-arrow"><ArrowIcon/></span>
    </TransitionLink>
   })}</div>
   <div className="co-case-controls">
