@@ -8,7 +8,7 @@ import {caseLogos} from '@/lib/case-logos'
 
 import {SharedKingAnchor,useSharedKingAnchor,initialKingYaw,kingTransitionActive} from '@/components/motion/SharedKing'
 
-function CaseBrand({slug,name}:{slug:string;name:string}){const [failed,setFailed]=useState(false);const src=caseLogos[slug];return <div className="co-case-brand" data-brand={slug}>{src&&!failed?<img src={src} alt={name} draggable={false} decoding="async" onError={()=>setFailed(true)}/>:<span className="co-case-wordmark">{name}</span>}</div>}
+function CaseBrand({slug,name}:{slug:string;name:string}){const [failed,setFailed]=useState(false);const src=caseLogos[slug];return <div className="co-case-brand" data-brand={slug}>{src&&!failed?<img src={src} alt={name} draggable={false} loading="lazy" decoding="async" onError={()=>setFailed(true)}/>:<span className="co-case-wordmark">{name}</span>}</div>}
 const records=publishedCases
 const order=['the-camp','do-laser','reset-clinic','aris-limassol','annsavi-clinic','811-dental-service','cyprus-real-estate','cottage-town']
 const cases=[...order.flatMap(slug=>records.filter(p=>p.slug===slug)),...records.filter(p=>!order.includes(p.slug))]
