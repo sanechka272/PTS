@@ -48,6 +48,7 @@ export default function OpeningIntro(){
      .to(query('.si-brand'),{opacity:1,duration:.2,ease:'power2.out'},1.8)
      .to(query('.si-brand'),{opacity:0,duration:.18,ease:'sine.inOut'},2.12)
      .to(el,{clipPath:'inset(0 0 100% 0)',duration:.38,ease:'power2.inOut'},2.24)
+   tl.timeScale(1.5)
   }
   const skip=(e:KeyboardEvent)=>{if(e.key==='Escape')finish()}
   const change=()=>{if(media.matches)finish()}
@@ -55,8 +56,8 @@ export default function OpeningIntro(){
   startRef.current=start
   if(media.matches)finish()
   else{
-   deadline=window.setTimeout(finish,3200)
-   wait=window.setTimeout(start,180)
+   deadline=window.setTimeout(finish,2400)
+   wait=window.setTimeout(start,100)
    setMounted(true)
   }
   return()=>{alive=false;startRef.current=()=>{};clearTimeout(wait);clearTimeout(deadline);cancelAnimationFrame(frame);tl?.kill();window.removeEventListener('keydown',skip);media.removeEventListener('change',change)}
