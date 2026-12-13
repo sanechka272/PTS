@@ -1,0 +1,27 @@
+/* Dedicated contact section. Uses the existing About editorial language. */
+.pa-contact{--pc-ink:#111;--pc-red:#c90a0d;--pc-pad:clamp(24px,8.7vw,150px);position:relative;isolation:isolate;overflow:hidden;background:#f0ece5;color:var(--pc-ink);padding:clamp(36px,5vw,86px) var(--pc-pad) 23px;scroll-margin-top:8px;font-family:Inter,Arial,sans-serif}
+.pa-contact *{box-sizing:border-box}
+.pa-contact-inner{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,6vw,100px);align-items:end}
+.pa-contact-kicker{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:750;letter-spacing:.05em;line-height:1.3;margin:0 0 18px}
+.pa-contact-kicker:before{content:'';width:9px;height:9px;background:var(--pc-red);flex:none}
+.pa-contact-copy h2{font-family:var(--display,Arial,sans-serif);font-size:clamp(44px,6.2vw,110px);font-weight:700;line-height:.96;letter-spacing:-.045em;margin:0}
+.pa-contact-copy h2>span{color:var(--pc-red)}
+.pa-contact-description{font-size:clamp(15px,1.25vw,21px);line-height:1.45;margin:20px 0 0;max-width:520px}
+.pa-contact-channels{min-width:0}
+.pa-contact-channels h3{font-size:14px;text-transform:uppercase;letter-spacing:.06em;font-weight:750;margin:0 0 13px}
+.pa-contact-channel{display:grid;grid-template-columns:24px 48px minmax(0,1fr) 28px;align-items:center;gap:clamp(9px,1.1vw,18px);min-height:clamp(98px,8vw,146px);padding:20px 10px 20px 0;border-top:1px solid #1114;text-decoration:none;color:inherit;transition:background .2s,color .2s,padding .2s}
+.pa-contact-channel:last-child{border-bottom:1px solid #1114}
+.pa-contact-index{font-size:11px;color:var(--pc-red);font-weight:750}
+.pa-contact-icon{display:grid;place-items:center;width:46px;height:46px;border:1px solid #1113;border-radius:50%;color:#111}
+.pa-contact-icon svg{width:24px;height:24px}
+.pa-contact-channel-text{display:flex;flex-direction:column;min-width:0;gap:6px}
+.pa-contact-channel-text strong{font-size:clamp(25px,2.45vw,43px);line-height:1;letter-spacing:-.05em;font-weight:750}
+.pa-contact-channel-text>span{font-size:clamp(13px,1.05vw,18px);line-height:1.3;overflow-wrap:anywhere}
+.pa-contact-arrow{display:grid;place-items:center;font-size:23px;color:var(--pc-red);transition:transform .2s}
+.pa-contact-channel:hover,.pa-contact-channel:focus-visible{background:#111;color:#fff;padding-left:10px;outline:none}
+.pa-contact-channel:focus-visible{outline:2px solid var(--pc-red);outline-offset:3px}
+.pa-contact-channel:hover .pa-contact-icon,.pa-contact-channel:focus-visible .pa-contact-icon{color:white;border-color:#fff6}
+.pa-contact-channel:hover .pa-contact-arrow{transform:translate(2px,-2px)}
+.pa-contact-bottom{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid #1113;margin-top:clamp(30px,4vw,70px);padding-top:16px;font-size:10px;letter-spacing:.08em;font-weight:650}
+@media(max-width:768px){.pa-contact{--pc-pad:5%;padding-top:32px;padding-bottom:18px}.pa-contact-inner{grid-template-columns:1fr;gap:27px;align-items:start}.pa-contact-copy h2{font-size:clamp(44px,12vw,78px)}.pa-contact-description{font-size:15px;max-width:100%;margin-top:15px}.pa-contact-kicker{font-size:10px;margin-bottom:13px}.pa-contact-channel{grid-template-columns:19px 38px minmax(0,1fr) 23px;gap:10px;min-height:88px;padding:15px 5px 15px 0}.pa-contact-icon{width:36px;height:36px}.pa-contact-icon svg{width:20px;height:20px}.pa-contact-channel-text strong{font-size:26px}.pa-contact-channel-text>span{font-size:13px}.pa-contact-bottom{font-size:9px;gap:8px}}
+@media(prefers-reduced-motion:reduce){.pa-contact *{transition:none!important}}

@@ -64,3 +64,7 @@
 @keyframes pen-row-in{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
 @keyframes pen-king-in{from{opacity:.25;transform:translateX(25px) rotate(4deg) scale(1.08)}to{opacity:1;transform:rotate(12deg)}}
 @media(max-width:768px){.header.pts-editorial-nav .pen-menu{display:block;width:100%;inset:100% 0 auto;max-height:calc(100dvh - var(--pts-nav-height) - env(safe-area-inset-bottom,0px));border-radius:0;padding:0}.header.pts-editorial-nav .pen-menu[hidden]{display:none}.pen-menu-art{min-height:86px;height:86px;padding:14px 20px;display:flex;flex-direction:row;align-items:center}.pen-menu-art>span{font-size:26px;max-width:145px}.pen-menu-art>img{width:40px}.pen-menu-king{inset:-60px 20% -90px 35%;background-position:center 25%;transform:none;opacity:.7;animation:none}.pen-menu-links{padding:14px 5% 20px}.header.pts-editorial-nav .pen-menu a strong{font-size:23px}.header.pts-editorial-nav .pen-menu .pen-menu-links>a{min-height:47px;padding:9px 0}}
+
+/* Keep the desktop nav from crowding at intermediate laptop widths; Contacts
+   remains available in the menu and through the existing project CTA. */
+@media(min-width:1001px) and (max-width:1190px){.header.pts-editorial-nav .pen-desktop a[href="/about#contact"]{display:none}}

@@ -66,3 +66,21 @@ main .pts-about-experience .pa-art{height:100%;right:4%;width:45%}
 @media(min-width:769px) and (max-width:1100px){main .pts-about-experience .pa-copy h1{font-size:clamp(39px,5.7vw,70px)}.pan-team-system,.pan-principles{grid-template-columns:1fr}.pan-competencies{grid-template-columns:repeat(2,1fr)}.pan-competency{border-bottom:1px solid #14141425}.pan-metrics{grid-template-columns:repeat(2,1fr)}.pan-metrics>div:nth-child(3){border-left:0}.pan-metrics>div{border-bottom:1px solid #ffffff35}.pan-metrics>div:nth-child(n+3){border-bottom:0}.pan-metrics>div:first-child{border-bottom:1px solid #ffffff35}}
 @media(max-width:768px){main .pts-about-experience{padding:28px 5% 0;min-height:0;gap:0}main .pts-about-experience .pa-copy{width:100%}main .pts-about-experience .pa-copy h1{font-size:clamp(32px,9.2vw,66px)}main .pts-about-experience .pa-art{position:relative;inset:auto;width:100%;height:auto;aspect-ratio:1.15;margin:0 auto}.pa-narrative{--pan-pad:5%}.pan-competencies{grid-template-columns:repeat(2,minmax(0,1fr))}.pan-competency{padding:20px 12px 40px;gap:10px;border-bottom:1px solid #17171728}.pan-competency h2{font-size:clamp(15px,4.2vw,23px)}.pan-competency p{font-size:13px}.pan-history{grid-template-columns:1fr}.pan-history-art{min-height:250px;height:65vw;max-height:390px}.pan-history-art>span{font-size:clamp(160px,65vw,350px)}.pan-history-copy{padding:30px 5% 40px}.pan-team-system,.pan-principles{grid-template-columns:1fr;padding:36px 5%;gap:24px}.pan-role-map{grid-template-columns:1fr}.pan-role-center{border-right:0;border-bottom:3px solid #cf1013;padding:24px}.pan-role-center h3{font-size:30px}.pan-role-list>div{padding:16px}.pan-metrics{grid-template-columns:1fr 1fr}.pan-metrics>div{border-bottom:1px solid #f0ece54a;padding:20px 12px}.pan-metrics>div:first-child{border-bottom:1px solid #f0ece54a}.pan-metrics>div:nth-child(3){border-left:0;padding-left:0}.pan-metrics>div:nth-child(n+3){border-bottom:0}.pan-metrics strong{font-size:clamp(32px,10vw,60px)}.pan-metrics>div:first-child strong{font-size:clamp(24px,6.7vw,48px)}.pan-metrics p{font-size:13px}.pan-proof-end{align-items:flex-start;flex-direction:column}.pan-proof-cta{max-width:100%;font-size:12px}}
 @media(prefers-reduced-motion:reduce){.pan-competency,.pan-arrow{transition:none}}
+
+/* Mobile hero only: remove the oversized letterbox and duplicate entrance
+   animation. The artwork keeps its own aspect ratio and original pixels. */
+@media(max-width:768px){
+ main .pts-about-experience.pa-david-hero{min-height:0;height:auto;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:0;padding:clamp(26px,6.8vw,45px) 5% 0}
+ main .pa-david-hero .pa-copy{width:100%;max-width:none;order:0}
+ main .pa-david-hero .pa-kicker{font-size:11px;line-height:1.2;gap:9px;margin:0 0 14px;animation:none}
+ main .pts-about-experience.pa-david-hero .pa-copy h1{font-size:clamp(30px,8.5vw,58px);line-height:1.04;letter-spacing:-.045em;margin:0 0 18px}
+ main .pa-david-hero .pa-copy h1>span,main .pa-david-hero .pa-copy h1 .pa-red{font-size:1em;line-height:1.04;max-width:100%;white-space:normal}
+ main .pa-david-hero .pa-description{font-size:clamp(14px,3.65vw,19px);line-height:1.48;max-width:100%;margin:0;animation:none}
+ main .pa-david-hero .pa-actions{margin:20px 0 0;animation:none}
+ main .pa-david-hero .pa-primary{padding:13px 20px;min-height:46px;font-size:12px;border-radius:7px;gap:12px;max-width:100%;white-space:normal;background:#d80b12;box-shadow:none}
+ main .pa-david-hero .pa-david-stage{position:relative;inset:auto;order:2;flex:none;width:calc(100% + 10vw);height:auto;min-height:0;aspect-ratio:1672 / 941;margin:12px -5vw 0;background:#090909}
+ main .pa-david-hero .pa-david{position:absolute;inset:0;width:100%;height:100%;mask-image:none;filter:none}
+ main .pa-david-hero .pa-david img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;mask-image:none;-webkit-mask-image:none}
+ main .pa-david-hero .pa-david-stage:after{background:linear-gradient(180deg,#090909,transparent 12%);z-index:3}
+ main .pa-david-hero .pa-sweep{display:none}
+}

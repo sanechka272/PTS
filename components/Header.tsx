@@ -4,8 +4,8 @@ import {useEffect,useRef,useState} from 'react'
 import {usePathname} from 'next/navigation'
 import {TransitionLink} from './motion/PageTransition'
 import SoundToggle from './SoundToggle'
-const nav=[['/about','Про нас'],['/services','Послуги'],['/cases','Кейси'],['/sites','Наші сайти'],['/team','Команда']]
-const menuNav=[['/','Головна'],...nav,['/about#contact','Контакти']]
+const nav=[['/about','Про нас'],['/services','Послуги'],['/cases','Кейси'],['/sites','Наші сайти'],['/team','Команда'],['/about#contact','Контакти']]
+const menuNav=[['/','Головна'],...nav]
 export default function Header(){
  const path=usePathname(),[open,setOpen]=useState(false)
  const root=useRef<HTMLElement>(null),toggle=useRef<HTMLButtonElement>(null)
