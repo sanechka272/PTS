@@ -1,13 +1,42 @@
 import type {Metadata} from 'next'
-import ReferenceMotion from '@/components/reference/ReferenceMotion'
-import {ReferenceHero,ReferenceButton} from '@/components/reference/ReferenceParts'
+import {publishedCases} from '@/lib/performance-cases'
+import {websitePortfolio} from '@/lib/website-portfolio'
+import {teamEntries} from '@/lib/team'
+import TeamDirectory from '@/components/team/TeamDirectory'
+import {TransitionLink} from '@/components/motion/PageTransition'
 import '../pts-reference.css'
+import './team.css'
+
 export const metadata:Metadata={title:'Команда',description:'Спеціалісти PTS Cooperation з маркетингу, розробки, дизайну та аналітики.'}
-const team=[
- {name:'Олександр Герман',role:'Клієнтський менеджер',text:'Комунікація з клієнтами та координація завдань проєкту.',symbol:'♚'},
- {name:'Performance-маркетинг',role:'Напрям роботи',text:'Рекламна стратегія, тестування та оптимізація кампаній.',symbol:'♞'},
- {name:'Веброзробка',role:'Напрям роботи',text:'Сайти, квізи, інтеграції та технічна реалізація.',symbol:'♜'},
- {name:'Креатив та дизайн',role:'Напрям роботи',text:'Рекламні матеріали, концепції та інтерфейси.',symbol:'♛'},
- {name:'Аналітика',role:'Напрям роботи',text:'Вимірювання конверсій та перевірка гіпотез.',symbol:'♟'}
-]
-export default function Team(){return <ReferenceMotion><ReferenceHero art="/art/pts-hero-cgi.webp" label="КОМАНДА" title="Команда PTS" description="Спеціалісти з маркетингу, розробки та аналітики, які працюють над задачами бізнесу."/><div className="pr-team-grid">{team.map(m=><article className="pr-team-member" key={m.name} data-pr-reveal><div className="pr-member-visual" aria-hidden="true"><span>{m.symbol}</span></div><div className="pr-member-copy"><h2>{m.name}</h2><p className="pr-role">{m.role}</p><p>{m.text}</p></div></article>)}<section className="pr-team-cta"><h2>Працюй з нашою командою<em>.</em></h2><ReferenceButton href="/about#contact">Обговорити проєкт</ReferenceButton></section></div></ReferenceMotion>}
+
+export default function Team(){
+ const metrics=[
+  {value:String(teamEntries.filter(m=>m.kind==='direction').length),label:'напрями роботи'},
+  {value:String(publishedCases.length),label:'опублікованих кейсів'},
+  {value:String(websitePortfolio.length),label:'сайтів у портфоліо'},
+  {value:'12',label:'каналів залучення клієнтів'},
+ ]
+ return <div className="pts-team-page">
+  <header className="pt-team-hero">
+   <div className="pt-team-hero-art" aria-hidden="true">
+    <div className="pt-team-hero-fabric"/>
+    <img className="pt-team-hero-king" src="/brand/king-isolated.webp" alt="" width={1024} height={1536} fetchPriority="high" decoding="async"/>
+   </div>
+   <div className="pt-team-hero-copy">
+    <p className="pt-team-kicker">КОМАНДА</p>
+    <h1>Команда PTS<span aria-hidden="true">.</span></h1>
+    <p className="pt-team-intro">Спеціалісти з маркетингу, розробки та аналітики, які працюють над задачами бізнесу.</p>
+   </div>
+  </header>
+  <section className="pt-team-metrics" aria-label="PTS Cooperation у цифрах">
+   {metrics.map(m=><div className="pt-team-metric" key={m.label}><strong>{m.value}</strong><span>{m.label}</span></div>)}
+  </section>
+  <TeamDirectory entries={teamEntries}/>
+  <section className="pt-team-recruit" aria-labelledby="pt-team-recruit-title">
+   <div className="pt-team-recruit-art" aria-hidden="true"/>
+   <h2 id="pt-team-recruit-title">Хочеш у нашу команду<span>?</span></h2>
+   <p>Ми відкриті до спілкування зі спеціалістами, які хочуть створювати digital-проєкти.</p>
+   <TransitionLink className="pt-team-recruit-link" href="/about#contact">Зв’язатися з нами <span aria-hidden="true">↗</span></TransitionLink>
+  </section>
+ </div>
+}
