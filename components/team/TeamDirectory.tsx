@@ -16,7 +16,7 @@ export default function TeamDirectory({entries}:{entries:TeamEntry[]}){
   </div>
   <p className="pt-team-sr-only" aria-live="polite">Показано напрямів: {shown.length}</p>
   <div className="pt-team-grid" id="pt-team-list">
-   {shown.map((m,i)=><article className="pt-team-card" key={m.id} style={{'--pt-team-order':i} as CSSProperties}>
+   {shown.map((m,i)=><article className={"pt-team-card"+(m.category==='leadership'?' pt-team-leadership':'')} key={m.id} style={{'--pt-team-order':i} as CSSProperties}>
     <div className="pt-team-card-link">
      <div className="pt-team-portrait pt-team-chess" aria-hidden="true"><ChessPieceIcon piece={m.piece}/></div>
      <div className="pt-team-card-copy">

@@ -72,3 +72,29 @@ body:has(.pts-team-page) .pts-reference-footer small{color:#555}
 @media(max-width:1100px){.pt-team-card{min-height:220px}.pt-team-card h3{font-size:clamp(19px,2vw,26px)}}
 @media(max-width:650px){.pt-team-card{min-height:195px}.pt-team-card-link{grid-template-columns:34% minmax(0,66%)}.pt-team-card-copy{padding:18px 20px 17px 4%;gap:10px}.pt-team-card h3{font-size:21px}.pt-team-members strong{font-size:15px}.pt-team-members span{font-size:12px}.pt-team-card-copy .pt-team-description{font-size:12px}.pt-team-chess .pt-chess-icon{width:73%;margin-right:10%}.pt-team-filters button{padding-inline:14px}}
 @media(prefers-reduced-motion:reduce){.pt-team-chess .pt-chess-icon{transition:none!important}}
+
+/* Metallic chess art. The leadership card is separated from the six working
+   directions, avoiding an orphaned final row and empty placeholder card. */
+.pts-team-page .pt-team-grid{gap:clamp(12px,1.1vw,20px)}
+.pts-team-page .pt-team-card{min-height:0;background:#fafafa;border-color:#dedede;border-radius:12px;overflow:hidden}
+.pts-team-page .pt-team-card-link{grid-template-columns:40% minmax(0,60%);align-items:stretch;min-height:clamp(192px,14vw,268px)}
+.pts-team-page .pt-team-chess{position:relative;display:block;background:#181616;clip-path:polygon(0 0,100% 0,76% 100%,0 100%);overflow:hidden;color:#fff}
+.pts-team-page .pt-chess-render{position:absolute;inset:0;width:100%;height:100%;display:block;transition:transform .5s cubic-bezier(.22,1,.36,1);transform-origin:42% 66%}
+.pts-team-page .pt-team-card:hover .pt-chess-render{transform:scale(1.035)}
+.pts-team-page .pt-team-card-copy{padding:clamp(16px,1.5vw,26px) clamp(15px,1.5vw,26px) clamp(16px,1.45vw,25px) 4%;gap:10px;justify-content:center}
+.pts-team-page .pt-team-card-heading{padding:0 12px 0 14px}
+.pts-team-page .pt-team-card-heading:before{height:18px;left:0;top:1px}
+.pts-team-page .pt-team-card h3{font-size:clamp(19px,1.55vw,29px);line-height:1.12;letter-spacing:-.04em;hyphens:none}
+.pts-team-page .pt-team-members{gap:8px}
+.pts-team-page .pt-team-members strong{font-size:clamp(15px,1.18vw,22px);line-height:1.18;font-weight:750}
+.pts-team-page .pt-team-members span{font-size:clamp(12px,.88vw,15px);line-height:1.3;color:#5a5a5a}
+.pts-team-page .pt-team-card-copy .pt-team-description{margin-top:3px;padding-top:10px;font-size:clamp(12px,.96vw,16px);line-height:1.4;border-color:#ddd;color:#444}
+.pts-team-page .pt-team-leadership{grid-column:1/-1}
+.pts-team-page .pt-team-leadership .pt-team-card-link{grid-template-columns:minmax(160px,19%) minmax(0,1fr);min-height:clamp(170px,13vw,240px)}
+.pts-team-page .pt-team-leadership .pt-team-card-copy{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr);gap:clamp(18px,3vw,55px);align-items:center;padding:clamp(20px,2.1vw,36px) 5% clamp(20px,2.1vw,36px) 2%}
+.pts-team-page .pt-team-leadership h3{font-size:clamp(23px,2vw,37px)}
+.pts-team-page .pt-team-leadership .pt-team-members{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,2vw,30px)}
+.pts-team-page .pt-team-leadership .pt-team-description{margin:0;padding:0 0 0 20px;border-top:0;border-left:1px solid #ddd}
+@media(max-width:1100px){.pts-team-page .pt-team-leadership .pt-team-card-copy{grid-template-columns:1fr 1.4fr;gap:14px}.pts-team-page .pt-team-leadership .pt-team-description{grid-column:1/-1;border:0;border-top:1px solid #ddd;padding:10px 0 0}.pts-team-page .pt-team-leadership .pt-team-card-link{grid-template-columns:26% minmax(0,1fr)}}
+@media(max-width:650px){.pts-team-page .pt-team-card-link,.pts-team-page .pt-team-leadership .pt-team-card-link{grid-template-columns:38% minmax(0,62%);min-height:175px}.pts-team-page .pt-team-card-copy,.pts-team-page .pt-team-leadership .pt-team-card-copy{display:flex;flex-direction:column;align-items:stretch;justify-content:center;padding:17px 17px 17px 4%;gap:9px}.pts-team-page .pt-team-card h3,.pts-team-page .pt-team-leadership h3{font-size:20px}.pts-team-page .pt-team-members strong{font-size:16px}.pts-team-page .pt-team-members span{font-size:12px}.pts-team-page .pt-team-leadership .pt-team-members{display:flex;flex-direction:column;gap:8px}.pts-team-page .pt-team-leadership .pt-team-description{border-left:0;padding:10px 0 0}.pts-team-page .pt-team-card-copy .pt-team-description{font-size:12px}.pts-team-page .pt-team-chess{clip-path:polygon(0 0,100% 0,82% 100%,0 100%) }}
+@media(prefers-reduced-motion:reduce){.pts-team-page .pt-chess-render{transition:none!important}}
