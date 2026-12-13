@@ -50,3 +50,25 @@ body:has(.pts-team-page) .pts-reference-footer small{color:#555}
 @media(max-width:1100px){.pt-team-hero-copy{max-width:46%}.pt-team-hero h1{font-size:clamp(52px,7.5vw,84px)}.pt-team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pt-team-card h3{font-size:clamp(20px,2vw,26px)}.pt-team-filters{gap:9px}.pt-team-filters button{padding-inline:16px}.pt-team-recruit{padding-right:4%;gap:20px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) auto}.pt-team-recruit p{padding-left:18px}.pt-team-recruit h2{font-size:clamp(25px,3.2vw,40px)}}
 @media(max-width:650px){.pts-team-page{--team-pad:18px}.pt-team-hero{min-height:0;align-items:flex-start;padding:26px var(--team-pad) 185px}.pt-team-hero-copy{max-width:100%}.pt-team-kicker{font-size:11px;margin-bottom:13px!important}.pt-team-hero h1{font-size:clamp(55px,14vw,80px)}.pt-team-intro{font-size:15px;line-height:1.4;max-width:95%;margin-top:12px!important}.pt-team-hero-art{inset:auto 0 0 8%;height:177px;clip-path:polygon(17% 0,100% 0,100% 100%,0 100%)}.pt-team-hero-art img{object-position:right center}.pt-team-directory{padding-top:17px;padding-bottom:25px}.pt-team-filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#aaa transparent;padding:3px 2px 8px;gap:7px;margin-bottom:16px;overscroll-behavior-x:contain}.pt-team-filters button{flex:none;min-height:40px;padding:8px 14px;font-size:13px;border-radius:9px}.pt-team-grid{grid-template-columns:1fr;gap:12px}.pt-team-card{min-height:174px}.pt-team-card-link{grid-template-columns:43% 57%}.pt-team-card-copy{padding:17px 15px 17px 3%;gap:8px}.pt-team-card h3{font-size:21px}.pt-team-card-heading{min-height:48px;padding-right:16px;padding-left:15px}.pt-team-description{font-size:13px;padding-top:8px}.pt-team-role{font-size:11px}.pt-team-arrow{right:12px;top:13px;width:16px;height:16px}.pt-team-recruit{margin:0 12px 22px;grid-template-columns:1fr;gap:13px;clip-path:polygon(4% 0,100% 0,100% 100%,0 100%);padding:25px 24px}.pt-team-recruit-art{left:44%;opacity:.8;clip-path:polygon(85% 0,100% 0,100% 100%,35% 100%)}.pt-team-recruit h2{font-size:32px}.pt-team-recruit p{font-size:14px;max-width:78%;padding-left:0}.pt-team-recruit p:before{display:none}.pt-team-recruit-link{justify-self:start}.pts-team-page+.pts-reference-footer{padding:20px 18px}}
 @media(prefers-reduced-motion:reduce){.pts-team-page *,.pts-team-page *:before,.pts-team-page *:after{animation:none!important;transition:none!important}}
+
+/* Team roster: names remain visible and semantic, with a scalable chess emblem per direction. */
+.pt-team-filters{gap:8px}
+.pt-team-filters button{padding-inline:clamp(12px,1.35vw,24px)}
+.pt-team-card{min-height:clamp(226px,17vw,310px)}
+.pt-team-card-link{grid-template-columns:37% minmax(0,63%)}
+.pt-team-card-copy{justify-content:flex-start;gap:12px;padding:clamp(19px,1.7vw,30px) clamp(17px,1.8vw,32px) clamp(18px,1.7vw,28px) 4%}
+.pt-team-card-heading{min-height:0;padding-left:15px;padding-right:12px}
+.pt-team-card-heading:before{left:0;height:17px}
+.pt-team-card h3{font-size:clamp(18px,1.45vw,27px);hyphens:auto}
+.pt-team-chess{display:grid;place-items:center;background:linear-gradient(145deg,#eeeeed,#b6b6b6);color:#151515}
+.pt-team-chess .pt-chess-icon{display:block;width:66%;height:auto;max-height:72%;margin-right:9%;filter:drop-shadow(3px 6px 3px #0003);transition:transform .4s cubic-bezier(.2,.7,.2,1)}
+.pt-team-card:hover .pt-chess-icon{transform:translateY(-4px)}
+.pt-team-members{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.pt-team-members li{display:flex;flex-direction:column;gap:2px;min-width:0;line-height:1.25}
+.pt-team-members strong{font-size:clamp(14px,1.05vw,19px);font-weight:750;overflow-wrap:anywhere}
+.pt-team-members span{font-size:clamp(11px,.8vw,14px);color:#555}
+.pt-team-card-copy .pt-team-description{margin-top:auto;font-size:clamp(12px,.85vw,15px);color:#444}
+.pt-team-arrow{width:24px;height:24px;right:10px;top:10px;z-index:2}
+@media(max-width:1100px){.pt-team-card{min-height:220px}.pt-team-card h3{font-size:clamp(19px,2vw,26px)}}
+@media(max-width:650px){.pt-team-card{min-height:195px}.pt-team-card-link{grid-template-columns:34% minmax(0,66%)}.pt-team-card-copy{padding:18px 20px 17px 4%;gap:10px}.pt-team-card h3{font-size:21px}.pt-team-members strong{font-size:15px}.pt-team-members span{font-size:12px}.pt-team-card-copy .pt-team-description{font-size:12px}.pt-team-chess .pt-chess-icon{width:73%;margin-right:10%}.pt-team-filters button{padding-inline:14px}}
+@media(prefers-reduced-motion:reduce){.pt-team-chess .pt-chess-icon{transition:none!important}}
