@@ -8,6 +8,13 @@ import SharedKingLayer,{beginKingTransition,isKingPair,kingTransitionActive} fro
 import './shared-king.css'
 
 let pending=false
+let contactNavigation=false
+function scrollToContact(){
+ const section=document.getElementById('contact')
+ if(!section)return false
+ section.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})
+ return true
+}
 let caseCover:HTMLDivElement|null=null
 function clearCaseCover(){if(caseCover){gsap.killTweensOf(caseCover);caseCover.remove();caseCover=null}}
 let deadline:ReturnType<typeof setTimeout>|undefined
@@ -23,22 +30,22 @@ export function TransitionLink({onClick,...props}:ComponentProps<typeof Link>){
   if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.currentTarget.hasAttribute('download')||(e.currentTarget.target&&e.currentTarget.target!=='_self'))return
   const url=new URL(e.currentTarget.href)
   if(url.origin!==window.location.origin)return
-  // Contact is a real document anchor, not a separate animated page.
-  // Bypass the exit animation so route scroll resets cannot swallow it.
+  // Keep the root layout and its audio engine mounted. A full document
+  // navigation would destroy the Web Audio context and restart the soundtrack.
   if(url.pathname==='/about'&&url.hash==='#contact'){
    e.preventDefault()
+   if(pending||kingTransitionActive())return
    if(window.location.pathname!==url.pathname||window.location.search!==url.search){
-    window.location.assign(url.href)
+    contactNavigation=true
+    router.push(url.pathname+url.search+url.hash,{scroll:false})
     return
    }
-   const section=document.getElementById('contact')
-   if(!section){window.location.assign(url.href);return}
    if(window.location.hash!==url.hash){
     const oldURL=window.location.href
     window.history.pushState(null,'',url.pathname+url.search+url.hash)
     window.dispatchEvent(new HashChangeEvent('hashchange',{oldURL,newURL:url.href}))
    }
-   section.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})
+   if(!scrollToContact())router.push(url.pathname+url.search+url.hash,{scroll:true})
    return
   }
   if(url.pathname===window.location.pathname||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
@@ -78,11 +85,13 @@ export default function PageTransition({children}:{children:ReactNode}){
   const main=scope.current?.querySelector('main')
   if(previous.current!==pathname){
    const shared=isKingPair(previous.current,pathname)
+   const contact=contactNavigation&&pathname==='/about'
+   if(pathname!=='/about')contactNavigation=false
    previous.current=pathname
    const cover=caseCover
    reset()
    if(cover){gsap.to(cover,{opacity:0,duration:.6,ease:'power2.out',onComplete:()=>{if(caseCover===cover)clearCaseCover()}})}
-   if(!cover&&!shared&&main&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+   if(!contact&&!cover&&!shared&&main&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
     gsap.fromTo(main,{opacity:0,y:16,clipPath:'inset(100% 0 0 0)'},{opacity:1,y:0,clipPath:'inset(0% 0 0 0)',duration:MOTION.enter,ease:MOTION.easeOut,clearProps:'opacity,transform,clipPath',onComplete:()=>ScrollTrigger.refresh()})
    }
   }
@@ -91,6 +100,21 @@ export default function PageTransition({children}:{children:ReactNode}){
   document.fonts.ready.then(refresh).catch(()=>{})
   return()=>{alive=false;cancelAnimationFrame(frame)}
  },{scope,dependencies:[pathname],revertOnUpdate:true})
+ useEffect(()=>{
+  if(pathname!=='/about'||(!contactNavigation&&window.location.hash!=='#contact'))return
+  contactNavigation=false
+  let frame=0,observer:MutationObserver|undefined
+  const attempt=()=>{
+   frame=requestAnimationFrame(()=>{
+    if(window.location.pathname!=='/about'||window.location.hash!=='#contact'){observer?.disconnect();return}
+    if(scrollToContact()){observer?.disconnect();ScrollTrigger.refresh()}
+   })
+  }
+  observer=new MutationObserver(()=>{if(document.getElementById('contact')){cancelAnimationFrame(frame);attempt()}})
+  if(!document.getElementById('contact'))observer.observe(document.body,{childList:true,subtree:true})
+  attempt()
+  return()=>{cancelAnimationFrame(frame);observer?.disconnect()}
+ },[pathname])
  useEffect(()=>()=>{clearTimeout(deadline);pending=false;clearCaseCover();const main=scope.current?.querySelector('main');if(main)gsap.killTweensOf(main)},[])
  return <div ref={scope}>{children}<SharedKingLayer/></div>
 }
